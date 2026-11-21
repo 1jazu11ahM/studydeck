@@ -967,6 +967,9 @@ html[data-theme=light],html:not([data-theme]){--bg:#f4f5f7;--card:#fff;--text:#1
   .hello{order:1}.start{order:2}.goal{order:3;margin-top:20px!important}.week{order:4}.recent{order:5}.insight{order:6;margin-top:36px!important}
 }
 @media (max-width:760px){.goal-b .ringg,.goal-b .ringg svg{width:64px;height:64px}}
+/* iPad / wide screens added to the home screen: the status bar sits over the page (black-translucent),
+   and iOS blurs whatever is under it. Keep the sidebar logo and the page content below it. */
+@media (min-width:761px){#side{padding-top:calc(18px + env(safe-area-inset-top))}main{padding-top:calc(24px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
