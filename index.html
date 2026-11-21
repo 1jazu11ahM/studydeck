@@ -970,6 +970,8 @@ html[data-theme=light],html:not([data-theme]){--bg:#f4f5f7;--card:#fff;--text:#1
 /* iPad / wide screens added to the home screen: the status bar sits over the page (black-translucent),
    and iOS blurs whatever is under it. Keep the sidebar logo and the page content below it. */
 @media (min-width:761px){#side{padding-top:calc(18px + env(safe-area-inset-top))}main{padding-top:calc(24px + env(safe-area-inset-top))}}
+/* Fast taps (Next, Prev, answer buttons) must not trigger iOS double-tap-to-zoom. Pinch-to-zoom still works. */
+html{touch-action:manipulation}
 </style>
 </head>
 <body>
