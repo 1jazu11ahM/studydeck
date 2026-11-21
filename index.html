@@ -1785,7 +1785,7 @@ function trainTarget(){
 }
 function continueItem(){
   const L=DB.lastStudy;
-  if(L&&STUDY_MODES[L.v]){const s=getSet(L.id);if(s&&s.cards.length){const p=pctOf(s);return{href:`#/${L.v}/${L.id}`,title:s.title,meta:`${STUDY_MODES[L.v]} · ${s.virtual?s.cards.length+' cards':p+'% mastered'}`,p}}}
+  if(L&&STUDY_MODES[L.v]){const s=getSet(L.id);if(s&&s.cards.length){const p=pctOf(s);const fp=L.v==='flash'&&DB.flashPos&&DB.flashPos[L.id];return{href:`#/${L.v}/${L.id}`,title:s.title,meta:`${STUDY_MODES[L.v]} · ${fp?`card ${fp.i+1} of ${fp.ids.length}`:s.virtual?s.cards.length+' cards':p+'% mastered'}`,p}}}
   const s=DB.sets.filter(x=>x.studied).sort((a,b)=>b.studied-a.studied)[0];
   if(s){const p=pctOf(s);return{href:'#/learn/'+s.id,title:s.title,meta:`Learn · ${p}% mastered`,p}}
   return null;
@@ -2206,6 +2206,14 @@ function viewFlash(s,review){
   }
   const track=review||s.opts.track;let rated={1:0,2:0,3:0,4:0};const vre=visionRe(s);
   let deck=[...base],i=0,flipped=false,shuf=false,known=0,still=[],auto=null,dir='';
+  /* Resume Flashcards at the card you left (per set, same order, shuffled or not). Review always starts fresh. */
+  const posKey=review?'':s.id,FP=DB.flashPos||(DB.flashPos={});
+  if(posKey&&FP[posKey]){const p=FP[posKey],byId=new Map(base.map(c=>[c.id,c]));
+    if(p.ids&&p.ids.length===base.length&&p.ids.every(id=>byId.has(id))){deck=p.ids.map(id=>byId.get(id));shuf=!!p.shuf;i=Math.min(p.i|0,deck.length-1)}
+    else{const k=base.findIndex(c=>c.id===p.cur);if(k>0)i=k}
+    if(i>0)setTimeout(()=>toast(`Picked up at card ${i+1} of ${deck.length}`),300)}
+  const keepPos=()=>{if(!posKey)return;if(i<=0||i>=deck.length){if(FP[posKey]){delete FP[posKey];save()}return}
+    FP[posKey]={i,cur:deck[i].id,ids:deck.map(c=>c.id),shuf,at:Date.now()};save()};
   const front=s.opts.front==='def'?'def':'term',back=front==='term'?'def':'term';
   shell(s,review?'Review · spaced repetition':track?'Training':'Flashcards',{front:true},`
     <div class="flash-wrap" id="fwrap"></div>
@@ -2223,6 +2231,7 @@ function viewFlash(s,review){
     if(c.kind==='occ')return `<div class="label">${isFront?'What’s under the gold tape?':(c.def||'Answer')}</div><div class="tools">${starBtn(s,c)}</div>${occHtml(c,!isFront,'big')}`;
     const txt=sideText(c,side);const mimg=side==='def'&&c.mid?mediaImg(c.mid):'';return `<div class="label">${track&&isFront?V('Interrogation','Question'):sideName(side)}</div><div class="tools">${sayBtn(txt,langOf(s,side))}${starBtn(s,c)}</div><div class="ftxt ${sizeCls(txt)}">${side==='def'?dvHtml(txt,vre,c.term):nl(txt)}</div>${side==='def'&&c.img?`<img src="${esc(c.img)}" alt="">`:''}${mimg}`};
   function render(){
+    keepPos();
     if(i>=deck.length)return done();
     const c=deck[i];flipped=false;
     fwrap.innerHTML=`<div class="swipe" id="sw"><div class="flash ${dir?'in-'+dir:''}" id="fc"><div class="face front ${track?'interro':''}">${face(c,front,1)}</div><div class="face back">${face(c,back)}</div></div></div>`;
@@ -2267,6 +2276,7 @@ function viewFlash(s,review){
   }
   const stopAuto=()=>{clearInterval(auto);auto=null;const b=$('#tAuto');if(b){b.classList.remove('on');b.innerHTML=icon('play',20)}};
   $('#tShuf').onclick=e=>{shuf=!shuf;e.currentTarget.classList.toggle('on',shuf);deck=shuf?shuffle(base):[...base];i=0;still=[];known=0;render();toast(shuf?'Shuffled':'Original order')};
+  if(shuf)$('#tShuf').classList.add('on');
   $('#tAuto').onclick=e=>{if(auto)return stopAuto();e.currentTarget.classList.add('on');e.currentTarget.innerHTML=icon('pause',20);auto=setInterval(()=>{if(i>=deck.length)return stopAuto();if(!flipped)flip();else if(track)mark(3);else next()},3200)};
   if(!review)$('#tTrack').onclick=()=>{s.opts.track=!s.opts.track;save();route()};
   onCleanup(()=>clearInterval(auto));
