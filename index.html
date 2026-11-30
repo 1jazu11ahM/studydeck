@@ -1506,7 +1506,7 @@ function smartOthers(s,c,q){
     return[...same,...ranked.filter(t=>ansShape(t)!==sh)]}
   return ranked;
 }
-const wrKey=c=>hashStr('w2\u0001'+c.term+'\u0001'+c.def);
+const wrKey=c=>hashStr('w2\u0001'+c.term+'\u0001'+c.def+(c.kind==='q'?'\u0001q':'')); // a card switched to/from a question card gets checked again
 const aiWrong=(c,q)=>c.wr&&c.wr.h===wrKey(c)?(q.aSide==='term'?c.wr.t:c.wr.d)||[]:[];
 function wrongOptions(s,c,q,n=3){const out=[],an=norm(q.answer);
   for(const t of[...aiWrong(c,q),...smartOthers(s,c,q)]){const k=norm(t);if(t&&k&&k!==an&&!out.some(o=>norm(o)===k))out.push(t);if(out.length>=n)break}
@@ -1643,6 +1643,7 @@ const wrStale=s=>s.cards.filter(c=>wrEligible(c)&&(!c.wr||c.wr.h!==wrKey(c)));
 const wrIssues=s=>s.cards.filter(c=>wrEligible(c)&&c.wr&&c.wr.h===wrKey(c)&&c.wr.issue);
 function wrPayload(c){
   if(c.kind==='cloze')return{kind:'cloze',sentence:String(c.raw).replace(CZ_RE,(m,k,a)=>+k===c.n?'____':a),answer:c.def};
+  if(c.kind==='q')return{kind:'question',term:c.term,def:c.def}; // a full question on the front is correct for these, not a problem
   return{kind:'basic',term:c.term,def:c.def};
 }
 async function aiCheckSet(s,force){

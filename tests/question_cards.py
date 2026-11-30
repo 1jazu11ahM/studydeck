@@ -36,9 +36,9 @@ async def main():
         opts=await pg.evaluate("""(sid)=>{const s=getSet(sid),c=s.cards.find(c=>c.term.startsWith('A host pings')),q=qa(s,c);return mcOptions(s,c,q)}""", sid)
         defs=await pg.evaluate("(sid)=>getSet(sid).cards.filter(c=>c.kind==='q').map(c=>c.def)", sid)
         check(len(opts)==4 and all(o in defs for o in opts), f"MC options are other question cards' answers: {[o[:25] for o in opts]}")
-        # 4. AI check includes question cards as basic cards
+        # 4. AI check includes question cards, sent as questions (not term cards) so a full question isn't flagged
         pay=await pg.evaluate("""(sid)=>{const s=getSet(sid),c=s.cards.find(c=>c.kind==='q');return [wrEligible(c),wrPayload(c).kind]}""", sid)
-        check(pay==[True,'basic'], f"question cards get AI-made wrong options: {pay}")
+        check(pay==[True,'question'], f"question cards get AI-made wrong options: {pay}")
         # 5. Spell and Gravity skip question cards (you can't spell or race-type an explanation)
         await pg.evaluate(f"location.hash='#/gravity/{sid}'"); await pg.wait_for_timeout(400)
         # 6. flashcards: front is the question even when the set starts with the definition

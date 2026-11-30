@@ -63,6 +63,17 @@ async def main():
         await pg.evaluate(f"location.hash='#/set/{sid}'"); await pg.wait_for_selector(".aichk .okchip", timeout=5000)
         last=await pg.evaluate("window.__calls.filter(c=>c.mode==='distract').at(-1).cards.length")
         check(last==1, f"after an edit only the changed card is sent: {last}")
+        # 3b. question cards are sent as questions, and switching a card to a question card re-checks it
+        await pg.evaluate(f"(()=>{{const c=getSet('{sid}').cards.find(c=>c.term==='Bit');c.kind='q';c.term='Why is a bit the smallest unit of data?';save()}})()")
+        await pg.evaluate("location.hash='#/library'"); await pg.wait_for_timeout(200)
+        await pg.evaluate(f"location.hash='#/set/{sid}'"); await pg.wait_for_selector(".aichk .okchip", timeout=5000)
+        sent=await pg.evaluate("window.__calls.filter(c=>c.mode==='distract').at(-1).cards")
+        check(len(sent)==1 and sent[0]['kind']=='question', f"a question card is sent with kind 'question': {sent}")
+        await pg.evaluate(f"(()=>{{const c=getSet('{sid}').cards.find(c=>c.kind==='q');delete c.kind;save()}})()")
+        await pg.evaluate("location.hash='#/library'"); await pg.wait_for_timeout(200)
+        await pg.evaluate(f"location.hash='#/set/{sid}'"); await pg.wait_for_selector(".aichk .okchip", timeout=5000)
+        sent=await pg.evaluate("window.__calls.filter(c=>c.mode==='distract').at(-1).cards")
+        check(len(sent)==1 and sent[0]['kind']=='basic', f"switching back to a term card re-checks it as basic: {sent}")
         # 4. Learn and Test still run with MC
         await pg.evaluate(f"location.hash='#/test/{sid}'"); await pg.wait_for_timeout(800)
         await pg.evaluate(f"location.hash='#/learn/{sid}'"); await pg.wait_for_timeout(800)
