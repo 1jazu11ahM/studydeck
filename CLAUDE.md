@@ -29,12 +29,16 @@ Still ask first before you:
 
 ## How to make a change
 
+0. Read the top of `CHANGES.md` to see what other chats changed recently.
 1. Start from the newest `main`: `git fetch --depth=20 origin main && git checkout -B <short-branch-name> origin/main`.
 2. Make the change. Keep each pull request about one thing.
 3. Run only the tests for the parts you touched (table below). Fix what you broke.
-4. Commit, push the branch, and open a PR with the GitHub REST API (`gh api repos/1jazu11ahM/studydeck/pulls ...`; GraphQL/`gh pr create` is blocked in Claude sessions).
-5. Add the `automerge` label (above), then tell Ijaz in a few lines: what changed, and the PR link.
-6. If `supabase/functions/grade/index.ts` changed: wait until the PR is merged (`gh api repos/1jazu11ahM/studydeck/pulls/<n> --jq .merged`; tests take ~2 min), then deploy it (next section). Deploying before the merge would put untested code live.
+4. **Keep the notes current, in the same PR:**
+   - Add one line at the top of `CHANGES.md` (`- YYYY-MM-DD #PR — what changed`; open the PR first to get its number, then push the line).
+   - If you moved or renamed files, added/removed a page, study mode, test or workflow, or changed how something works, update this `CLAUDE.md` (and `README.md` for user-facing features, `PAGES`/`SET_PAGES` in `tests/smoke.py` for pages).
+5. Commit, push the branch, and open a PR with the GitHub REST API (`gh api repos/1jazu11ahM/studydeck/pulls ...`; GraphQL/`gh pr create` is blocked in Claude sessions).
+6. Add the `automerge` label (above), then tell Ijaz in a few lines: what changed, and the PR link.
+7. If `supabase/functions/grade/index.ts` changed: wait until the PR is merged (`gh api repos/1jazu11ahM/studydeck/pulls/<n> --jq .merged`; tests take ~2 min), then deploy it (next section). Deploying before the merge would put untested code live.
 
 GitHub Pages updates the live site a minute or two after the merge. The iPhone app loads the live site, so it updates too.
 
@@ -58,6 +62,8 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 - `archive/` — old design versions kept so Ijaz can go back. **Don't edit or delete.**
 - `docs/` — AI prompts for making cards. `sounds/`, `icons/` — assets.
 - `README.md` — user-facing feature list. Update it when you add or remove a feature.
+- `CHANGES.md` — one line per PR, newest first.
+- `docs/bug-report.md`, `.github/ISSUE_TEMPLATE/bug.yml` — bug report template (chat) and form (GitHub).
 
 ## Design rules (from Ijaz)
 
@@ -91,6 +97,8 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 ## Debugging
 
 - **When Ijaz reports a bug, ask for his debug info first** (Profile → Help → Debug info → Copy). It has the app version, device, current page and the last 30 errors the app recorded on his device, including failed AI calls. In code: `logError(kind,msg,extra)`, `errorLog()`, `debugInfo()` (section "error log" in `index.html`).
+- **Bugs in AI features** (grading, explain, insights, AI wrong options): check the `grade` function's logs first with the Supabase connector (`query_logs`, project `qwhdrdbryslzpjoewvli`), and compare the live function with the repo (`get_edge_function`). The function prints `anthropic <status> <body>` when the AI call fails.
+- Ijaz can describe bugs with `docs/bug-report.md` (in chat) or the **Bug report** issue form on GitHub. Fix the cause, then add a test that would have caught it.
 - "Version" is when the live `index.html` was last updated (from GitHub Pages), so you can tell whether his device has a fix yet.
 
 Test hooks in the app (only tests set these): `window.QC_TEST_SPEED` makes Gravity asteroids fall faster.

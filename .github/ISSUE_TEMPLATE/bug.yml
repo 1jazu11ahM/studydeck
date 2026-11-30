@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in QuizCraft isn't working
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Which page or study mode, and on which device (iPhone app, laptop browser…)
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: Step by step
+      value: "1.\n2.\n"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often
+      options: [Every time, Sometimes, Once]
+  - type: textarea
+    id: debug
+    attributes:
+      label: Debug info
+      description: Profile → Help → Debug info → Copy, then paste here
+      render: text
