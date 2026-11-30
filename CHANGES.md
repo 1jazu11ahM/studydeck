@@ -1,0 +1,16 @@
+# Changes
+
+One line per pull request, newest first, so any chat can see what other chats changed.
+Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
+
+- 2026-11-30 #11 — Changelog, bug report template, and CLAUDE.md rules for keeping notes up to date and checking Supabase logs
+- 2026-11-30 #10 — Debugging tools: error log, version and "Copy debug info" in Profile → Help
+- 2026-11-30 #9 — Tests run on every PR on GitHub; PRs labelled `automerge` merge themselves when all tests pass
+- 2026-11-30 #8 — Faster tests: smoke test (~5 s), run_tests.py (all tests in one command), pressure test ~6 min → ~2 min
+- 2026-11-30 #7 — CLAUDE.md: notes for Claude (permissions, layout, Supabase deploy, design rules, tests)
+- 2026-11-30 #6 — Study system: one Start training session, answer style per set (Flip / Typed exact), multiple choice counts as Hard
+- 2026-11-30 #5 — AI wrong options never repeat a word that's already visible on the card
+- 2026-11-30 #4 — Removed Anki deck import
+- 2026-11-30 #3 — Question cards go to the AI check as questions (no longer flagged for being questions)
+- 2026-11-30 #2 — Library: select and delete one or many sets
+- 2026-11-30 #1 — Question cards, and the flashcard upgrade prompt
