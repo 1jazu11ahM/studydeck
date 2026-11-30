@@ -161,15 +161,17 @@ const DISTRACT_SYSTEM = `You write wrong answer options for multiple-choice flas
 The student is a college IT and networking student. The goal is questions that make them THINK: every option must look
 possible to someone who only half-knows the topic, so they can't guess by spotting the odd one out.
 
-For each card you get either:
-- a BASIC card (term and definition), or
+For each card you get one of:
+- a BASIC card (term and definition),
+- a QUESTION card (a full question or scenario, and its answer), or
 - a FILL-IN-THE-BLANK card (a sentence with ____ and the correct answer for the blank).
 
 Write, for each card:
 - wrong: exactly 3 wrong answers.
-  BASIC: 3 wrong DEFINITIONS for the term. FILL-IN-THE-BLANK: 3 wrong fill-ins for the blank.
+  BASIC: 3 wrong DEFINITIONS for the term. QUESTION: 3 wrong ANSWERS to the question.
+  FILL-IN-THE-BLANK: 3 wrong fill-ins for the blank.
 - wrong_terms: BASIC only: 3 wrong TERMS that a student could confuse with the right term for this definition
-  (prefer related terms from <set_terms>, otherwise well-known related terms). Empty list for fill-in-the-blank.
+  (prefer related terms from <set_terms>, otherwise well-known related terms). Empty list for question and fill-in-the-blank cards.
 
 Rules for wrong answers:
 - Each one must be DEFINITELY wrong. Never a paraphrase, a partial version, or another correct answer.
@@ -188,6 +190,10 @@ Check each card (problem and issue):
   - "two_answers": the blank has more than one correct answer, so a right answer could be marked wrong.
   - "unclear": a student could not tell what the card is asking.
   - "gives_away": the definition contains the card's OWN term (or an obvious form of it). Mentioning other terms is fine.
+- A QUESTION card is MEANT to have a full question or scenario on the front and a sentence as the answer.
+  Never flag it for being a question, for not being a short term, or for having a long answer.
+- Use "wrong_fact" only for a clear error in well-established knowledge. If you are not certain how something
+  behaves (for example the exact output of a command), the problem is "none".
 - Judge each card on its own. Never mention other cards, your wrong options, or style and wording.
 - If you would write "fine", "correct" or "not an error", the problem is "none".
 - When there is a problem, issue is ONE short plain sentence saying what is wrong and how to fix it.
@@ -204,7 +210,8 @@ function givesAway(answer: string, visible: string): boolean {
 function realIssue(problem: unknown, issue: unknown, card: { kind: string; term: string; def: string; sentence: string; answer: string }): string {
   const text = clip(issue, 300);
   if (!text || !problem || problem === "none") return "";
-  if (problem === "gives_away" && !(card.kind === "cloze" ? givesAway(card.answer, card.sentence) : givesAway(card.term, card.def))) return "";
+  if (problem === "gives_away" && !(card.kind === "cloze" ? givesAway(card.answer, card.sentence)
+    : card.kind === "question" ? givesAway(card.def, card.term) : givesAway(card.term, card.def))) return "";
   if (/\b(is|are|seems|looks) (fine|correct|ok|okay|accurate)\b|not a (factual )?(error|problem)|no (problem|issue)/i.test(text)) return "";
   return text;
 }
@@ -272,7 +279,7 @@ Deno.serve(async (req) => {
   if (mode === "distract") {
     type In = { i: number; kind: string; term: string; def: string; sentence: string; answer: string };
     const cards = (Array.isArray(body.cards) ? body.cards : []).slice(0, 25).map((c: Record<string, unknown>, i: number): In => ({
-      i, kind: c?.kind === "cloze" ? "cloze" : "basic", term: clip(c?.term, 200), def: clip(c?.def, 600),
+      i, kind: c?.kind === "cloze" ? "cloze" : c?.kind === "question" ? "question" : "basic", term: clip(c?.term, 200), def: clip(c?.def, 600),
       sentence: clip(c?.sentence, 600), answer: clip(c?.answer, 200),
     })).filter((c: In) => c.kind === "cloze" ? c.sentence && c.answer : c.term && c.def);
     if (!cards.length) return json({ error: "bad_request" }, 400, origin);
@@ -282,6 +289,7 @@ Deno.serve(async (req) => {
       (terms.length ? `<set_terms>\n${terms.join("\n")}\n</set_terms>\n` : "") +
       `<cards>\n${cards.map((c: In) => c.kind === "cloze"
         ? `${c.i}. FILL-IN-THE-BLANK: ${c.sentence}\n   correct answer: ${c.answer}`
+        : c.kind === "question" ? `${c.i}. QUESTION: ${c.term}\n   answer: ${c.def}`
         : `${c.i}. BASIC: term: ${c.term}\n   definition: ${c.def}`).join("\n")}\n</cards>\n` +
       `Return one item for every card number: ${cards.map((c: In) => c.i).join(", ")}.`;
     // the stronger model first; fall back to the everyday one if it is unavailable
@@ -291,7 +299,7 @@ Deno.serve(async (req) => {
       if (!c) return null;
       const right = (c.kind === "cloze" ? c.answer : c.def).toLowerCase();
       const list = (v: unknown, n: number, not: string) => [...new Set((Array.isArray(v) ? v : []).map((x) => clip(x, n)).filter((x) => x && x.toLowerCase() !== not))].slice(0, 3);
-      return { i: c.i, wrong: list(it.wrong, 400, right), wrong_terms: c.kind === "cloze" ? [] : list(it.wrong_terms, 100, c.term.toLowerCase()), issue: realIssue(it.problem, it.issue, c) };
+      return { i: c.i, wrong: list(it.wrong, 400, right), wrong_terms: c.kind !== "basic" ? [] : list(it.wrong_terms, 100, c.term.toLowerCase()), issue: realIssue(it.problem, it.issue, c) };
     }).filter(Boolean);
     if (!items.length) return json({ error: "upstream" }, 502, origin);
     return json({ items }, 200, origin);
