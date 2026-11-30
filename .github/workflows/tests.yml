@@ -1,0 +1,58 @@
+# Runs every test on each pull request, and merges the PR by itself when:
+#   - all tests pass, and
+#   - the PR has the "automerge" label (Claude adds it; remove it to hold a PR for yourself).
+name: Tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  pages: write
+  actions: write
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        run: pip install playwright
+      - name: Run all tests
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: python3 tests/run_tests.py
+
+  automerge:
+    needs: test
+    if: >-
+      github.event_name == 'pull_request' &&
+      contains(github.event.pull_request.labels.*.name, 'automerge') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      PR: ${{ github.event.pull_request.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Merge the pull request
+        run: gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=merge
+      # Merges made by this workflow don't start other workflows by themselves, so start what a normal merge would.
+      - name: Rebuild the website (GitHub Pages)
+        run: gh api -X POST "repos/$REPO/pages/builds" || echo "Pages build request failed; it may already be building"
+      - name: Rebuild the iPhone app if ios/ changed
+        run: |
+          if gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename' | grep -q '^ios/'; then
+            gh workflow run build-ios.yml --repo "$REPO" --ref main
+          fi
