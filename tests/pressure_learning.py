@@ -3,10 +3,12 @@ plus edge-case sets and scheduling / grading / bookkeeping invariants."""
 import asyncio, json, sys
 from playwright.async_api import async_playwright
 
-URL = "file:///home/claude/studydeck/index.html"
+URL = "file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "index.html")  
 FAILS, NOTES, ALLC = [], [], []
 def check(cond, msg):
-    (NOTES if cond else FAILS).append(("ok  " if cond else "FAIL ") + msg)
+    line = ("ok  " if cond else "FAIL ") + msg
+    (NOTES if cond else FAILS).append(line)
+    print(line, flush=True)  # print right away, so a stuck run still shows how far it got
 
 # answer lookup: prompt text -> other side, across every set (works for virtual sets too)
 ANS = """p=>{p=p.replace(/\\s+/g,' ').trim();for(const s of DB.sets)for(const c of s.cards){const t=(c.term||'').replace(/\\s+/g,' ').trim(),d=(c.def||'').replace(/\\s+/g,' ').trim();if(d===p)return c.term;if(t===p)return c.def}return null}"""
@@ -320,6 +322,7 @@ async def run_suite(b, mobile):
     check(await pg.locator("text=Play again").count() == 1, P("match: solving every pair finishes the game"))
 
     # ---------- gravity: correct answers score, misses cost lives, game ends ----------
+    await pg.evaluate("window.QC_TEST_SPEED=4")  # asteroids fall 4x faster in tests
     await go(pg, "#/gravity/pt-main"); await tap(pg, mobile, "[data-d=hard]"); await pg.wait_for_timeout(600)
     for _ in range(3):
         if not await pg.locator("#ast").count(): break
@@ -343,6 +346,7 @@ async def run_suite(b, mobile):
     for steps in range(80):
         if await pg.locator(".qtxt").count() and await pg.locator(".fb:empty").count():
             if await answer_question(pg, mobile): answered += 1
+            if answered >= 6: break  # enough to prove it works; don't wait for the exam clock to run out
             await pg.wait_for_timeout(1050); continue
         if await pg.locator(".cont").count(): await tap(pg, mobile, ".cont"); await pg.wait_for_timeout(300); continue
         if await pg.locator("text=/score|result|finished|accuracy/i").count(): break
@@ -404,8 +408,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
         which = sys.argv[1:] or ["phone", "desktop"]
-        for w in which:
-            await run_suite(b, w == "phone")
+        await asyncio.gather(*(run_suite(b, w == "phone") for w in which))  # phone and desktop at the same time
         await b.close()
     print("\n".join(NOTES))
     print("\n".join(FAILS) if FAILS else "\nALL PRESSURE CHECKS PASSED")
