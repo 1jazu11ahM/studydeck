@@ -16,7 +16,9 @@ You have Ijaz's permission to do all of this **without asking first**:
 - Edit any file, commit, push branches and open pull requests.
 - Deploy the `grade` Edge Function to Supabase after its PR is merged (see below).
 
-**Merging:** Ijaz merges the PR himself on GitHub (Claude's safety checks block Claude from merging its own PR). Always end with the PR link so he can.
+**Merging:** don't merge PRs yourself (Claude's safety checks block it). Instead, add the `automerge` label to every PR you open:
+`gh api repos/1jazu11ahM/studydeck/issues/<n>/labels -f "labels[]=automerge"`.
+The **Tests** GitHub Action (`.github/workflows/tests.yml`) runs every test on the PR and merges it by itself only if all of them pass; it then rebuilds the website (and the iPhone app if `ios/` changed). If tests fail, the PR stays open: fix it and push again. Ijaz can remove the label to hold a PR, or merge by hand. Always end with the PR link.
 
 Still ask first before you:
 
@@ -31,8 +33,8 @@ Still ask first before you:
 2. Make the change. Keep each pull request about one thing.
 3. Run only the tests for the parts you touched (table below). Fix what you broke.
 4. Commit, push the branch, and open a PR with the GitHub REST API (`gh api repos/1jazu11ahM/studydeck/pulls ...`; GraphQL/`gh pr create` is blocked in Claude sessions).
-5. Tell Ijaz in a few lines: what changed, and the PR link to merge.
-6. If `supabase/functions/grade/index.ts` changed: once Ijaz says it's merged, deploy it (next section). Deploying before the merge would put unmerged code live.
+5. Add the `automerge` label (above), then tell Ijaz in a few lines: what changed, and the PR link.
+6. If `supabase/functions/grade/index.ts` changed: wait until the PR is merged (`gh api repos/1jazu11ahM/studydeck/pulls/<n> --jq .merged`; tests take ~2 min), then deploy it (next section). Deploying before the merge would put untested code live.
 
 GitHub Pages updates the live site a minute or two after the merge. The iPhone app loads the live site, so it updates too.
 
@@ -51,6 +53,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   - CSS is layered by design version (`v2` … `v7` headers near the top); later layers override earlier ones.
 - `sw.js` — offline support. Pages are network-first. If you add or rename a file in its `SHELL` list, bump `CACHE` (e.g. `quizcraft-v6` → `quizcraft-v7`).
 - `supabase/functions/grade/index.ts` — the AI backend (above).
+- `.github/workflows/` — `tests.yml` (tests + automerge on PRs), `build-ios.yml` (iPhone app), `keep-supabase-awake.yml`.
 - `ios/` — small SwiftUI wrapper that loads the live site. Changing anything under `ios/` triggers the **Build iPhone app** GitHub Action.
 - `archive/` — old design versions kept so Ijaz can go back. **Don't edit or delete.**
 - `docs/` — AI prompts for making cards. `sounds/`, `icons/` — assets.
