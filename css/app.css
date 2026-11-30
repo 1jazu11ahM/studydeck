@@ -5237,3 +5237,8 @@ html:not([data-theme]) {
 html {
   touch-action: manipulation;
 }
+
+/* feature switches (js/features.js): hide whatever belongs to a feature that is off */
+.feature-off {
+  display: none !important;
+}

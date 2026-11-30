@@ -23,20 +23,20 @@ function viewSettings() {
   <div class="gsec" style="margin-top:6px"><span class="glabel">General</span><div class="card group">
     <label class="opt"><span>Name</span><input id="sName" style="max-width:200px;text-align:right" placeholder="${esc(firstName() || 'Your name')}" value="${esc(DB.settings.name || '')}"></label>
     <label class="opt"><span>Theme</span><select id="sTheme" style="max-width:220px"><option value="charcoal">Charcoal</option><option value="midnight">Midnight city (animated)</option><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match my device</option></select></label>
-    <div class="opt"><span>Study sounds</span><button class="btn sm" id="sAmb">${DB.settings.amb.on ? 'On' : 'Off'} ›</button></div>
+    <div class="opt" data-feature="studySounds"><span>Study sounds</span><button class="btn sm" id="sAmb">${DB.settings.amb.on ? 'On' : 'Off'} ›</button></div>
   </div><div class="gnote">Your name is used in the Home greeting. Study sounds (real rain, fireplace and café recordings) are off unless you turn them on.</div></div>
   <div class="gsec"><span class="glabel">Studying</span><div class="card group">
     <label class="opt"><span>Highlight key terms</span><input type="checkbox" id="sVision"></label>
     <label class="opt"><span>Haptic feedback</span><input type="checkbox" id="sHap"></label>
-    <label class="opt"><span>AI feedback on typed answers <span class="muted sm" id="sAiV" style="display:block"></span></span><input type="checkbox" id="sAi"></label>
-    <label class="opt"><span>AI strictness</span><select id="sAiS"><option value="lenient">Lenient: main idea is enough</option><option value="normal">Normal</option><option value="strict">Strict: exam standard</option></select></label>
+    <label class="opt" data-feature="ai"><span>AI feedback on typed answers <span class="muted sm" id="sAiV" style="display:block"></span></span><input type="checkbox" id="sAi"></label>
+    <label class="opt" data-feature="ai"><span>AI strictness</span><select id="sAiS"><option value="lenient">Lenient: main idea is enough</option><option value="normal">Normal</option><option value="strict">Strict: exam standard</option></select></label>
     <label class="opt"><span>New cards per day <span class="muted sm" style="display:block">Start training adds this many new cards; “Learn more” adds more any time</span></span><input type="number" id="sNew" min="0" max="500" step="1" style="width:84px"></label>
     <label class="opt"><span>Memory target <span class="muted" id="sRetV"></span></span><input type="range" id="sRet" min="0.8" max="0.95" step="0.01" style="width:150px"></label>
   </div><div class="gnote">AI feedback checks answers you write in your own words, tells you what was right or missing, spots mix-ups with other cards, and can explain a card with an analogy and a memory trick. It needs you to be signed in. Lenient suits early learning; Strict suits exam week. Memory target is how much you want to remember when a card comes back. Higher means more frequent reviews; 90% is a good balance. Highlighting underlines other terms from the same set inside definitions. Haptics work in the iPhone app and on Android phones.</div></div>
   <div class="gsec"><span class="glabel">Progress</span><div class="card group">
     <a class="opt" href="#/detective"><span>Weak spots report</span>${chev}</a>
   </div>
-  <details class="more" style="margin:10px 0 0 18px"><summary>Animated backgrounds (Midnight theme)</summary><div style="margin-top:10px">${envPicker()}</div></details></div>
+  <details class="more" data-feature="backgrounds" style="margin:10px 0 0 18px"><summary>Animated backgrounds (Midnight theme)</summary><div style="margin-top:10px">${envPicker()}</div></details></div>
   <div class="gsec"><span class="glabel">Your data</span><div class="card group">
     <div class="opt"><span>Back up everything</span><button class="btn sm" id="sExport">Export</button></div>
     <div class="opt"><span>Restore a backup</span><label class="btn sm">Choose file<input type="file" id="sImport" accept=".json,application/json" hidden></label></div>

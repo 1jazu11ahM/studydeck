@@ -40,6 +40,8 @@ function viewSet(s) {
       ['gravity', 'comet', 'Gravity', 'Type before it lands'],
     ],
   };
+  for (const k in MODES) MODES[k] = MODES[k].filter(m => routeOn(m[0])); // study modes switched off in js/features.js
+  if (!MODES[setSeg]?.length) setSeg = 'learn';
   const cl = isClosed(s),
     pct = s.cards.length ? Math.round((p.master / s.cards.length) * 100) : 0,
     unres = s.cards.filter(isUnresolved).length,
@@ -63,7 +65,7 @@ function viewSet(s) {
   ]
     .map(
       ([k, l]) =>
-        `<button role="tab" data-seg="${k}" class="${setSeg === k ? 'on' : ''}" aria-selected="${setSeg === k}">${l}</button>`
+        `<button role="tab" data-seg="${k}" class="${setSeg === k ? 'on' : ''}${MODES[k].length ? '' : ' feature-off'}" aria-selected="${setSeg === k}">${l}</button>`
     )
     .join('')}</div>
   <div class="card mlist noprint" id="mlist"></div>
@@ -140,12 +142,13 @@ function viewSet(s) {
     };
   };
   $('#moreBtn').onclick = () => {
-    const it = (m, ic, l, c = '') => `<button class="btn ${c}" data-m="${m}">${icon(ic, 18)} ${l}</button>`;
+    const it = (m, ic, l, c = '', f = '') =>
+      `<button class="btn ${c}" data-m="${m}"${f ? ` data-feature="${f}"` : ''}>${icon(ic, 18)} ${l}</button>`;
     modal(`<h3>${esc(s.title)}</h3><div class="menu-list">
-      ${it('edit', 'pencil', 'Edit set')}${it('share', 'link', 'Share link')}
+      ${it('edit', 'pencil', 'Edit set')}${it('share', 'link', 'Share link', '', 'shareLinks')}
       ${it('copy', 'copy', 'Copy as text')}${it('csv', 'save', 'Download .csv (Excel / Sheets)')}${it('txt', 'save', 'Download .txt')}${it('json', 'save', 'Download backup (.json, keeps images)')}
       ${it('dup', 'cards', 'Duplicate set')}${it('folder', 'folder', 'Move to folder')}${it('print', 'print', 'Print')}
-      ${it('exam', 'clock', s.exam ? 'Change exam date' : 'Set an exam date')}${it('reset', 'reset', 'Reset progress')}${it('del', 'trash', 'Delete set', 'danger')}</div>`);
+      ${it('exam', 'clock', s.exam ? 'Change exam date' : 'Set an exam date', '', 'examPlan')}${it('reset', 'reset', 'Reset progress')}${it('del', 'trash', 'Delete set', 'danger')}</div>`);
     $('.menu-list').onclick = async e => {
       const m = e.target.closest('[data-m]')?.dataset.m;
       if (!m) return;

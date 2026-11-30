@@ -32,7 +32,8 @@ async def run(b, mobile):
     await pg.wait_for_function("()=>typeof DB!=='undefined'&&typeof route==='function'")
     if errs: FAILS.append(f"[{tag}] while the app was starting: {errs[:2]}")  # e.g. code that runs before its file has loaded
     await pg.evaluate(SEED)
-    for h in PAGES + [f"{p}/smoke" for p in SET_PAGES]:
+    on = await pg.evaluate("v=>v.filter(x=>typeof routeOn!=='function'||routeOn(x.split('/')[0]))", PAGES + SET_PAGES)  # skip features switched off in js/features.js
+    for h in [x for x in PAGES if x in on] + [f"{p}/smoke" for p in SET_PAGES if p in on]:
         n = len(errs)
         await pg.evaluate(f"location.hash='#/{h}'")
         try:
@@ -40,8 +41,8 @@ async def run(b, mobile):
             await pg.wait_for_timeout(150)  # let the page finish drawing
         except Exception:
             FAILS.append(f"[{tag}] #/{h}: page stayed blank")
-        if "Not found" in await pg.inner_text("#app"):
-            FAILS.append(f"[{tag}] #/{h}: shows 'Not found'")
+        if "couldn't find" in await pg.inner_text("#app"):
+            FAILS.append(f"[{tag}] #/{h}: shows the 'We couldn't find that' page")
         if len(errs) > n:
             FAILS.append(f"[{tag}] #/{h}: {errs[n:][:2]}")
         print(f"{'ok  ' if len(errs) == n else 'FAIL'} [{tag}] #/{h}", flush=True)

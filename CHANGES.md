@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-11-30 #13 — Restructured: index.html split into css/app.css and 17 files in js/, one statement per line (Prettier), CSS layers joined into one file, feature switches in js/features.js; looks and works exactly the same
 - 2026-11-30 #12 — Removed XP, ranks, achievements, celebrations, daily quotes/reflection prompts, Learning Insight, the first-visit tour, Spell mode and read-aloud; daily/weekly goals kept; all Midnight backgrounds unlocked
 - 2026-11-30 #11 — Changelog, bug report template, and CLAUDE.md rules for keeping notes up to date and checking Supabase logs
 - 2026-11-30 #10 — Debugging tools: error log, version and "Copy debug info" in Profile → Help

@@ -4,7 +4,7 @@
    The app calls the Supabase Edge Function "grade" (supabase/functions/grade), which holds the Claude key on the server.
    Only used when you're signed in, the answer is an explanation (not a single word), and the normal check says it's wrong. */
 const AI = { state: 'unknown' }; // unknown | ready | missing (function not set up yet)
-const aiOn = () => DB.settings.ai !== false && !!sb && !!user && AI.state !== 'missing';
+const aiOn = () => featureOn('ai') && DB.settings.ai !== false && !!sb && !!user && AI.state !== 'missing';
 const aiWants = (c, q) =>
   !c.kind && !!q.prompt && (q.aSide === 'def' || String(q.answer).trim().split(/\s+/).length >= 4);
 async function aiCall(body, ms = 15000) {

@@ -402,7 +402,7 @@ function mediaUnlock() {
 }
 const GESTURES = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
 function ambAutostart() {
-  if (!DB.settings.amb.on) return;
+  if (!featureOn('studySounds') || !DB.settings.amb.on) return;
   mediaSession();
   ambStart();
   const go = e => {

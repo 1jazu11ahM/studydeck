@@ -1,5 +1,5 @@
 'use strict';
-/* ========== detective mode ========== */
+/* ========== weak spots report (route #/detective) ========== */
 function viewDetective() {
   const all = [];
   DB.sets.forEach(x => x.cards.forEach(c => all.push({ c, s: x })));

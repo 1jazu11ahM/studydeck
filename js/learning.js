@@ -232,7 +232,7 @@ function mergeProg(d) {
   )
     DB.streak = d.streak;
 }
-/* ========== The Code: daily lines ========== */
+/* ========== set progress, due cards and streaks ========== */
 const dueCards = s => {
   const n = Date.now();
   return s.cards.filter(c => c.right + c.wrong > 0 && c.due <= n);

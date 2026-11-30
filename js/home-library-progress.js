@@ -126,7 +126,7 @@ function viewTrain(more) {
 }
 function continueItem() {
   const L = DB.lastStudy;
-  if (L && STUDY_MODES[L.v]) {
+  if (L && STUDY_MODES[L.v] && routeOn(L.v)) {
     const s = getSet(L.id);
     if (s && s.cards.length) {
       const p = pctOf(s);

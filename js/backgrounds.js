@@ -1,5 +1,5 @@
 'use strict';
-/* ========== environments ========== */
+/* ========== Midnight backgrounds (environments) ========== */
 const ENVS = [
   ['city', 'Midnight City', 'The skyline, searchlights and rain', 1],
   ['rooftop', 'The Rooftop', 'A ledge high above the city, with a blinking antenna', 2],

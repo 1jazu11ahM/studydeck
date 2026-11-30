@@ -79,7 +79,7 @@ function route() {
     app.innerHTML = '<div class="card empty muted">Signing you in…</div>';
     return;
   }
-  if (raw.startsWith('share=')) return viewShare(raw.slice(6));
+  if (raw.startsWith('share=')) return featureOn('shareLinks') ? viewShare(raw.slice(6)) : notFound();
   const [v, id] = raw.replace(/^\//, '').split('/');
   if (!(['library', 'folder', 'search'].includes(v) && ['library', 'folder', 'search'].includes(lastView)))
     scrollTo(0, 0);
@@ -117,6 +117,7 @@ function route() {
     return;
   }
   markNav(v || '');
+  if (!routeOn(v)) return notFound(); // switched off in js/features.js
   if (needSet[v]) {
     const s = getSet(id);
     if (!s) return notFound();

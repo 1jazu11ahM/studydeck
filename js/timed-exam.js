@@ -1,5 +1,5 @@
 'use strict';
-/* ========== training simulator ========== */
+/* ========== timed exam (route #/sim) ========== */
 function viewSim(s) {
   const cards = pool(s).filter(c => c.term.trim() && c.def.trim());
   if (cards.length < 2) return shell(s, 'Simulator', {}, emptyStudy(s));
@@ -119,9 +119,9 @@ function viewSim(s) {
   }
   intro();
 }
-/* ========== mission planner (exam dates) ========== */
+/* ========== exam plan (exam dates) ========== */
 function examPlan(s) {
-  if (!s.exam) return null;
+  if (!featureOn('examPlan') || !s.exam) return null;
   const days = Math.round((new Date(s.exam + 'T00:00') - new Date(ymd() + 'T00:00')) / DAY);
   if (days < 0) return null;
   const left = s.cards.filter(c => status(c) !== 'master').length,
