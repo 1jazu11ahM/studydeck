@@ -851,6 +851,7 @@ mark.czA{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(-
 .face .occ.big{max-height:58vh}
 .flash .face{overflow:hidden}
 /* editor: cloze + image rows */
+.erow .qtog{font-weight:700;font-size:var(--t-c);opacity:.45}.erow .qtog.on{opacity:1;color:var(--accent);background:var(--accent-soft)}
 .erow .kind{font-size:var(--t-c);color:var(--accent);background:var(--accent-soft);padding:2px 8px;border-radius:99px}
 .czrow textarea{width:100%}
 .czprev{font-size:var(--t-s);color:var(--muted);margin-top:6px}
@@ -1411,6 +1412,11 @@ const langOf=(s,side)=>side==='term'?s.termLang:s.defLang;
 /* ---------- cloze cards: Anki syntax {{c1::answer}} or {{c1::answer::hint}}; one card per number ---------- */
 const CZ_RE=/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
 const isCloze=t=>/\{\{c\d+::[\s\S]*?\}\}/.test(String(t||''));
+/* ---------- question cards: import as "Q: question | answer". Always shown question first: you explain the answer,
+   you're never asked to type the question back, and multiple-choice options are other answers. ---------- */
+const Q_RE=/^Q:\s+/i;
+const asQ=c=>{if(!c.kind&&Q_RE.test(c.term)&&!isCloze(c.term)){c.kind='q';c.term=c.term.replace(Q_RE,'').trim()}return c};
+const qTerm=c=>c.kind==='q'?'Q: '+c.term:c.term;
 function clozeNums(raw){const n=new Set();for(const m of String(raw).matchAll(CZ_RE))n.add(+m[1]);return[...n].sort((a,b)=>a-b)}
 function clozeFront(raw,n){return String(raw).replace(CZ_RE,(m,k,a,h)=>+k===n?`[${h||'...'}]`:a)}
 function clozeAnswer(raw,n){return[...String(raw).matchAll(CZ_RE)].filter(m=>+m[1]===n).map(m=>m[2]).join(', ')}
@@ -1422,10 +1428,11 @@ function occHtml(c,reveal,cls=''){return `<div class="occ ${cls}">${mediaImg(c.m
 // tap a tape that isn't the question to peel it off and peek (doesn't flip the card)
 document.addEventListener('click',e=>{const t=e.target.closest('.occ .tape:not(.tgt)');if(!t)return;e.stopPropagation();e.preventDefault();t.classList.toggle('peel');haptic('light')},true);
 const qHead=q=>q.occ?'What’s under the gold tape?':q.c&&q.c.kind==='cloze'?'Fill in the blank':null;
-const qHint=(q,mc)=>q.occ?(mc?'Choose the label':'Type the label'):q.c&&q.c.kind==='cloze'?(mc?'Choose the missing words':'Type the missing words'):(mc?'Choose the matching ':'Type the ')+sideName(q.aSide).toLowerCase();
+const qHint=(q,mc)=>q.occ?(mc?'Choose the label':'Type the label'):q.c&&q.c.kind==='cloze'?(mc?'Choose the missing words':'Type the missing words'):q.c&&q.c.kind==='q'?(mc?'Choose the best answer':'Explain your answer'):(mc?'Choose the matching ':'Type the ')+sideName(q.aSide).toLowerCase();
 const qVisual=q=>q.occ?occHtml(q.c,false):q.mid?mediaImg(q.mid,'qimg'):q.img?`<img class="qimg" src="${esc(q.img)}" alt="">`:'';
 function qa(s,c){
   if(c.kind==='cloze')return{prompt:c.term,answer:c.def,pSide:'term',aSide:'def',img:c.img,c};
+  if(c.kind==='q')return{prompt:c.term,answer:c.def,pSide:'term',aSide:'def',img:c.img,mid:c.mid,c};
   if(c.kind==='occ')return{prompt:'What’s under the gold tape?',answer:c.def,pSide:'term',aSide:'def',img:'',occ:1,c};
   let a=s.opts.answer;if(a==='both')a=Math.random()<.5?'term':'def';
   const p=a==='term'?'def':'term';
@@ -1587,7 +1594,7 @@ const SEPS={pipe:'|',tab:'\t',comma:',',dash:' - ',colon:':',nl:'\n',semi:';',bl
 function parseBulk(text,ts,cs){
   ts=ts||'\t';cs=cs||'\n';
   const parts=cs==='\n'?text.split(/\r?\n/):cs==='\n\n'?text.split(/\r?\n\s*\r?\n/):text.split(cs);
-  return parts.map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(ts);return i<0?newCard(l,''):newCard(l.slice(0,i).trim(),l.slice(i+ts.length).trim())});
+  return parts.map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(ts);return asQ(i<0?newCard(l,''):newCard(l.slice(0,i).trim(),l.slice(i+ts.length).trim()))});
 }
 function bulkUI(){return `<textarea id="bText" rows="8" placeholder="Word 1 | Definition 1&#10;Word 2 | Definition 2&#10;Word 3 | Definition 3"></textarea>
   <div class="row" style="align-items:flex-start;gap:30px;margin-top:10px">
@@ -1617,7 +1624,7 @@ function bulkModal(){return new Promise(res=>{
    Once per set (and again only for cards that change), Claude writes 3 believable wrong options for every card,
    based on real student mistakes, and flags cards that look wrong or unclear. Saved on the card as c.wr. */
 const AIC={busy:new Set(),failed:new Set()};
-const wrEligible=c=>c.kind==='cloze'?!!String(c.def||'').trim():!c.kind&&!!String(c.term||'').trim()&&!!String(c.def||'').trim();
+const wrEligible=c=>c.kind==='cloze'?!!String(c.def||'').trim():(!c.kind||c.kind==='q')&&!!String(c.term||'').trim()&&!!String(c.def||'').trim();
 const wrStale=s=>s.cards.filter(c=>wrEligible(c)&&(!c.wr||c.wr.h!==wrKey(c)));
 const wrIssues=s=>s.cards.filter(c=>wrEligible(c)&&c.wr&&c.wr.h===wrKey(c)&&c.wr.issue);
 function wrPayload(c){
@@ -1668,7 +1675,7 @@ async function packStr(str){
 }
 async function unpackStr(s){const bytes=unb64(s.slice(1));if(s[0]==='u')return new TextDecoder().decode(bytes);const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(st).text()}
 async function shareLink(s){
-  const seenN=new Set(),data={t:s.title,d:s.desc,tl:s.termLang,dl:s.defLang,c:s.cards.filter(c=>c.kind!=='occ'&&!(c.kind==='cloze'&&(seenN.has(c.note)||!seenN.add(c.note)))).map(c=>c.kind==='cloze'?[c.raw,c.extra||'']:c.img&&!c.img.startsWith('data:')?[c.term,c.def,c.img]:[c.term,c.def])};
+  const seenN=new Set(),data={t:s.title,d:s.desc,tl:s.termLang,dl:s.defLang,c:s.cards.filter(c=>c.kind!=='occ'&&!(c.kind==='cloze'&&(seenN.has(c.note)||!seenN.add(c.note)))).map(c=>c.kind==='cloze'?[c.raw,c.extra||'']:c.img&&!c.img.startsWith('data:')?[qTerm(c),c.def,c.img]:[qTerm(c),c.def])};
   return location.href.split('#')[0]+'#share='+await packStr(JSON.stringify(data));
 }
 
@@ -2054,7 +2061,7 @@ function viewSet(s){
   const renderTerms=()=>{
     const fv=$('#filt').value;
     const cs=s.cards.filter(c=>fv==='all'||(fv==='starred'?c.starred:status(c)===fv));
-    $('#terms').innerHTML=cs.length?cs.map(c=>`<div class="t"><div class="tt">${c.kind==='cloze'?clozeHtml(c.raw,c.n,true):c.kind==='occ'?occHtml(c,true,'sm'):nl(c.term)}</div><div class="td">${c.kind==='cloze'?nl(c.extra||''):c.kind==='occ'?esc(c.def||'No label'):dvHtml(c.def,vre,c.term)}${c.mid&&c.kind!=='occ'?mediaImg(c.mid,'thumb'):''}${c.img?`<img class="thumb" src="${esc(c.img)}" alt="">`:''}</div><div class="ttools noprint">${sayBtn(c.term,s.termLang)}${starBtn(s,c)}</div></div>`).join(''):'<div class="empty muted">No terms match this filter.</div>';
+    $('#terms').innerHTML=cs.length?cs.map(c=>`<div class="t"><div class="tt">${c.kind==='cloze'?clozeHtml(c.raw,c.n,true):c.kind==='occ'?occHtml(c,true,'sm'):c.kind==='q'?`<b class="muted" title="Question card">Q · </b>${nl(c.term)}`:nl(c.term)}</div><div class="td">${c.kind==='cloze'?nl(c.extra||''):c.kind==='occ'?esc(c.def||'No label'):dvHtml(c.def,vre,c.term)}${c.mid&&c.kind!=='occ'?mediaImg(c.mid,'thumb'):''}${c.img?`<img class="thumb" src="${esc(c.img)}" alt="">`:''}</div><div class="ttools noprint">${sayBtn(c.term,s.termLang)}${starBtn(s,c)}</div></div>`).join(''):'<div class="empty muted">No terms match this filter.</div>';
   };
   $('#filt').onchange=renderTerms;renderTerms();
   aiChkRender(s);if(wrStale(s).length)aiCheckSet(s);
@@ -2074,7 +2081,7 @@ function viewSet(s){
       ${it('exam','clock',s.exam?'Change exam date':'Set an exam date')}${it('reset','reset','Reset progress')}${it('del','trash','Delete set','danger')}</div>`);
     $('.menu-list').onclick=async e=>{
       const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;
-      const text=s.cards.map(c=>`${c.term.replace(/[\t\n]+/g,' ')}\t${c.def.replace(/[\t\n]+/g,' ')}`).join('\n');
+      const text=s.cards.map(c=>`${qTerm(c).replace(/[\t\n]+/g,' ')}\t${c.def.replace(/[\t\n]+/g,' ')}`).join('\n');
       const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
       if(m==='edit'){closeModal(true);location.hash='#/edit/'+s.id}
       if(m==='share'){closeModal(true);shareSet()}
@@ -2126,8 +2133,8 @@ function viewEdit(s,preFolder){
     if(it.t==='occ'){const lab=it.masks.filter(m=>(m.l||'').trim()).length;return `<div class="card erow" data-i="${i}"><div class="row between"><div class="row" style="gap:8px"><b class="muted">${i+1}</b><span class="kind">Image with tapes</span></div>${ctl}</div>
       <div class="occrow"><div style="width:180px;flex:none">${occHtml({mid:it.mid,masks:it.masks,mk:null},false,'sm')}</div><div><div>${it.masks.length} tape${it.masks.length===1?'':'s'} → ${it.masks.length} card${it.masks.length===1?'':'s'}</div><div class="muted sm">${lab?`${lab} labelled`:'No labels: these cards show in Flashcards and Review'}</div><button class="btn sm" data-act="occ" style="margin-top:8px">Edit tapes</button></div></div></div>`}
     return rowCard(it.c,i)};
-  const rowCard=(c,i)=>`<div class="card erow" data-i="${i}"><div class="row between"><b class="muted">${i+1}</b><div class="row" style="gap:0"><button class="ico" data-act="up" title="Move up">↑</button><button class="ico" data-act="down" title="Move down">↓</button><button class="ico" data-act="img" title="Add image">${icon('image',18)}</button><button class="ico" data-act="del" title="Delete card">${icon('trash',18)}</button></div></div>
-    <div class="egrid"><label><textarea rows="1" data-f="term" placeholder="Enter term">${esc(c.term)}</textarea><small>TERM</small></label><label><textarea rows="1" data-f="def" placeholder="Enter definition">${esc(c.def)}</textarea><small>DEFINITION</small></label>${c.img?`<div class="eimg"><img src="${esc(c.img)}" alt=""><button class="ico" data-act="rmimg" title="Remove image">✕</button></div>`:'<div></div>'}</div></div>`;
+  const rowCard=(c,i)=>`<div class="card erow" data-i="${i}"><div class="row between"><b class="muted">${i+1}</b><div class="row" style="gap:0"><button class="ico" data-act="up" title="Move up">↑</button><button class="ico" data-act="down" title="Move down">↓</button><button class="ico qtog${c.kind==='q'?' on':''}" data-act="q" title="${c.kind==='q'?'Question card: shown question first, never asks you to type the question. Tap to make it a term card':'Make this a question card'}" aria-pressed="${c.kind==='q'}">Q</button><button class="ico" data-act="img" title="Add image">${icon('image',18)}</button><button class="ico" data-act="del" title="Delete card">${icon('trash',18)}</button></div></div>
+    <div class="egrid"><label><textarea rows="1" data-f="term" placeholder="${c.kind==='q'?'Enter question':'Enter term'}">${esc(c.term)}</textarea><small>${c.kind==='q'?'QUESTION':'TERM'}</small></label><label><textarea rows="1" data-f="def" placeholder="${c.kind==='q'?'Enter answer':'Enter definition'}">${esc(c.def)}</textarea><small>${c.kind==='q'?'ANSWER':'DEFINITION'}</small></label>${c.img?`<div class="eimg"><img src="${esc(c.img)}" alt=""><button class="ico" data-act="rmimg" title="Remove image">✕</button></div>`:'<div></div>'}</div></div>`;
   function renderRows(focusI){rows.innerHTML=items.map(rowHtml).join('');requestAnimationFrame(()=>$$('textarea',rows).forEach(autoGrow));if(focusI!=null){const t=$(`.erow[data-i="${focusI}"] textarea`,rows);if(t){t.focus();t.scrollIntoView({block:'center'})}}}
   renderRows();
   app.addEventListener('input',()=>{dirty=true},{once:false});
@@ -2141,6 +2148,7 @@ function viewEdit(s,preFolder){
     if(a==='del'){items.splice(i,1);if(!items.length)items.push({t:'card',c:newCard()});renderRows()}
     if(a==='up'&&i>0){[items[i-1],items[i]]=[items[i],items[i-1]];renderRows()}
     if(a==='down'&&i<items.length-1){[items[i+1],items[i]]=[items[i],items[i+1]];renderRows()}
+    if(a==='q'){if(it.c.kind==='q')delete it.c.kind;else it.c.kind='q';renderRows()}
     if(a==='rmimg'){it.c.img='';renderRows()}
     if(a==='img'){const u=await pickImage();if(u){it.c.img=u;renderRows()}}
     if(a==='blank'){const ta=$('textarea[data-f=raw]',b.closest('.erow')),v=ta.value,x=ta.selectionStart,y=ta.selectionEnd;
@@ -2152,7 +2160,7 @@ function viewEdit(s,preFolder){
   $('#addBtn').onclick=()=>{items.push({t:'card',c:newCard()});renderRows(items.length-1)};
   $('#addCz').onclick=()=>{items.push({t:'cloze',note:uid(),raw:'',extra:'',cards:[]});dirty=true;renderRows(items.length-1)};
   $('#addOcc').onclick=async()=>{const r=await occEditor(null);if(r){items.push({t:'occ',note:uid(),mid:r.mid,masks:r.masks,cards:[]});dirty=true;renderRows(items.length-1)}};
-  $('#swapBtn').onclick=()=>{items.filter(x=>x.t==='card').forEach(({c})=>{[c.term,c.def]=[c.def,c.term]});const tl=$('#eTL').value;$('#eTL').value=$('#eDL').value;$('#eDL').value=tl;dirty=true;renderRows();toast('Swapped terms and definitions')};
+  $('#swapBtn').onclick=()=>{items.filter(x=>x.t==='card'&&x.c.kind!=='q').forEach(({c})=>{[c.term,c.def]=[c.def,c.term]});const tl=$('#eTL').value;$('#eTL').value=$('#eDL').value;$('#eDL').value=tl;dirty=true;renderRows();toast('Swapped terms and definitions')};
   $('#bulkBtn').onclick=async()=>{const r=await bulkModal();if(r){for(let k=items.length-1;k>=0;k--){const x=items[k];if(x.t==='card'&&!(x.c.term.trim()||x.c.def.trim()||x.c.img))items.splice(k,1)}r.forEach(c=>items.push(isCloze(c.term)?{t:'cloze',note:uid(),raw:c.term,extra:c.def,cards:[]}:{t:'card',c}));dirty=true;renderRows();toast(`Imported ${r.length} cards`)}};
   const doSave=()=>{
     d.title=$('#eTitle').value.trim();d.desc=$('#eDesc').value.trim();d.folder=$('#eFolder').value;d.termLang=$('#eTL').value;d.defLang=$('#eDL').value;
@@ -2231,18 +2239,18 @@ function viewFlash(s,review){
   const face=(c,side,isFront)=>{
     if(c.kind==='cloze')return `<div class="label">${isFront?'Fill the blank':'Answer'}</div><div class="tools">${starBtn(s,c)}</div><div class="ftxt cz ${sizeCls(c.raw)}">${clozeHtml(c.raw,c.n,!isFront)}</div>${!isFront&&c.extra?`<div class="czx">${nl(c.extra)}</div>`:''}${c.img?`<img src="${esc(c.img)}" alt="">`:''}${!isFront&&c.mid?mediaImg(c.mid):''}`;
     if(c.kind==='occ')return `<div class="label">${isFront?'What’s under the gold tape?':(c.def||'Answer')}</div><div class="tools">${starBtn(s,c)}</div>${occHtml(c,!isFront,'big')}`;
-    const txt=sideText(c,side);const mimg=side==='def'&&c.mid?mediaImg(c.mid):'';return `<div class="label">${track&&isFront?V('Interrogation','Question'):sideName(side)}</div><div class="tools">${sayBtn(txt,langOf(s,side))}${starBtn(s,c)}</div><div class="ftxt ${sizeCls(txt)}">${side==='def'?dvHtml(txt,vre,c.term):nl(txt)}</div>${side==='def'&&c.img?`<img src="${esc(c.img)}" alt="">`:''}${mimg}`};
+    const txt=sideText(c,side);const mimg=side==='def'&&c.mid?mediaImg(c.mid):'';return `<div class="label">${track&&isFront?V('Interrogation','Question'):c.kind==='q'?(isFront?'Question':'Answer'):sideName(side)}</div><div class="tools">${sayBtn(txt,langOf(s,side))}${starBtn(s,c)}</div><div class="ftxt ${sizeCls(txt)}">${side==='def'?dvHtml(txt,vre,c.term):nl(txt)}</div>${side==='def'&&c.img?`<img src="${esc(c.img)}" alt="">`:''}${mimg}`};
   function render(){
     keepPos();
     if(i>=deck.length)return done();
     const c=deck[i];flipped=false;
-    fwrap.innerHTML=`<div class="swipe" id="sw"><div class="flash ${dir?'in-'+dir:''}" id="fc"><div class="face front ${track?'interro':''}">${face(c,front,1)}</div><div class="face back">${face(c,back)}</div></div></div>`;
+    fwrap.innerHTML=`<div class="swipe" id="sw"><div class="flash ${dir?'in-'+dir:''}" id="fc"><div class="face front ${track?'interro':''}">${face(c,c.kind==='q'?'term':front,1)}</div><div class="face back">${face(c,c.kind==='q'?'def':back)}</div></div></div>`;
     $('#fc').onclick=e=>{if(!e.target.closest('button'))flip()};
     bindSwipe($('#sw'),track?{right:()=>mark(3),left:()=>mark(1),lr:'Knew it',ll:'Didn’t know'}:{left:next,right:()=>{if(i>0)prev();else snapBack()},lr:'',ll:''});
     if(track)rateBar();
     else{ctl.innerHTML=`<button class="btn" id="bPrev" ${i?'':'disabled'}>← Prev</button><span class="muted">${i+1} / ${deck.length}</span><button class="btn" id="bNext">Next →</button>`;$('#bPrev').onclick=prev;$('#bNext').onclick=next}
     $('#fprog').style.width=(i/deck.length*100)+'%';
-    if(DB.settings.autoSpeak)speak(sideText(c,front),langOf(s,front));
+    if(DB.settings.autoSpeak){const f=c.kind==='q'?'term':front;speak(sideText(c,f),langOf(s,f))}
   }
   function rateBar(){
     if(!flipped){ctl.innerHTML=`<span></span><button class="btn primary big" id="bReveal">Show answer <kbd>Space</kbd></button><span class="muted">${i+1} / ${deck.length}</span>`;$('#bReveal').onclick=flip;return}
@@ -3100,7 +3108,7 @@ async function importBackup(text){
 async function viewShare(code){
   let d;
   try{d=JSON.parse(await unpackStr(code))}catch(e){app.innerHTML=`<div class="card empty"><h2>This share link is broken</h2><p class="muted">It may have been cut off when it was copied.</p><a class="btn primary" href="#/">Go home</a></div>`;return}
-  const cards=(d.c||[]).flatMap(([t,df,img])=>isCloze(t)?buildCloze(t,df||''):[newCard(t||'',df||'',img||'')]);
+  const cards=(d.c||[]).flatMap(([t,df,img])=>isCloze(t)?buildCloze(t,df||''):[asQ(newCard(t||'',df||'',img||''))]);
   app.innerHTML=`<div class="card"><span class="pill">Shared set</span><h1 style="margin-top:8px">${esc(d.t)}</h1>${d.d?`<p class="muted">${nl(d.d)}</p>`:''}<p>${cards.length} terms</p><div class="row"><button class="btn primary big" id="saveShare">Save to my sets & study</button><a class="btn" href="#/">Cancel</a></div></div>
   <div class="card terms" style="padding:0;margin-top:16px">${cards.slice(0,100).map(c=>`<div class="t"><div class="tt">${nl(c.term)}</div><div>${nl(c.def)}${c.img?`<img class="thumb" src="${esc(c.img)}" alt="">`:''}</div><div></div></div>`).join('')}${cards.length>100?`<div class="empty muted">…and ${cards.length-100} more</div>`:''}</div>`;
   $('#saveShare').onclick=()=>{const s=newSet({title:d.t||'Shared set',desc:d.d||'',termLang:d.tl||'en-US',defLang:d.dl||'en-US'});s.cards=cards;DB.sets.push(s);saveNow();location.hash='#/set/'+s.id;toast('Saved to your sets!')};
