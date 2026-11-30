@@ -9,7 +9,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         for vw in ({"width":1280,"height":900},{"width":390,"height":844}):
           ctx=await b.new_context(viewport=vw); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-          await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_timeout(1800); await pg.evaluate("endTour()")
+          await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_function("()=>typeof route==='function'")
           await pg.evaluate("""()=>{const f={id:'f1',name:'Net'};DB.folders.push(f);for(let i=1;i<=5;i++){const s=newSet({title:'Set '+i});s.id='s'+i;if(i<=2)s.folder='f1';s.cards=[newCard()];DB.sets.push(s)}save()}""")
           n0=await pg.evaluate("DB.sets.length")
           await pg.evaluate("location.hash='#/library'"); await pg.wait_for_timeout(500)

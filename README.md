@@ -10,10 +10,10 @@ Four pages. On computers and tablets there's a slim sidebar on the left (labels 
 
 - **Home (dashboard):** two columns on wide screens, one on phones.
   - **Main:** the date and a greeting; one **Start training** button that picks what to study next (due reviews first, then the set you're learning) and shows how many cards are due; **This week** (days studied, correct answers, streak, and a 7-day chart where hovering or focusing a day shows its numbers); **Continue learning**, your recent sets with their mastery percentage. The set you studied last reopens the mode you were in.
-  - **Side:** **Daily goal** (correct answers today out of 25) and **Learning Insight**, a short idea drawn from your own cards first, then learning science, then general knowledge. Save the ones you like (they sync) or tap for another. Insights come from Claude three at a time and are kept on the device, so opening the dashboard doesn't call the AI each time. When you're signed out or the AI isn't available, it shows built-in study tips instead.
+  - **Side:** **Daily goal** (correct answers today out of 25).
 - **Library:** all sets and folders, search across every term, **New set** and **Import**.
-- **Progress:** a mastery donut, daily and weekly goal rings, an activity grid, your rank, and anything that needs attention.
-- **Profile:** sign-in and sync, theme, study sounds, voice, haptics, backup and restore, and help.
+- **Progress:** a mastery donut, daily and weekly goal rings, an activity grid, and anything that needs attention.
+- **Profile:** sign-in and sync, theme, study sounds, haptics, backup and restore, and help (version and debug info).
 
 ## Study modes
 
@@ -23,7 +23,6 @@ Four pages. On computers and tablets there's a slim sidebar on the left (labels 
 | Learn | Adaptive rounds: multiple choice first, then typing, until you get every card right twice. |
 | Review | Spaced repetition: only the cards that are due. |
 | Write | Type the answers. Small typos in long answers are forgiven. Answers under 6 letters must be exact. |
-| Spell | Listen and type, with a letter-by-letter comparison. |
 | Test | True/false, multiple choice, matching and written questions, with a score. |
 | Timed exam | Beat the clock, no hints. |
 | Match | Pair terms and definitions against the clock. |
@@ -70,15 +69,15 @@ Multiple-choice and true/false questions (Learn, Test, Timed exam) use wrong opt
 - **Make cards with AI:** [`docs/flashcard-prompt.md`](docs/flashcard-prompt.md) is a ready-made prompt that makes an AI chat write cards in QuizCraft's import format (term, question and fill-in-the-blank cards, ordered from foundations to application, with confusable pairs, scenarios and common mistakes). Paste it with your notes and nothing else: the AI detects the subject (networking, cloud, security, law & ethics, stats or other), applies its rules and decides how many cards to make. Once you know a set, [`docs/upgrade-prompt.md`](docs/upgrade-prompt.md) adds 10–15 harder cards on top (reasoning, trade-offs, cause and effect, troubleshooting) without touching your existing cards: copy the set as text, paste it after the prompt, then add the AI's lines with **Import (paste)** in the set editor.
 - **Share:** a link that contains the whole set. Export to TXT, CSV or JSON, and back up or restore everything.
 - **Exam plan:** set an exam date (in the set's ⋯ menu) to get a daily mastery target.
-- **Goals and ranks:** a daily goal of 25 correct answers, a weekly goal of 150, XP, 13 achievements, and ranks from Civilian to Master Detective.
+- **Goals:** a daily goal of 25 correct answers and a weekly goal of 150.
 - **Weak spots:** a report across every set, plus a practice session for the cards you keep missing.
-- **Read-aloud** in 18 languages, **keyboard shortcuts** on computers, and **haptics** on phones.
+- **Keyboard shortcuts** on computers and **haptics** on phones.
 - **Study sounds:** real recordings of rain, a fireplace and a café, plus thunder and a soft hum, each with its own slider. Five ready-made mixes (Rainy night, Fireside, Coffee shop, Cozy café, Deep focus), and you can save up to six of your own. They fade in and out, download only when first played (about 2 MB in total) and then work offline. They're off by default; turn them on with the headphones button. Recordings are public domain; see [`sounds/CREDITS.md`](sounds/CREDITS.md).
-- **Themes:** Charcoal (default), Midnight city (animated, with backgrounds you unlock by rank), Dark, Light, or Match my device.
+- **Themes:** Charcoal (default), Midnight city (animated, with several backgrounds to pick from in Profile), Dark, Light, or Match my device.
 
 ## Getting started
 
-New visitors get a one-minute tour and one starter set, **How memory works**: 10 study-science terms that also explain how QuizCraft schedules reviews. Charts appear after the first study day. Replay the tour or re-add the starter set from Profile → Help.
+New visitors get one starter set, **How memory works**: 10 study-science terms that also explain how QuizCraft schedules reviews. Charts appear after the first study day. Re-add the starter set from Profile → Help.
 
 ## Saving and cloud sync
 
@@ -134,7 +133,7 @@ Every earlier design is kept, and all of them read the same saved data, so you c
 
 | Version | Where | What it was |
 |---|---|---|
-| Current | `/` | Sidebar navigation, two-column dashboard with Learning Insight and Daily goal, light indigo theme, AI tutor |
+| Current | `/` | Sidebar navigation, two-column dashboard with Daily goal, light indigo theme, AI tutor |
 | v6 | [`archive/v6/`](archive/v6/) | FSRS scheduling, fill-in-the-blank cards, image tapes, Anki import and AI feedback, with the top navigation bar |
 | v5 | [`archive/v5/`](archive/v5/) | Calm layout with charts, standard fonts and touch-friendly study screens (before FSRS and the new card types) |
 | v4 | [`archive/v4/`](archive/v4/) | First chart layout (before the font, sound and button changes) |

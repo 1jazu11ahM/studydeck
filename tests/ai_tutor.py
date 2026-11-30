@@ -15,7 +15,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         ctx=await b.new_context(viewport={"width":1280,"height":1000}); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "index.html") + ""); await pg.wait_for_timeout(1800); await pg.evaluate("endTour()")
+        await pg.goto("file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "index.html") + ""); await pg.wait_for_function("()=>typeof route==='function'")
         await pg.evaluate(STUB); await pg.evaluate("DB.sets[0].opts.answer='def';DB.settings.aiStrict='strict'")
         sid=await pg.evaluate("DB.sets[0].id")
         async def open_card(term=None):

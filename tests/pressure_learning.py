@@ -36,8 +36,7 @@ async def new_page(b, mobile):
     pg = await ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.goto(URL); await pg.wait_for_timeout(2300)
-    await pg.evaluate("endTour();DB.settings.tourDone=1;saveNow()"); await pg.wait_for_timeout(300)
+    await pg.goto(URL); await pg.wait_for_function("()=>typeof route==='function'")
     await pg.evaluate(SEED)
     return ctx, pg, errs
 
@@ -354,18 +353,8 @@ async def run_suite(b, mobile):
     NOTES.append(P(f"note timed exam: answered {answered} questions"))
     check(answered >= 4, P(f"timed exam: questions can be answered on this device ({answered})"))
 
-    # ---------- spell ----------
-    await go(pg, "#/spell/pt-main"); await pg.wait_for_timeout(500)
-    if await pg.locator(".wa").count():
-        ans = await pg.evaluate("(()=>{const t=document.body.innerText;return null})()")
-        await pg.fill(".wa", "wrongspelling")
-        if mobile: await tap(pg, True, ".wform .btn")
-        else: await pg.press(".wa", "Enter")
-        await pg.wait_for_timeout(300)
-        check(await pg.locator(".spell-diff").count() == 1, P("spell: a wrong spelling shows the letter-by-letter comparison"))
-
     # ---------- edge: empty set, starred-only with no stars, leaving mid-session ----------
-    for m_ in ["flash", "learn", "write", "spell", "test", "match", "gravity", "sim", "review"]:
+    for m_ in ["flash", "learn", "write", "test", "match", "gravity", "sim", "review"]:
         await go(pg, f"#/{m_}/pt-empty")
     check(await pg.locator("text=Add some terms").count() + await pg.locator("text=Nothing due").count() + await pg.locator("text=Not enough").count() >= 1, P("empty set: study modes show an 'add terms' message instead of breaking"))
     await pg.evaluate("getSet('pt-main').opts.starred=true;getSet('pt-main').cards.forEach(c=>c.starred=false);saveNow()")
