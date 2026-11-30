@@ -502,6 +502,20 @@ mark.dv{background:transparent;color:inherit;border-bottom:2px solid var(--accen
 .lgt .muted{font-weight:500;letter-spacing:0;text-transform:none}
 .ftools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 14px}.ftools>span{margin-right:auto}
 .lgo{color:var(--muted);font-size:13px;text-decoration:none}.lgo:hover{color:var(--accent)}
+/* library: select sets to delete */
+.lsel{display:none;flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--muted);place-items:center;color:var(--bg,#000);transition:background-color .15s,border-color .15s}
+.lsel svg{opacity:0;transition:opacity .12s}
+.selecting .lrow[data-sid]{cursor:pointer}
+.selecting .lrow[data-sid] .lsel{display:grid}
+.selecting .lrow[data-sid] .chev{display:none}
+.lrow.sel .lsel{background:var(--accent);border-color:var(--accent)}.lrow.sel .lsel svg{opacity:1}
+.selecting a.lrow[data-sid]:hover .lt{color:inherit}
+#selBar{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:selin .22s cubic-bezier(.2,.85,.25,1);max-width:calc(100vw - 24px)}
+#selBar .n{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:6px}
+#selBar .btn{white-space:nowrap}
+#selBar .btn.danger:disabled{opacity:.4}
+@keyframes selin{from{opacity:0;transform:translate(-50%,12px)}}
+@media (max-width:760px){#selBar{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .lrow{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line);min-width:0}
 a.lrow:hover .lt{color:var(--accent)}
 .lmain{flex:1;min-width:0}
@@ -1782,7 +1796,9 @@ function greeting(){const h=new Date().getHours(),g=h<5?'Good evening':h<12?'Goo
 const pctOf=s=>s.cards.length?Math.round(s.cards.filter(c=>status(c)==='master').length/s.cards.length*100):0;
 // the set you studied last reopens the mode you were in
 function resumeRow(s,ci,L){return setRow(s).replace(`class="lrow" href="#/set/${s.id}"`,`class="lrow resume-row" href="${ci.href}" title="Resume ${STUDY_MODES[L.v]||'studying'}"`).replace(/(<div class="lm">)/,`$1<span class="resume-tag">Resume ${esc(STUDY_MODES[L.v]||'')}</span> · `)}
-function setRow(s,noFolder){const f=noFolder?null:DB.folders.find(f=>f.id===s.folder),p=pctOf(s),st=s.cards.some(c=>c.right+c.wrong>0);return `<a class="lrow" href="#/set/${s.id}"><div class="lmain"><div class="lt">${esc(s.title||'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length===1?'':'s'}${f?' · '+esc(f.name):''}${!st?' · not started':isClosed(s)?' · mastered':''}</div></div>${st?`<span class="lpct">${p}%</span>${miniRing(p)}`:''}${chev}</a>`}
+/* Library selection (for deleting one or many sets). Reset whenever the Library is opened fresh. */
+let libSel=new Set(),libSelecting=false;
+function setRow(s,noFolder){const f=noFolder?null:DB.folders.find(f=>f.id===s.folder),p=pctOf(s),st=s.cards.some(c=>c.right+c.wrong>0);return `<a class="lrow${libSel.has(s.id)?' sel':''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title||'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length===1?'':'s'}${f?' · '+esc(f.name):''}${!st?' · not started':isClosed(s)?' · mastered':''}</div></div>${st?`<span class="lpct">${p}%</span>${miniRing(p)}`:''}${chev}</a>`}
 const recentSets=()=>[...DB.sets].sort((a,b)=>Math.max(b.studied||0,b.updated||0)-Math.max(a.studied||0,a.updated||0));
 function trainTarget(){
   const ds=dueSet(),n=ds.cards.length;
@@ -1935,12 +1951,13 @@ function savedInsights(){
   $('#mC').onclick=()=>{closeModal();if($('#insight'))renderInsight()};
   $$('[data-rm]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);save();savedInsights()});
 }
-function viewLibrary(q='',fid=''){
+function viewLibrary(q='',fid='',keepSel=false){
+  if(!keepSel){libSel=new Set();libSelecting=false}
   const fold=fid?DB.folders.find(f=>f.id===fid):null;if(fid&&!fold)return notFound();
   const sets=recentSets(),inF=fold?sets.filter(x=>x.folder===fold.id):sets;
   const lede=fold?`${esc(fold.name)} · ${inF.length} set${inF.length===1?'':'s'} · ${(k=>k+' term'+(k===1?'':'s'))(inF.reduce((n,x)=>n+x.cards.length,0))}`:`${sets.length} set${sets.length===1?'':'s'} · ${DB.sets.reduce((n,x)=>n+x.cards.length,0)} terms`;
   app.innerHTML=`<div class="wrap">
-  <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row"><a class="btn" href="#/import${fold?'/'+fold.id:''}">Import</a><a class="btn primary" href="#/new${fold?'/'+fold.id:''}">New set</a></div></div>
+  <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold?inF:sets).length?'<button class="btn" id="libSelect">Select</button>':''}<a class="btn" href="#/import${fold?'/'+fold.id:''}">Import</a><a class="btn primary" href="#/new${fold?'/'+fold.id:''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold?`Search in ${esc(fold.name)}`:'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
   <div class="chips" id="libChips"><a class="chip${fold?'':' on'}" href="#/library">All</a>${DB.folders.map(f=>`<a class="chip${fold&&f.id===fold.id?' on':''}" href="#/folder/${f.id}">${esc(f.name)} <span class="muted">${DB.sets.filter(x=>x.folder===f.id).length}</span></a>`).join('')}<button class="chip" id="newFolder">+ Folder</button></div>
   ${fold?`<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more',22)}</button></div>`:''}
@@ -1958,9 +1975,40 @@ function viewLibrary(q='',fid=''){
     out.innerHTML=`<div class="sec-h" style="margin-top:8px"><h2>Sets</h2><span class="muted sm">${ss.length}</span></div>${ss.length?`<div class="list">${ss.map(x=>setRow(x,!!fold)).join('')}</div>`:'<p class="muted">No matching sets.</p>'}
       <div class="sec-h" style="margin-top:28px"><h2>Terms</h2><span class="muted sm">${hits.length}</span></div>${hits.length?`<div class="list">${hits.slice(0,200).map(([x,c])=>`<a class="lrow" href="#/set/${x.id}"><div class="lmain"><div class="lt">${esc(c.term)}</div><div class="lm">${esc(c.def)}</div></div><span class="lm" style="max-width:35%">${esc(x.title)}</span></a>`).join('')}</div>`:'<p class="muted">No matching terms.</p>'}`;
   };
-  out.onclick=e=>{const b=e.target.closest('[data-fold]');if(!b)return;e.preventDefault();const k=b.dataset.fold,c=libCollapsed();c[k]=!c[k];try{localStorage.setItem('qc_libCollapsed',JSON.stringify(c))}catch(_){}render()};
-  let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{render();if(!fold)history.replaceState(null,'',inp.value.trim()?'#/search/'+encodeURIComponent(inp.value.trim()):'#/library')},150)};
-  render();if(q){inp.focus();inp.setSelectionRange(q.length,q.length)}
+  const visibleIds=()=>$$('#libOut .lrow[data-sid]').map(r=>r.dataset.sid);
+  const paintSel=()=>{
+    app.classList.toggle('selecting',libSelecting);$('#libSelect')&&($('#libSelect').textContent=libSelecting?'Done':'Select');
+    $$('#libOut .lrow[data-sid]').forEach(r=>{const on=libSel.has(r.dataset.sid);r.classList.toggle('sel',on);r.setAttribute('aria-checked',on);r.setAttribute('role',libSelecting?'checkbox':'link')});
+    let bar=$('#selBar');
+    if(!libSelecting){bar?.remove();return}
+    if(!bar){document.body.insertAdjacentHTML('beforeend',`<div id="selBar" role="toolbar" aria-label="Selected sets"><span class="n"></span><button class="btn sm" data-a="all"></button><button class="btn sm danger" data-a="del">${icon('trash',16)} Delete</button></div>`);bar=$('#selBar');
+      bar.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;
+        if(a==='all'){const ids=visibleIds(),all=ids.length&&ids.every(i=>libSel.has(i));ids.forEach(i=>all?libSel.delete(i):libSel.add(i));haptic('light');paintSel()}
+        if(a==='del')deleteSelected()}}
+    const n=libSel.size,ids=visibleIds();
+    $('.n',bar).textContent=n?`${n} selected`:'Select sets';
+    $('[data-a=all]',bar).textContent=ids.length&&ids.every(i=>libSel.has(i))?'Deselect all':'Select all';
+    $('[data-a=del]',bar).disabled=!n;
+  };
+  const setSelecting=on=>{libSelecting=on;if(!on)libSel.clear();paintSel()};
+  const deleteSelected=async()=>{
+    const pick=DB.sets.filter(x=>libSel.has(x.id)),n=pick.length;if(!n)return;
+    const msg=n===1?`Delete “${esc(pick[0].title||'Untitled')}” and all its progress? This can’t be undone.`:`Delete <b>${n} sets</b> and all their progress? This can’t be undone.<div class="muted sm" style="margin-top:8px;max-height:140px;overflow:auto">${pick.map(x=>esc(x.title||'Untitled')).join('<br>')}</div>`;
+    if(!await confirmBox(msg,n===1?'Delete':`Delete ${n} sets`))return;
+    const gone=new Set(pick.map(x=>x.id));DB.sets=DB.sets.filter(x=>!gone.has(x.id));saveNow();haptic('success');
+    libSel=new Set();libSelecting=false;$('#selBar')?.remove();
+    viewLibrary(inp.value,fid,true);toast(n===1?'Set deleted':`${n} sets deleted`);
+  };
+  cleanups.push(()=>{$('#selBar')?.remove();app.classList.remove('selecting')});
+  keyFn=e=>{if(e.key==='Escape'&&libSelecting)setSelecting(false)};
+  out.addEventListener('click',e=>{
+    if(!libSelecting)return;const row=e.target.closest('.lrow[data-sid]');if(!row)return;
+    e.preventDefault();e.stopPropagation();const id=row.dataset.sid;libSel.has(id)?libSel.delete(id):libSel.add(id);haptic('light');paintSel()},true);
+  out.addEventListener('keydown',e=>{if(libSelecting&&(e.key===' ')&&e.target.closest('.lrow[data-sid]')){e.preventDefault();e.target.click()}});
+  out.onclick=e=>{const b=e.target.closest('[data-fold]');if(!b)return;e.preventDefault();const k=b.dataset.fold,c=libCollapsed();c[k]=!c[k];try{localStorage.setItem('qc_libCollapsed',JSON.stringify(c))}catch(_){}render();paintSel()};
+  let t;inp.oninput=()=>{clearTimeout(t);t=setTimeout(()=>{render();paintSel();if(!fold)history.replaceState(null,'',inp.value.trim()?'#/search/'+encodeURIComponent(inp.value.trim()):'#/library')},150)};
+  render();paintSel();if(q){inp.focus();inp.setSelectionRange(q.length,q.length)}
+  if($('#libSelect'))$('#libSelect').onclick=()=>setSelecting(!libSelecting);
   $('#newFolder').onclick=async()=>{const n=await askText('New folder','','e.g. INFR 2411U');if(n){const f={id:uid(),name:n};DB.folders.push(f);save();location.hash='#/folder/'+f.id}};
   if(fold)bindFolderTools(fold);
 }
