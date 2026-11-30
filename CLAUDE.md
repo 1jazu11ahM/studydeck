@@ -77,6 +77,7 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 | Test | Covers |
 |---|---|
 | `smoke.py` | every page and study mode opens without errors |
+| `debug_info.py` | error log, version, Copy debug info |
 | `ai_feedback.py` | AI feedback on typed answers |
 | `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |
 | `dashboard_insight.py` | Learning Insight on the dashboard |
@@ -86,5 +87,10 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 | `study_sounds.py` | study sounds |
 | `study_system.py` | Start training, answer style per set (Flip / Typed exact), multiple choice counted as Hard, folder "Review due" |
 | `pressure_learning.py` | every study mode on phone + desktop, scheduling, goals (the slow one, ~2 min) |
+
+## Debugging
+
+- **When Ijaz reports a bug, ask for his debug info first** (Profile → Help → Debug info → Copy). It has the app version, device, current page and the last 30 errors the app recorded on his device, including failed AI calls. In code: `logError(kind,msg,extra)`, `errorLog()`, `debugInfo()` (section "error log" in `index.html`).
+- "Version" is when the live `index.html` was last updated (from GitHub Pages), so you can tell whether his device has a fix yet.
 
 Test hooks in the app (only tests set these): `window.QC_TEST_SPEED` makes Gravity asteroids fall faster.
