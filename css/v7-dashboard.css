@@ -1,0 +1,85 @@
+/* ===================== v7: sidebar + dashboard ===================== */
+/* light theme: indigo on soft grey and white */
+html[data-theme=light],html:not([data-theme]){--bg:#f4f5f7;--card:#fff;--text:#141a2b;--muted:#667085;--line:#e4e7ec;--accent:#4b4bd8;--accent-2:#3d3dc2;--accent-soft:#ececfd;--shadow:0 1px 2px rgba(20,26,43,.05),0 8px 24px -16px rgba(20,26,43,.25)}
+#side{display:none}
+.lu{display:block;flex:none}
+#themeBtn .lu,#ambBtn svg{margin:auto}
+@media (min-width:761px){
+  :root{--sidew:72px}
+  .top{display:none!important}
+  #side{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:var(--sidew);z-index:30;padding:18px 12px;background:var(--bg);border-right:1px solid var(--line)}
+  body{padding-left:var(--sidew)}
+  .slogo{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px;margin-bottom:22px;color:var(--text);overflow:hidden}
+  .slogo .word{display:none}
+  .slogo svg{flex:none;color:var(--accent)}
+  .snav{display:flex;flex-direction:column;gap:2px}
+  .snav a{position:relative;display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;color:var(--muted);font-size:15px;font-weight:500;transition:background .15s,color .15s}
+  .snav a span:not(.navdot){display:none}
+  .snav a:hover{color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent)}
+  .snav a[aria-current=page]{color:var(--text);background:color-mix(in srgb,var(--text) 7%,transparent)}
+  .snav a[aria-current=page] .lu{color:var(--accent)}
+  .snav a:focus-visible,.sfoot .ico:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .snav .navdot{top:8px;left:28px;right:auto}
+  .sfoot{margin-top:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .sfoot .ico{width:40px;height:40px;border-radius:10px;color:var(--muted)}
+  .sfoot .ico:hover{color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent)}
+  #ambPanel{top:auto;bottom:16px;left:calc(var(--sidew) + 12px);right:auto}
+  #ambHint.side::before{display:none}
+  main:has(>.dash){max-width:none}
+}
+@media (min-width:1280px){
+  :root{--sidew:224px}
+  .slogo .word{display:inline;font-size:18px;font-weight:650;letter-spacing:-.01em}
+  .snav a span:not(.navdot){display:inline}
+  .snav .navdot{left:auto;right:12px;top:17px}
+  .sfoot{flex-direction:row}
+}
+/* dashboard */
+.dash{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0 56px}
+.dmain,.dside{min-width:0}
+.dside{display:flex;flex-direction:column;gap:16px}
+.hello{display:block}
+.hello h1{margin:4px 0 6px}
+.start{position:relative}
+.start-go{display:grid;place-items:center;flex:none;transition:transform .2s}
+.start:hover .start-go{transform:translateX(3px)}
+.start-n{flex:none;min-width:34px;height:28px;padding:0 10px;border-radius:99px;display:grid;place-items:center;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--on-accent) 16%,transparent)}
+.start:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wstats{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin:-2px 0 6px}
+.wstats b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.wb{position:relative;outline:none}
+.wb[data-tip]::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translate(-50%,4px);white-space:nowrap;padding:5px 9px;border-radius:7px;font-size:12px;background:var(--text);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:2}
+.wb:hover::after,.wb:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.wb:focus-visible i{outline:2px solid var(--accent);outline-offset:2px}
+.wb.today .wd{color:var(--accent)}
+.recent .lpct{min-width:34px}
+.resume-tag{color:var(--accent);font-weight:600}
+/* side cards */
+.dside .card{padding:18px 20px;margin:0}
+.goal-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.goal-h h2{margin:0;font-size:15px;font-weight:600}
+.goal-b{display:flex;align-items:center;gap:16px;margin-top:12px}
+.goal-b .ringg{width:72px;height:72px}.goal-b .ringg svg{width:72px;height:72px}
+.goal-t{display:flex;flex-direction:column;gap:2px}
+.goal-t b{font-size:17px;font-variant-numeric:tabular-nums}.goal-t span{color:var(--muted);font-size:13px}
+.goal-t .goal-ok{color:var(--ok);font-weight:600}
+@media (prefers-reduced-motion:reduce){.start-go{transition:none}}
+/* two columns once there's room */
+@media (min-width:1024px){
+  .dash{grid-template-columns:minmax(0,1fr) 300px}
+  .dside{padding-top:30px}
+}
+@media (min-width:1280px){.dash{grid-template-columns:minmax(0,1fr) 340px}}
+/* single column: goal after the start button */
+@media (max-width:1023px){
+  .dash{max-width:720px}
+  .dmain,.dside{display:contents}
+  .dash{display:flex;flex-direction:column}
+  .hello{order:1}.start{order:2}.goal{order:3;margin-top:20px!important}.week{order:4}.recent{order:5}
+}
+@media (max-width:760px){.goal-b .ringg,.goal-b .ringg svg{width:64px;height:64px}}
+/* iPad / wide screens added to the home screen: the status bar sits over the page (black-translucent),
+   and iOS blurs whatever is under it. Keep the sidebar logo and the page content below it. */
+@media (min-width:761px){#side{padding-top:calc(18px + env(safe-area-inset-top))}main{padding-top:calc(24px + env(safe-area-inset-top))}}
+/* Fast taps (Next, Prev, answer buttons) must not trigger iOS double-tap-to-zoom. Pinch-to-zoom still works. */
+html{touch-action:manipulation}

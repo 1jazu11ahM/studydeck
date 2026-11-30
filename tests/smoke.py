@@ -30,6 +30,7 @@ async def run(b, mobile):
     pg.on("console", lambda m: m.type == "error" and not m.location.get("url", "").startswith("http") and errs.append("console: " + m.text))
     await pg.goto(URL)
     await pg.wait_for_function("()=>typeof DB!=='undefined'&&typeof route==='function'")
+    if errs: FAILS.append(f"[{tag}] while the app was starting: {errs[:2]}")  # e.g. code that runs before its file has loaded
     await pg.evaluate(SEED)
     for h in PAGES + [f"{p}/smoke" for p in SET_PAGES]:
         n = len(errs)
@@ -44,6 +45,8 @@ async def run(b, mobile):
         if len(errs) > n:
             FAILS.append(f"[{tag}] #/{h}: {errs[n:][:2]}")
         print(f"{'ok  ' if len(errs) == n else 'FAIL'} [{tag}] #/{h}", flush=True)
+    logged = await pg.evaluate("typeof errorLog==='function'?errorLog().map(e=>e.kind+': '+e.msg):[]")
+    if logged: FAILS.append(f"[{tag}] the app's own error log has entries: {logged[:3]}")
     await ctx.close()
 
 async def main():
