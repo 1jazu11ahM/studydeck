@@ -1,0 +1,82 @@
+# CLAUDE.md — QuizCraft
+
+Notes for Claude. Read this before changing anything in this repo.
+
+## Who this is for
+
+QuizCraft is Ijaz's own flashcard app (a Quizlet alternative). He owns this repo.
+
+- Call him Ijaz. Write in plain, simple English and explain what changed and why in a few lines. He is learning to code, so no jargon without a short explanation.
+- He wants changes done, not plans. Don't ask "should I?" for normal work.
+
+## Permissions (given by Ijaz)
+
+You have Ijaz's permission to do all of this **without asking first**:
+
+- Edit any file, commit, push branches, open pull requests and **merge** them into `main`.
+- Deploy the `grade` Edge Function to Supabase after its code changes (see below).
+
+Still ask first before you:
+
+- Force-push, rewrite history on `main`, or delete branches other than your own.
+- Change the Supabase database (tables, migrations, SQL that writes data), sign-in settings, or secrets.
+- Delete user data, or remove a feature Ijaz didn't ask to remove.
+- Change anything outside this repo and the `grade` function.
+
+## How to make a change
+
+1. Start from the newest `main`: `git fetch --depth=20 origin main && git checkout -B <short-branch-name> origin/main`.
+2. Make the change. Keep each pull request about one thing.
+3. Run only the tests for the parts you touched (table below). Fix what you broke.
+4. Commit, push the branch, and open a PR with the GitHub REST API (`gh api repos/1jazu11ahM/studydeck/pulls ...`; GraphQL/`gh pr create` is blocked in Claude sessions).
+5. Merge it: `gh api -X PUT repos/1jazu11ahM/studydeck/pulls/<n>/merge -f merge_method=merge`.
+6. If `supabase/functions/grade/index.ts` changed, deploy it (next section).
+7. Tell Ijaz in a few lines: what changed, the PR link, and whether anything still needs him.
+
+GitHub Pages updates the live site a minute or two after the merge. The iPhone app loads the live site, so it updates too.
+
+## Supabase (AI backend)
+
+- Project ref: `qwhdrdbryslzpjoewvli`. One Edge Function: `grade` (AI grading, explanations, Learning Insights, AI-written wrong options and card checks).
+- Source of truth: `supabase/functions/grade/index.ts`. The live function must always match `main`.
+- **Deploy** with the Supabase connector's `deploy_edge_function`: name `grade`, entrypoint `index.ts`, the file's full contents, and **`verify_jwt: false`** (the function checks the signed-in user itself; turning this on breaks it).
+- If the Supabase connector isn't available in the session, send Ijaz the full file. He pastes it into Supabase → Edge Functions → grade → Code and clicks Deploy.
+- Secrets live in Supabase (`ANTHROPIC_API_KEY`, `ALLOWED_EMAILS`, `DAILY_LIMIT`, optional `ANTHROPIC_MODEL`, `DISTRACT_MODEL`). Never print, change or put them in code.
+- The website's `SB_URL` and publishable key in `index.html` are public by design. That's fine.
+
+## Where things are
+
+- `index.html` — the whole app (HTML, CSS and JavaScript in one file, ~3,400 lines, many long lines). Find a part by searching for its section header, e.g. `grep -n "/\* ==========" index.html`. Main sections: storage, spaced repetition (FSRS), ranks, answers, AI check (harder multiple choice), router, home/dashboard, Learning Insight, set page, editor, each study mode (flashcards, learn, write, spell, test, match, gravity), AI feedback, import page, settings, cloud sync (Supabase).
+  - CSS is layered by design version (`v2` … `v7` headers near the top); later layers override earlier ones.
+- `sw.js` — offline support. Pages are network-first. If you add or rename a file in its `SHELL` list, bump `CACHE` (e.g. `quizcraft-v6` → `quizcraft-v7`).
+- `supabase/functions/grade/index.ts` — the AI backend (above).
+- `ios/` — small SwiftUI wrapper that loads the live site. Changing anything under `ios/` triggers the **Build iPhone app** GitHub Action.
+- `archive/` — old design versions kept so Ijaz can go back. **Don't edit or delete.**
+- `docs/` — AI prompts for making cards. `sounds/`, `icons/` — assets.
+- `README.md` — user-facing feature list. Update it when you add or remove a feature.
+
+## Design rules (from Ijaz)
+
+- Apple-like, minimalist, with a subtle Batman feel. Default look is charcoal + gold; indigo only for the light theme.
+- Study vocabulary, not gaming words ("I'm here to study, not to play games"). Keep the rank system.
+- Study sounds are off by default (an option, no prompt). Standard fonts on study screens.
+- Website and iPhone app stay in step.
+
+## Tests
+
+Browser tests with Python + Playwright (Chromium): `python3 tests/<name>.py`. Each prints `ALL ... PASSED` or the failures. The AI is stubbed, so tests never call the real AI.
+
+| Test | Covers |
+|---|---|
+| `ai_feedback.py` | AI feedback on typed answers |
+| `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |
+| `dashboard_insight.py` | Learning Insight on the dashboard |
+| `library_delete.py` | selecting and deleting sets in the library |
+| `mc_options.py` | harder multiple choice, AI wrong options, "cards to review" |
+| `question_cards.py` | question cards in every mode, editor, export/share |
+| `study_sounds.py` | study sounds |
+| `pressure_learning.py` | every study mode on phone + desktop, scheduling, goals |
+
+- Run only the tests for what you changed. Run them in parallel when there are several.
+- Known issue: `pressure_learning.py` hangs (it already did on `main` before Nov 30, 2026). Don't wait on it; run it with `timeout 120` and treat a timeout as "not a new failure".
+- `pressure_learning.py` loads `file:///home/claude/studydeck/index.html`. If the repo is cloned somewhere else, update that path.
