@@ -1,6 +1,6 @@
 # QuizCraft
 
-A free flashcard and study app, a Quizlet alternative, built as a single HTML file. It runs in any browser, works offline, and can sync across devices with a free account. There's also an iPhone app.
+A free flashcard and study app, a Quizlet alternative, built with plain HTML, CSS and JavaScript (no build step): `index.html`, `css/app.css` and the files in `js/`. It runs in any browser, works offline, and can sync across devices with a free account. There's also an iPhone app.
 
 **Live:** https://1jazu11ahm.github.io/studydeck/
 
@@ -125,7 +125,7 @@ Without the app, you can still install the website from Safari: Share → **Add 
 - Double taps and leaving mid-session
 - Fonts and keyboard hints
 
-It needs Python, Playwright and Chrome.
+It needs Python, Playwright and Chrome. Run every test at once with `python3 tests/run_tests.py`, or the 5-second check with `python3 tests/smoke.py`.
 
 ## Design versions
 
@@ -146,8 +146,8 @@ To make an older design the main one again, copy its `archive/vN/index.html` ove
 ## Host your own copy on GitHub Pages
 
 1. Create a public repo on GitHub.
-2. Upload `index.html`, `manifest.webmanifest`, `sw.js`, `auth-ios.html` and the `icons/` folder.
+2. Upload `index.html`, `manifest.webmanifest`, `sw.js`, `auth-ios.html` and the `css/`, `js/`, `icons/` and `sounds/` folders.
 3. Settings → Pages → Source: *Deploy from a branch* → Branch: `main` / root → Save.
 4. The site is live at `https://<your-username>.github.io/<repo>/` within a minute or two.
 
-Cloud sync needs your own free Supabase project: in `index.html`, search for `SB_URL` and replace the project URL and publishable key with yours.
+Cloud sync needs your own free Supabase project: in `js/sync.js`, search for `SB_URL` and replace the project URL and publishable key with yours.

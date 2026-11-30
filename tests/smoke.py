@@ -30,8 +30,10 @@ async def run(b, mobile):
     pg.on("console", lambda m: m.type == "error" and not m.location.get("url", "").startswith("http") and errs.append("console: " + m.text))
     await pg.goto(URL)
     await pg.wait_for_function("()=>typeof DB!=='undefined'&&typeof route==='function'")
+    if errs: FAILS.append(f"[{tag}] while the app was starting: {errs[:2]}")  # e.g. code that runs before its file has loaded
     await pg.evaluate(SEED)
-    for h in PAGES + [f"{p}/smoke" for p in SET_PAGES]:
+    on = await pg.evaluate("v=>v.filter(x=>typeof routeOn!=='function'||routeOn(x.split('/')[0]))", PAGES + SET_PAGES)  # skip features switched off in js/features.js
+    for h in [x for x in PAGES if x in on] + [f"{p}/smoke" for p in SET_PAGES if p in on]:
         n = len(errs)
         await pg.evaluate(f"location.hash='#/{h}'")
         try:
@@ -39,14 +41,24 @@ async def run(b, mobile):
             await pg.wait_for_timeout(150)  # let the page finish drawing
         except Exception:
             FAILS.append(f"[{tag}] #/{h}: page stayed blank")
-        if "Not found" in await pg.inner_text("#app"):
-            FAILS.append(f"[{tag}] #/{h}: shows 'Not found'")
+        if "couldn't find" in await pg.inner_text("#app"):
+            FAILS.append(f"[{tag}] #/{h}: shows the 'We couldn't find that' page")
         if len(errs) > n:
             FAILS.append(f"[{tag}] #/{h}: {errs[n:][:2]}")
         print(f"{'ok  ' if len(errs) == n else 'FAIL'} [{tag}] #/{h}", flush=True)
+    logged = await pg.evaluate("typeof errorLog==='function'?errorLog().map(e=>e.kind+': '+e.msg):[]")
+    if logged: FAILS.append(f"[{tag}] the app's own error log has entries: {logged[:3]}")
     await ctx.close()
 
+def check_offline_list():
+    """sw.js must list every css/js file that index.html loads, so the app works offline."""
+    import re
+    html = open(os.path.join(ROOT, "index.html")).read(); sw = open(os.path.join(ROOT, "sw.js")).read()
+    for f in re.findall(r'(?:href|src)="((?:css|js)/[^"]+)"', html):
+        if "'./" + f + "'" not in sw: FAILS.append(f"sw.js SHELL is missing ./{f} (add it and bump CACHE)")
+
 async def main():
+    check_offline_list()
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
         await asyncio.gather(run(b, True), run(b, False))
