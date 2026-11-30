@@ -1144,7 +1144,7 @@ function bindOverdue(){const x=$('#txX');if(x)x.onclick=()=>{try{sessionStorage.
 function fixSet(s){s.opts=Object.assign({answer:'term',starred:false,front:'term',written:true,track:false},s.opts||{});s.cards=(s.cards||[]).map(c=>Object.assign(newCard(),c));return s}
 DB.sets.forEach(fixSet);DB.sets.forEach(x=>x.cards.forEach(migrateFSRS));
 
-/* ========== media store (images for image-occlusion and Anki imports) ==========
+/* ========== media store (images for cards and image-occlusion) ==========
    Images live in IndexedDB (much larger than localStorage) under a content id, and sync as their own
    one-time cloud rows ('m:<id>'). Other devices download an image only when it's first shown. */
 const MEDIA=new Map();let mediaDBp=null;
@@ -1162,117 +1162,6 @@ function hydrateMedia(root=document){$$('img[data-mid]:not([src])',root).forEach
 new MutationObserver(()=>hydrateMedia(document)).observe(document.documentElement,{childList:true,subtree:true});
 const mediaImg=(mid,cls='')=>MEDIA.has(mid)?`<img class="${cls}" src="${MEDIA.get(mid)}" alt="">`:`<img class="${cls}" data-mid="${mid}" alt="">`;
 const usedMedia=()=>{const u=new Set();DB.sets.forEach(x=>x.cards.forEach(c=>{if(c.mid)u.add(c.mid)}));return u};
-
-/* ========== Anki .apkg import ==========
-   An .apkg is a zip holding Anki's SQLite database (zstd-compressed in newer versions) plus numbered media files.
-   The three small libraries load from jsdelivr only when someone imports a deck. */
-const ANKI_LIBS=[
-  ['fflate','https://cdn.jsdelivr.net/npm/fflate@0.8.3/umd/index.js','sha384-ETfVLWAUsU3zp3SpnQsPDbAyrF6jYv2w8aNYo6KtY2JuyxXhzYLOL7e0ATbLSIHP'],
-  ['fzstd','https://cdn.jsdelivr.net/npm/fzstd@0.1.1/umd/index.js','sha384-j11FJIL1HatEZOwEloCeZcNzDESMGs1ncTc2Kt0LgG0QpBU7lZHgyGU0Mif1OHeH'],
-  ['initSqlJs','https://cdn.jsdelivr.net/npm/sql.js@1.16.0/dist/sql-wasm.js','sha384-gsnTy5VfbWdeJPJBS/civzY3lgdVd3ZQ/Z3pSnluWHZRHh+TEL/oWrhaFrywCwDm']];
-function loadScript(url,sri){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=url;if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.onload=res;s.onerror=()=>rej(new Error('Couldn’t load the Anki reader. Check your connection and try again.'));document.head.appendChild(s)})}
-async function ankiLibs(){for(const[g,u,h]of ANKI_LIBS)if(!window[g])await loadScript(u,h);if(!window.__SQL)window.__SQL=await initSqlJs({locateFile:f=>'https://cdn.jsdelivr.net/npm/sql.js@1.16.0/dist/'+f});return window.__SQL}
-const isZstd=b=>b&&b[0]===0x28&&b[1]===0xB5&&b[2]===0x2F&&b[3]===0xFD;
-// tiny protobuf reader for the newer media index: repeated MediaEntry{ string name = 1; … }
-function pbMediaNames(b){const out=[];let i=0;const vi=(buf,p)=>{let x=0,s=0,c;do{c=buf[p.i++];x+=(c&0x7f)*2**s;s+=7}while(c&0x80);return x};const P={i:0};
-  while(P.i<b.length){const k=vi(b,P),f=k>>3,w=k&7;if(w===2){const len=vi(b,P),sub=b.subarray(P.i,P.i+len);P.i+=len;if(f===1){const Q={i:0};let name='';while(Q.i<sub.length){const k2=vi(sub,Q),f2=k2>>3,w2=k2&7;if(w2===2){const l=vi(sub,Q);if(f2===1)name=new TextDecoder().decode(sub.subarray(Q.i,Q.i+l));Q.i+=l}else if(w2===0)vi(sub,Q);else if(w2===5)Q.i+=4;else if(w2===1)Q.i+=8;else break}out.push(name)}}else if(w===0)vi(b,P);else if(w===5)P.i+=4;else if(w===1)P.i+=8;else break}
-  return out}
-async function readApkg(buf){
-  const SQL=await ankiLibs(),files=fflate.unzipSync(new Uint8Array(buf)),unz=b=>isZstd(b)?fzstd.decompress(b):b;
-  const raw=files['collection.anki21b']?unz(files['collection.anki21b']):files['collection.anki21']||files['collection.anki2'];
-  if(!raw)throw new Error('This file doesn’t contain an Anki deck.');
-  const db=new SQL.Database(raw);
-  const q=sql=>{const r=db.exec(sql);if(!r.length)return[];const{columns,values}=r[0];return values.map(v=>Object.fromEntries(columns.map((c,i)=>[c,v[i]])))};
-  try{
-    const tables=new Set(q("select name from sqlite_master where type='table'").map(r=>r.name));
-    const col=q('select crt,decks,models from col')[0]||{};const decks={},models={};
-    if(tables.has('notetypes')&&tables.has('decks')){
-      q('select id,name from decks').forEach(r=>decks[r.id]=String(r.name).split('\x1f').join('::'));
-      q('select id,name,config from notetypes').forEach(r=>{const c=r.config;models[r.id]={name:r.name,cloze:!!(c&&c[0]===0x08&&c[1]===0x01)}});
-    }else{
-      const D=JSON.parse(col.decks||'{}'),M=JSON.parse(col.models||'{}');
-      for(const k in D)decks[k]=D[k].name;for(const k in M)models[k]={name:M[k].name,cloze:M[k].type===1};
-    }
-    const media={};if(files.media){const m=unz(files.media);let j=null;try{j=JSON.parse(new TextDecoder().decode(m))}catch(e){}
-      if(j)for(const k in j)media[j[k]]=k;else pbMediaNames(m).forEach((n,i)=>{if(n)media[n]=String(i)})}
-    const notes=q('select id,mid,flds,tags from notes'),cards=q('select id,nid,did,ord,type,queue,due,ivl,factor,reps,lapses,data from cards');
-    if(notes.length===1&&/update to the latest anki/i.test(notes[0].flds))throw new Error('This deck was exported for a newer Anki. Re-export it from Anki, or update the file.');
-    return{crt:col.crt||0,decks,models,notes,cards,media,files,unz};
-  }finally{db.close()}
-}
-function ankiText(html){
-  const imgs=[];html=String(html||'').replace(/\[sound:[^\]]*\]/g,'').replace(/<img[^>]*?src=["']?([^"'>]+)["']?[^>]*>/gi,(m,src)=>{try{imgs.push(decodeURIComponent(src))}catch(e){imgs.push(src)}return ' '});
-  const d=new DOMParser().parseFromString('<body>'+html.replace(/<br\s*\/?>/gi,'\n').replace(/<\/(div|p|li|tr|h\d)>/gi,'\n')+'</body>','text/html');
-  return{text:d.body.textContent.replace(/ /g,' ').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),imgs};
-}
-// Anki card → QuizCraft scheduling (uses Anki's own FSRS memory state when the deck has it)
-function ankiSched(ac,crt){
-  if(!ac||ac.type===0)return null;let data={};try{data=JSON.parse(ac.data||'{}')}catch(e){}
-  const now=Date.now();let due;
-  if(ac.queue===1||(ac.due>1e9))due=ac.due*1000;else if(ac.type===2||ac.queue===2||ac.queue===3)due=(crt+ac.due*86400)*1000;else due=now;
-  const S=data.s||Math.max(.5,ac.type===2?ac.ivl:.5),D=data.d||(ac.factor?clampD(10-(ac.factor-1300)/2200*9):5);
-  const lr=data.lrt?data.lrt*1000:Math.min(now,due-(ac.type===2?ac.ivl:0)*DAY);
-  const c={s:S,d:D,due,lr,reps:ac.reps||1,lapses:ac.lapses||0,right:Math.max(0,(ac.reps||1)-(ac.lapses||0)),wrong:ac.lapses||0,lastG:ac.type===3?1:3};c.box=boxFromS(c);return c;
-}
-function ioShapes(field){const out=[];for(const m of String(field).matchAll(/\{\{c(\d+)::image-occlusion:(\w+):([^}]*)\}\}/g)){
-  const p={};m[3].split(':').forEach(kv=>{const i=kv.indexOf('=');if(i>0)p[kv.slice(0,i)]=kv.slice(i+1)});
-  let x,y,w,h;if(m[2]==='polygon'&&p.points){const pts=p.points.split(' ').map(t=>t.split(',').map(Number));const xs=pts.map(a=>a[0]),ys=pts.map(a=>a[1]);x=Math.min(...xs);y=Math.min(...ys);w=Math.max(...xs)-x;h=Math.max(...ys)-y}
-  else{x=+p.left;y=+p.top;w=+(p.width||0);h=+(p.height||0);if(m[2]==='ellipse'&&p.rx){w=2*p.rx;h=2*p.ry}}
-  if([x,y,w,h].every(Number.isFinite))out.push({n:+m[1],x,y,w,h})}return out}
-async function apkgToSets(A,chosen,keep,onProgress){
-  const byNote=new Map();A.cards.forEach(c=>{if(!chosen.has(String(c.did)))return;(byNote.get(c.nid)||byNote.set(c.nid,[]).get(c.nid)).push(c)});
-  const sets=new Map(),mediaIds=new Map();let done=0;
-  const getSet=did=>{if(!sets.has(did)){const name=A.decks[did]||'Anki deck';sets.set(did,newSet({title:(name==='Default'?A.fileName||'Anki deck':name).split('::').join(' › '),desc:'Imported from Anki'}))}return sets.get(did)};
-  const img=async name=>{if(!name)return null;if(mediaIds.has(name))return mediaIds.get(name);const k=A.media[name];const b=k!=null&&A.files[k];if(!b){mediaIds.set(name,null);return null}
-    const bytes=A.unz(b),blob=new Blob([bytes]);let url;try{url=await resizeImg(blob,1200)}catch(e){url=null}const id=url?await mediaAdd(url):null;mediaIds.set(name,id);return id};
-  const imgSize=url=>new Promise(r=>{const i=new Image();i.onload=()=>r([i.naturalWidth,i.naturalHeight]);i.onerror=()=>r([1,1]);i.src=url});
-  for(const n of A.notes){
-    const acs=byNote.get(n.id);if(!acs)continue;const m=A.models[n.mid]||{},f=String(n.flds).split('\x1f'),s=getSet(acs[0].did);
-    const sched=ord=>keep?ankiSched(acs.find(c=>c.ord===ord),A.crt):null;
-    if(m.cloze&&/image-occlusion:/.test(f[0])){
-      const pic=ankiText(f[1]).imgs[0],mid=await img(pic);if(!mid)continue;let shapes=ioShapes(f[0]);
-      if(shapes.some(r=>r.x>1.5||r.w>1.5)){const[W,H]=await imgSize(MEDIA.get(mid));shapes=shapes.map(r=>({...r,x:r.x/W,y:r.y/H,w:r.w/W,h:r.h/H}))}
-      const masks=shapes.map(r=>({id:uid(),x:Math.max(0,r.x),y:Math.max(0,r.y),w:Math.min(1,r.w),h:Math.min(1,r.h),l:'',n:r.n}));
-      const cs=buildOcc(mid,masks);cs.forEach((c,i)=>{Object.assign(c,sched(masks[i].n-1)||{})});s.cards.push(...cs);
-    }else if(m.cloze||isCloze(f[0])){
-      const t=ankiText(f[0]),x=ankiText(f[1]);if(!isCloze(t.text))continue;const mid=await img(t.imgs[0]||x.imgs[0]);
-      const cs=buildCloze(t.text,x.text);cs.forEach(c=>{if(mid)c.mid=mid;Object.assign(c,sched(c.n-1)||{})});s.cards.push(...cs);
-    }else{
-      const a=ankiText(f[0]),b=ankiText(f[1]);if(!a.text&&!b.text&&!a.imgs.length&&!b.imgs.length)continue;
-      const c=newCard(a.text,b.text);const mid=await img(b.imgs[0]||a.imgs[0]);if(mid)c.mid=mid;Object.assign(c,sched(0)||{});s.cards.push(c);
-    }
-    if(++done%25===0&&onProgress)onProgress(done,A.notes.length);
-  }
-  return[...sets.values()].filter(x=>x.cards.length);
-}
-async function ankiImport(file){
-  modal(`<h3>Import Anki deck</h3><p class="muted" id="aiMsg">Reading ${esc(file.name)}…</p>`);
-  let A;try{A=await readApkg(await file.arrayBuffer());A.fileName=file.name.replace(/\.(apkg|colpkg)$/i,'')}catch(e){$('#aiMsg').textContent=e.message||String(e);return}
-  const counts={};A.cards.forEach(c=>{const k=String(c.did);counts[k]=counts[k]||{cards:0,notes:new Set()};counts[k].cards++;counts[k].notes.add(c.nid)});
-  const ids=Object.keys(counts).sort((a,b)=>(A.decks[a]||'').localeCompare(A.decks[b]||''));
-  if(!ids.length){$('#aiMsg').textContent='This deck has no cards.';return}
-  const nImg=Object.keys(A.media).length;
-  modal(`<h3>Import Anki deck</h3><p class="muted" style="margin-top:-4px">Choose the decks to import. Each becomes a QuizCraft set.</p>
-    <div class="card group" style="max-height:40vh;overflow:auto">${ids.map(id=>`<label class="opt"><span>${esc((A.decks[id]==='Default'?A.fileName:A.decks[id]||'Deck').split('::').join(' › '))} <span class="muted sm">${counts[id].notes.size} note${counts[id].notes.size===1?'':'s'}</span></span><input type="checkbox" data-did="${id}" checked></label>`).join('')}</div>
-    <div class="card group" style="margin-top:12px"><label class="opt"><span>Keep my Anki review progress</span><input type="checkbox" id="aiKeep" checked></label></div>
-    <p class="muted sm">${nImg?`${nImg} image${nImg>1?'s':''} will be saved on this device and synced if you’re signed in. `:''}Sounds aren’t imported.</p>
-    <div class="row end"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="aiGo">Import</button></div>`);
-  $('#mC').onclick=()=>closeModal();
-  $('#aiGo').onclick=async()=>{
-    const chosen=new Set($$('[data-did]').filter(x=>x.checked).map(x=>x.dataset.did));if(!chosen.size)return toast('Pick at least one deck');
-    const keep=$('#aiKeep').checked;$('#aiGo').disabled=true;$('#aiGo').textContent='Importing…';
-    try{
-      const sets=await apkgToSets(A,chosen,keep,(d,t)=>{const b=$('#aiGo');if(b)b.textContent=`Importing ${Math.round(d/t*100)}%`});
-      const size=JSON.stringify(sets).length+JSON.stringify(DB).length;
-      if(size>4.6e6){closeModal(true);return modal(`<h3>That deck is too big for this browser</h3><p>Browsers give QuizCraft about 5 MB for text. Import fewer decks at a time, or split the deck in Anki.</p><div class="row end"><button class="btn primary" id="mC">OK</button></div>`)||($('#mC').onclick=()=>closeModal())}
-      const tops=new Set(sets.map(x=>x.title.split(' › ')[0]));let folder='';
-      if(sets.length>1&&tops.size===1){const name=[...tops][0];folder=(DB.folders.find(f=>f.name===name)||(DB.folders.push({id:uid(),name}),DB.folders[DB.folders.length-1])).id}
-      sets.forEach(x=>{x.folder=folder;DB.sets.push(x)});saveNow();queueProgress();closeModal(true);
-      const n=sets.reduce((k,x)=>k+x.cards.length,0);toast(`Imported ${n} cards into ${sets.length} set${sets.length>1?'s':''}`);
-      location.hash=sets.length===1?'#/set/'+sets[0].id:folder?'#/folder/'+folder:'#/library';
-    }catch(e){console.error(e);$('#aiGo').disabled=false;$('#aiGo').textContent='Import';toast('Import failed: '+(e.message||e))}
-  };
-}
 
 /* ========== progress / spaced repetition ========== */
 const status=c=>c.box>=3?'master':(c.right+c.wrong===0?'new':'learn');
@@ -3130,7 +3019,6 @@ function viewImport(fid){
     <div id="bulkHost">${bulkUI()}</div>
     <div class="row between"><label class="btn sm">${icon('doc',16)} Load a .txt / .csv / .tsv file<input type="file" id="iFile" accept=".txt,.csv,.tsv,text/plain" hidden></label><button class="btn primary" id="iGo">Create set</button></div>
   </div>
-  <div class="card col" style="margin-top:16px"><h3 style="margin:0">Import an Anki deck</h3><p class="muted sm" style="margin:0">Choose an .apkg file exported from Anki (File → Export → Anki Deck Package). Cards, cloze, image occlusion, pictures and your review progress come across.</p><label class="btn" style="align-self:flex-start">${icon('doc',16)} Choose .apkg file<input type="file" id="iApkg" accept=".apkg,.colpkg,application/octet-stream" hidden></label></div>
   <div class="card col" style="margin-top:16px"><h3 style="margin:0">Open a shared link</h3><div class="row"><input id="iLink" placeholder="Paste a QuizCraft share link" style="flex:1"><button class="btn" id="iLinkGo">Open</button></div></div>
   <div class="card col" style="margin-top:16px"><h3 style="margin:0">Restore a backup</h3><p class="muted sm" style="margin:0">Import a .json backup made with “Export everything” in Settings or a single-set backup.</p><label class="btn" style="align-self:flex-start">Choose backup file<input type="file" id="iJson" accept=".json,application/json" hidden></label></div>`;
   const b=bindBulk($('#bulkHost'));
@@ -3138,7 +3026,6 @@ function viewImport(fid){
   $('#iGo').onclick=()=>{const r=b.get();if(!r.length)return toast('Paste some cards first');const s=newSet({title:$('#iTitle').value.trim()||'Imported set'});if(fold)s.folder=fold.id;s.cards=r.flatMap(c=>isCloze(c.term)?buildCloze(c.term,c.def):[c]);DB.sets.push(s);saveNow();location.hash='#/set/'+s.id;toast(`Created a set with ${r.length} cards`)};
   $('#iLinkGo').onclick=()=>{const v=$('#iLink').value.trim(),i=v.indexOf('#share=');if(i<0)return toast('That doesn’t look like a share link');location.hash=v.slice(i+1)};
   $('#iJson').onchange=async e=>{const f=e.target.files[0];if(f)importBackup(await f.text())};
-  $('#iApkg').onchange=e=>{const f=e.target.files[0];if(f)ankiImport(f);e.target.value=''};
 }
 async function importBackup(text){
   let d;try{d=JSON.parse(text)}catch(e){return toast('That file isn’t valid JSON')}
