@@ -182,6 +182,10 @@ Rules for wrong answers:
   the right idea for the wrong layer, off-by-one, wrong direction of cause and effect.
 - A wrong definition can describe a confusable concept or twist one key detail, but must still read naturally.
 - For a fill-in-the-blank, each wrong option must fit the sentence grammatically.
+- Never use a word, number or value that already appears in the card's visible text (the sentence, question or
+  definition the student sees): the student could rule it out without knowing anything.
+- For a value from a fixed table (port numbers, administrative distances, protocol numbers), prefer other REAL values
+  from that table that do not appear on the card over made-up numbers.
 - No jokes, no "all of the above", no obviously silly options, no repeats.
 
 Check each card (problem and issue):

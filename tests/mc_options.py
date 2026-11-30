@@ -36,6 +36,16 @@ async def main():
         check(len(opts)==4 and len(set(opts))==4, f"definition question gets 4 different options: {[o[:30] for o in opts]}")
         tf=await pg.evaluate("""(sid)=>{const s=getSet(sid),c=s.cards.find(c=>c.def==='32'),q=qa(s,c);return wrongOptions(s,c,q)}""", sid)
         check(all(o.isdigit() for o in tf), f"true/false fakes are the same kind: {tf}")
+        # 1b. an option already visible on the card is never offered (AI-made or smart), and 4 options remain
+        res=await pg.evaluate("""()=>{const s=newSet({title:'AD'});
+          s.cards=buildCloze('Default AD values: IS-IS {{c1::115}}, RIP {{c2::120}}, external EIGRP {{c3::170}}.','');
+          s.cards.push(...buildCloze('Default AD values: external BGP {{c1::20}}, internal EIGRP {{c2::90}}, OSPF {{c3::110}}.',''));
+          const c=s.cards.find(c=>c.def==='115');c.wr={h:wrKey(c),d:['105','120','110'],t:[],issue:''};
+          const out=[];for(let k=0;k<20;k++)out.push(mcOptions(s,c,qa(s,c)));
+          const tf=[];for(let k=0;k<20;k++)tf.push(...wrongOptions(s,c,qa(s,c)));return [out,tf]}""")
+        opts,tf=res
+        check(all(len(o)==4 and '115' in o and '120' not in o and '170' not in o for o in opts), f"IS-IS card never offers 120 or 170 (shown in the sentence): {opts[0]}")
+        check('120' not in tf and '170' not in tf, f"true/false fakes skip visible values too: {sorted(set(tf))}")
         # 2. AI check on the set page
         await pg.evaluate(STUB)
         await pg.evaluate(f"location.hash='#/set/{sid}'")
@@ -46,7 +56,7 @@ async def main():
         n=await pg.evaluate("window.__calls.filter(c=>c.mode==='distract').length")
         check(n==1, f"one AI call for the whole set: {n}")
         opts=await pg.evaluate("""(sid)=>{const s=getSet(sid),c=s.cards.find(c=>c.def==='2'),q=qa(s,c);return mcOptions(s,c,q).sort()}""", sid)
-        check(opts==['2','30','4','6'], f"/30 question now uses AI options: {opts}")
+        check(len(opts)==4 and '4' in opts and '6' in opts and '30' not in opts, f"/30 question uses AI options, except '30' which the sentence already shows: {opts}")
         opts=await pg.evaluate("""(sid)=>{const s=getSet(sid),c=s.cards.find(c=>c.term==='Bit');s.opts.answer='term';const q=qa(s,c);return mcOptions(s,c,q).sort()}""", sid)
         check(opts==['Bit','Byte','Nibble','Word'], f"term question uses AI terms: {opts}")
         iss=await pg.evaluate("document.querySelector('.aiiss')?.innerText||''")
