@@ -76,6 +76,7 @@ Browser tests with Python + Playwright (Chromium): `python3 tests/<name>.py`. Ea
 | `mc_options.py` | harder multiple choice, AI wrong options, "cards to review" |
 | `question_cards.py` | question cards in every mode, editor, export/share |
 | `study_sounds.py` | study sounds |
+| `study_system.py` | Start training, answer style per set (Flip / Typed exact), multiple choice counted as Hard, folder "Review due" |
 | `pressure_learning.py` | every study mode on phone + desktop, scheduling, goals |
 
 - Run only the tests for what you changed. Run them in parallel when there are several.
