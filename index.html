@@ -1508,8 +1508,14 @@ function smartOthers(s,c,q){
 }
 const wrKey=c=>hashStr('w2\u0001'+c.term+'\u0001'+c.def+(c.kind==='q'?'\u0001q':'')); // a card switched to/from a question card gets checked again
 const aiWrong=(c,q)=>c.wr&&c.wr.h===wrKey(c)?(q.aSide==='term'?c.wr.t:c.wr.d)||[]:[];
-function wrongOptions(s,c,q,n=3){const out=[],an=norm(q.answer);
-  for(const t of[...aiWrong(c,q),...smartOthers(s,c,q)]){const k=norm(t);if(t&&k&&k!==an&&!out.some(o=>norm(o)===k))out.push(t);if(out.length>=n)break}
+/* An option whose words already appear in what the student can see (e.g. "120" when the sentence shows "RIP 120")
+   is never used: it can be ruled out without knowing anything. Applies to AI-made and smart options alike. */
+function wrongOptions(s,c,q,n=3){const out=[],an=norm(q.answer),vis=' '+norm(q.prompt)+' ';
+  const shown=k=>vis.includes(' '+k+' ');
+  const add=t=>{const k=norm(t);if(t&&k&&k!==an&&!shown(k)&&!out.some(o=>norm(o)===k))out.push(t);return out.length>=n};
+  for(const t of[...aiWrong(c,q),...smartOthers(s,c,q)])if(add(t))return out;
+  // still short (everything else was visible): believable made-up values of the same kind
+  for(const t of fakeAnswers(q.answer,ansShape(q.answer)))if(add(t))break;
   return out}
 function mcOptions(s,c,q){return shuffle([q.answer,...wrongOptions(s,c,q)])}
 
