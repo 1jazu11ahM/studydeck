@@ -26,7 +26,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         ctx=await b.new_context(viewport={"width":1280,"height":900}); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_timeout(1800); await pg.evaluate("endTour()")
+        await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_function("()=>typeof route==='function'")
         ids=await pg.evaluate(SETUP)
 
         # 1. the training session: due card from an inactive course first, then 3 new cards in course order

@@ -17,7 +17,7 @@ STUB = """(mode)=>{window.__calls=[];user={id:'u1',email:'me@x.com'};
 async def fresh(b, mode, mobile=False):
     ctx=await b.new_context(**({"viewport":{"width":390,"height":844},"is_mobile":True,"has_touch":True} if mobile else {"viewport":{"width":1280,"height":900}}))
     pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-    await pg.goto("file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "index.html") + ""); await pg.wait_for_timeout(1800); await pg.evaluate("endTour()")
+    await pg.goto("file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "index.html") + ""); await pg.wait_for_function("()=>typeof route==='function'")
     if mode: await pg.evaluate(STUB, mode)
     sid=await pg.evaluate("DB.sets[0].id")
     await pg.evaluate(f"DB.sets[0].opts.answer='def'")

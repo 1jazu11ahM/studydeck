@@ -24,7 +24,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         ctx=await b.new_context(viewport={"width":1280,"height":900}); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_timeout(1800); await pg.evaluate("endTour()")
+        await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_function("()=>typeof route==='function'")
         sid=await pg.evaluate("""(t)=>{const r=parseBulk(t,'|','\\n');const s=newSet({title:'Subnetting'});
           s.cards=r.flatMap(c=>isCloze(c.term)?buildCloze(c.term,c.def):[c]);DB.sets.push(s);save();return s.id}""", LINES)
         # 1. smart options, no AI

@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>QuizCraft — flashcards & study modes</title>
-<meta name="description" content="Free, open flashcard app: flashcards, learn, write, spell, test, match and gravity.">
+<meta name="description" content="Free, open flashcard app: flashcards, learn, write, test, match and gravity.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2040%22%3E%3Cpath%20d%3D%22M29%2020%20L14%204%20L4%209%20L9%2014%20L12%2013%20L15%2019%20L19%2018%20L22%2024%20L28%2027.5%20Q32%2031%2036%2027.5%20L42%2025%20L45%2020%20L49%2021%20L52%2015%20L55%2016%20L61%2012%20L51%206%20L35%2020%20Q35.5%2017.5%2034.4%2015.6%20L35.2%2010.6%20L32.9%2014.2%20Q32%2013.9%2031.1%2014.2%20L28.8%2010.6%20L29.6%2015.6%20Q28.5%2017.5%2029%2020%20Z%22%20fill%3D%22%2318263a%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -156,8 +156,6 @@ h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;overflow
 .rlist{display:flex;flex-direction:column;gap:6px;text-align:left;margin:16px 0 20px}
 .ritem{display:grid;grid-template-columns:24px 1fr 2fr;gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg)}
 .ritem.ok span:first-child{color:var(--ok)} .ritem.bad span:first-child{color:var(--bad)}
-.spell-diff{font-size:24px;letter-spacing:2px;font-family:ui-monospace,monospace;margin-top:8px}
-.spell-diff .g{color:var(--ok)} .spell-diff .r{color:var(--bad);text-decoration:underline}
 /* test */
 .tq{margin-top:14px;padding:22px}
 .tq.ok{border-left:5px solid var(--ok)} .tq.bad{border-left:5px solid var(--bad)}
@@ -245,8 +243,6 @@ h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px;overflow
 .cc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .cc-title{margin:0}
 .clock{color:var(--muted);font-size:15px;margin-top:4px;font-variant-numeric:tabular-nums}.clock b{color:var(--text)}
-.rankcard{display:flex;gap:14px;align-items:center;min-width:300px;max-width:420px;flex:1;padding:14px 18px}
-.rankcard .badge{color:var(--accent);flex:none}
 .rank-name{font-weight:700;font-size:20px;line-height:1.1}
 .rk{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .rk-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -268,16 +264,6 @@ a.brow:hover b{color:var(--accent)}
 .stats.mini{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1}
 .stats.mini .stat{justify-content:center}
 .code-line{font-family:var(--hand);font-size:25px;line-height:1.3;margin:4px 0 6px}
-.xpg{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:13px;animation:xpup .6s ease-out}
-@keyframes xpup{from{transform:translateY(8px);opacity:0}}
-#achbar{visibility:hidden;position:fixed;top:72px;left:50%;transform:translate(-50%,-180%);z-index:65;display:flex;gap:12px;align-items:center;max-width:92vw;padding:12px 18px;border-radius:12px;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow);transition:transform .4s cubic-bezier(.2,.9,.3,1.25)}
-#achbar.show{visibility:visible;transform:translate(-50%,0)}
-#achbar b{display:block}#achbar small{color:var(--muted)}
-.achic{color:var(--accent);display:grid;place-items:center}
-.ladder{padding:6px 18px}
-.rung{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);color:var(--muted)}
-.rung:last-child{border:0}.rung.done,.rung.cur{color:var(--text)}.rung.cur .badge,.rung.done .badge{color:var(--accent)}
-.achcard{display:flex;gap:12px;align-items:flex-start;opacity:.55}.achcard.got{opacity:1}.achcard .achic{color:var(--muted)}.achcard.got .achic{color:var(--ok)}
 a.stat:hover{border-color:var(--accent)}
 [data-theme=midnight] .go{background:var(--accent);color:#0b0e14}
 [data-theme=midnight] .setcard .ttl{font-family:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;font-weight:800;font-size:25px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase}
@@ -290,7 +276,7 @@ a.stat:hover{border-color:var(--accent)}
 #scene.strike .strike-l{animation:strike .9s ease-out}
 @keyframes strike{0%{background:rgba(220,230,255,0)}8%{background:rgba(220,230,255,.35)}16%{background:rgba(220,230,255,.04)}24%{background:rgba(220,230,255,.22)}100%{background:rgba(220,230,255,0)}}
 .city2{position:absolute;left:0;right:0;bottom:0;width:100%;height:42vh;min-height:220px;will-change:transform}
-@media (max-width:760px){.cc-grid{grid-template-columns:1fr}.cc-head{flex-direction:column;align-items:stretch;flex-wrap:nowrap}.rankcard{width:100%;min-width:0;max-width:none;flex:none}.moon,.libmoon{display:none}}
+@media (max-width:760px){.cc-grid{grid-template-columns:1fr}.cc-head{flex-direction:column;align-items:stretch;flex-wrap:nowrap}.moon,.libmoon{display:none}}
 
 .casehead{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:22px;border-top:3px solid var(--margin)}
 .casehead h1{margin:0}
@@ -312,9 +298,7 @@ mark.dv{background:transparent;color:inherit;border-bottom:2px solid var(--accen
 @keyframes blink{50%{opacity:0}}
 .flash.flipped .face.back::after{content:'';position:absolute;left:0;right:0;top:0;height:30%;background:linear-gradient(transparent,color-mix(in srgb,var(--accent) 28%,transparent),transparent);animation:scan .75s ease-out forwards;pointer-events:none}
 @keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(340%);opacity:0}}
-.xpfloat{position:absolute;right:16px;margin-top:-34px;animation:floatup .6s ease-out forwards}
 #fctl{position:relative}
-@keyframes floatup{to{transform:translateY(-22px);opacity:0}}
 .transmission{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 16px;margin-bottom:16px;border-radius:10px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));position:relative;overflow:hidden}
 .transmission::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 3px,color-mix(in srgb,var(--accent) 7%,transparent) 3px 4px);pointer-events:none;animation:txscan 4s linear infinite}
 @keyframes txscan{to{background-position:0 40px}}
@@ -407,14 +391,6 @@ mark.dv{background:transparent;color:inherit;border-bottom:2px solid var(--accen
 .quote .code-line{margin:4px 0 0}
 @media (max-width:760px){.dgrid{grid-template-columns:minmax(0,1fr)}.go{padding:18px}.arow .btn{padding:6px 10px}.quote .code-line{font-size:22px!important}}
 .dsec{min-width:0}
-#tour{display:none;position:fixed;inset:0;z-index:80}
-#tour.on{display:block}
-.tour-hole{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(5,7,12,.72);outline:2px solid var(--accent);outline-offset:0;transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.tour-card{position:fixed;width:min(340px,calc(100vw - 24px));padding:18px;border:2px solid var(--accent);transition:top .35s,left .35s;z-index:81}
-.tour-card h3{margin:2px 0 6px}.tour-card p{margin:0 0 14px;color:var(--muted)}
-.tour-n{font-size:12px;font-weight:700;color:var(--accent)}
-[data-theme=midnight] .tour-card h3{font-family:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;font-size:24px;letter-spacing:.02em}
-@media (prefers-reduced-motion:reduce){.tour-hole,.tour-card{transition:none}}
 #modal{position:fixed;inset:0;background:rgba(10,12,30,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
 #modal[hidden]{display:none}
 .modal-card{max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:24px}
@@ -540,8 +516,6 @@ a.lrow:hover .lt{color:var(--accent)}
 /* progress + profile */
 .goalrow{padding:14px 0;border-bottom:1px solid var(--line)}
 .goalrow:first-child{padding-top:4px}
-.rankrow{display:flex;align-items:center;gap:16px;padding:16px 18px}
-.rankrow .badge{color:var(--accent);flex:none}
 .prof{display:flex;align-items:center;gap:16px}
 .avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);font-weight:650;font-size:21px;flex:none}
 .plist .opt{padding:14px 0}
@@ -610,8 +584,7 @@ details.more summary::before{content:'+ '}details.more[open] summary::before{con
 [data-theme=charcoal] .tx-dot{background:var(--accent);animation:none}
 [data-theme=charcoal] .face.front.interro .ftxt::after{content:none}
 [data-theme=charcoal] .flash.flipped .face.back::after{content:none}
-[data-theme=charcoal] #ambHint,[data-theme=charcoal] #achbar,[data-theme=charcoal] .tour-card{border-width:1px}
-[data-theme=charcoal] #ambHint::before{border-width:1px}
+[data-theme=charcoal] #ambHint,[data-theme=charcoal] [data-theme=charcoal] #ambHint::before{border-width:1px}
 [data-theme=charcoal] #toast{background:#26282d;border:1px solid var(--line)}
 [data-theme=charcoal] .st-learn{background:#2b2618;color:var(--accent)}
 [data-theme=charcoal] .done-box .big-emoji{display:none}
@@ -622,7 +595,7 @@ h1,.hello h1,[data-theme=charcoal] h1{font-size:var(--t-lt);font-weight:700;lett
 h2,[data-theme=charcoal] h2,.sec-h h2{font-size:var(--t-2);font-weight:600;letter-spacing:-.018em}
 h3{font-size:var(--t-b);font-weight:600}
 .sm,small,.muted.sm,.briefing,.lede,.classic,.chip,.sec-h a,details.more summary{font-size:var(--t-s)}
-.eyebrow,.lm,.kpi span,.lpct,.tour-n,.goal-xp,.glabel,.gnote,.st-tag,kbd{font-size:var(--t-c)}
+.eyebrow,.lm,.kpi span,.lpct,.goal-xp,.glabel,.gnote,.st-tag,kbd{font-size:var(--t-c)}
 .lt,.btn,.choice,.opt{font-size:var(--t-b)}
 .btn.sm,.nav a,#tabbar a span{font-size:var(--t-s)}
 #tabbar a span{font-size:11px}
@@ -636,7 +609,6 @@ h3{font-size:var(--t-b);font-weight:600}
 .top{height:calc(60px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
 main{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 #ambPanel{top:calc(64px + env(safe-area-inset-top))}
-#achbar{top:calc(72px + env(safe-area-inset-top))}
 .sticky-save{top:calc(60px + env(safe-area-inset-top))}
 /* collapsing large title (mobile) */
 #barTitle{display:none}
@@ -652,8 +624,7 @@ main{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env
 @keyframes ppop{from{opacity:0;transform:translateX(-36px)}}
 /* frosted material */
 #modal{background:rgba(0,0,0,.42);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-.modal-card,#ambPanel,#achbar,.tour-card,#ambHint,#toast{background:color-mix(in srgb,var(--card) 80%,transparent)!important;backdrop-filter:blur(26px) saturate(1.6);-webkit-backdrop-filter:blur(26px) saturate(1.6)}
-.modal-card{border-radius:20px!important;animation:mpop .22s cubic-bezier(.2,.9,.3,1.1)}
+.modal-card,#ambPanel,.modal-card{border-radius:20px!important;animation:mpop .22s cubic-bezier(.2,.9,.3,1.1)}
 @keyframes mpop{from{opacity:0;transform:scale(.96)}}
 /* grouped lists + switches */
 .glabel{display:block;color:var(--muted);margin:0 0 7px 18px}
@@ -791,12 +762,6 @@ main{overflow-x:clip}
 .hm .l1{background:color-mix(in srgb,var(--accent) 28%,transparent)}.hm .l2{background:color-mix(in srgb,var(--accent) 50%,transparent)}.hm .l3{background:color-mix(in srgb,var(--accent) 75%,transparent)}.hm .l4{background:var(--accent)}
 .hmm{display:grid;gap:4px;margin-top:8px;font-size:11px;color:var(--muted);justify-content:start;white-space:nowrap}
 /* rank track */
-.rtrack{display:block;padding:var(--s3);border-radius:18px;background:var(--card);border:1px solid var(--line)}
-.rline{position:relative;height:4px;border-radius:4px;background:var(--line);margin:8px 6px 18px}
-.rline>i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--accent)}
-.rdot{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--card);border:2px solid var(--line)}
-.rdot.on{border-color:var(--accent);background:var(--accent)}
-.rdot.cur{width:18px;height:18px;margin:-9px 0 0 -9px;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent)}
 /* memory diagram (set page) */
 .memd{display:flex;align-items:flex-end;gap:6px;margin:var(--s3) 0 6px;padding:var(--s3) var(--s3) var(--s2);border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .mcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
@@ -837,7 +802,7 @@ main{overflow-x:clip}
   .terms .tt{grid-area:tt}.terms .td{grid-area:td;font-size:var(--t-s)}.ttools{grid-area:tools}
 }
 /* v5: standard type in study content for every theme; keyboard hints only where there is a keyboard */
-:is(.ftxt,.qtxt,.code-line,.stamp,.simhud,.casestats b,.setcard .ttl,.tour-card h3,.ttl,.choice,.mode){font-family:var(--sans)!important;letter-spacing:-.01em}
+:is(.ftxt,.qtxt,.code-line,.stamp,.simhud,.casestats b,.setcard .ttl,.ttl,.choice,.mode){font-family:var(--sans)!important;letter-spacing:-.01em}
 @media (pointer:coarse){.btn kbd,.choice kbd,.rates kbd{display:none}}
 #fctl>span:first-child:empty{display:none}
 @media (max-width:760px){#fctl{gap:12px}#bReveal{flex:1}}
@@ -943,43 +908,26 @@ html[data-theme=light],html:not([data-theme]){--bg:#f4f5f7;--card:#fff;--text:#1
 .resume-tag{color:var(--accent);font-weight:600}
 /* side cards */
 .dside .card{padding:18px 20px;margin:0}
-.goal-h,.ins-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.goal-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .goal-h h2{margin:0;font-size:15px;font-weight:600}
 .goal-b{display:flex;align-items:center;gap:16px;margin-top:12px}
 .goal-b .ringg{width:72px;height:72px}.goal-b .ringg svg{width:72px;height:72px}
 .goal-t{display:flex;flex-direction:column;gap:2px}
 .goal-t b{font-size:17px;font-variant-numeric:tabular-nums}.goal-t span{color:var(--muted);font-size:13px}
 .goal-t .goal-ok{color:var(--ok);font-weight:600}
-.ins-ai{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}
-.ins-ai .lu{color:var(--accent)}
-.ins-cat{font-size:12px;color:var(--muted)}
-.ins-t{margin:12px 0 6px;font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
-.ins-x{margin:0;line-height:1.5;font-size:15px}
-.ins-r{margin:8px 0 0;font-size:13px;color:var(--muted)}.ins-r a{color:var(--accent)}.ins-r a:hover{text-decoration:underline}
-.ins-f{display:flex;align-items:center;gap:2px;margin:12px -8px -8px}
-.ins-f .ico{width:36px;height:36px;border-radius:9px;color:var(--muted)}
-.ins-f .ico:hover{color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
-.ins-f .ico[aria-pressed=true]{color:var(--accent)}
-.ins-all{margin-left:auto;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px 8px;border-radius:8px}.ins-all:hover{color:var(--text)}
-.ins-sk{display:grid;gap:8px;margin-top:14px}.ins-sk i{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,var(--muted) 16%,transparent);animation:skp 1.4s ease-in-out infinite}
-.ins-sk i:first-child{height:16px;width:60%}.ins-sk i:last-child{width:80%}
-@keyframes skp{50%{opacity:.45}}
-@media (prefers-reduced-motion:reduce){.ins-sk i{animation:none}.start-go{transition:none}}
-.ins-list{display:grid;gap:10px;max-height:60vh;overflow:auto}
-.ins-item{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
-.ins-item p{margin:4px 0;font-size:14px;line-height:1.45}.ins-item>div{flex:1}
+@media (prefers-reduced-motion:reduce){.start-go{transition:none}}
 /* two columns once there's room */
 @media (min-width:1024px){
   .dash{grid-template-columns:minmax(0,1fr) 300px}
   .dside{padding-top:30px}
 }
 @media (min-width:1280px){.dash{grid-template-columns:minmax(0,1fr) 340px}}
-/* single column: goal after the start button, insight after the study content */
+/* single column: goal after the start button */
 @media (max-width:1023px){
   .dash{max-width:720px}
   .dmain,.dside{display:contents}
   .dash{display:flex;flex-direction:column}
-  .hello{order:1}.start{order:2}.goal{order:3;margin-top:20px!important}.week{order:4}.recent{order:5}.insight{order:6;margin-top:36px!important}
+  .hello{order:1}.start{order:2}.goal{order:3;margin-top:20px!important}.week{order:4}.recent{order:5}
 }
 @media (max-width:760px){.goal-b .ringg,.goal-b .ringg svg{width:64px;height:64px}}
 /* iPad / wide screens added to the home screen: the status bar sits over the page (black-translucent),
@@ -1002,7 +950,6 @@ html{touch-action:manipulation}
 <nav id="tabbar" aria-label="Main"><a href="#/" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></a><a href="#/library" data-nav="library"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="16" rx="1.2"/><rect x="12" y="4" width="4" height="16" rx="1"/><path d="M18 5.2l2.6.7-3.6 13.9-2.6-.7"/></svg><span>Library</span></a><a href="#/progress" data-nav="progress"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></a><a href="#/profile" data-nav="profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span>Profile</span><span class=navdot></span></a></nav>
 <div id="modal" hidden></div>
 <div id="toast" role="status"></div>
-<div id="achbar" role="status" aria-live="polite"></div>
 <div id="ambPanel" class="card" hidden></div>
 <div id="ambHint" class="card" role="dialog" aria-label="Sound notice" hidden></div>
 <script>
@@ -1084,14 +1031,13 @@ const icon=(n,sz=22)=>`<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0
 const DAY=864e5;
 const L='ABCDEFGHIJ';
 const PRAISE=['Nice work!','Great job!','You got it!','Correct!','Awesome!','Nailed it!','Way to go!'];
-const LANGS=[['en-US','English (US)'],['en-GB','English (UK)'],['fr-FR','French'],['es-ES','Spanish'],['de-DE','German'],['it-IT','Italian'],['pt-BR','Portuguese'],['nl-NL','Dutch'],['ru-RU','Russian'],['tr-TR','Turkish'],['ar-SA','Arabic'],['fa-IR','Persian (Dari/Farsi)'],['ps-AF','Pashto'],['ur-PK','Urdu'],['hi-IN','Hindi'],['zh-CN','Chinese'],['ja-JP','Japanese'],['ko-KR','Korean']];
 const sizeCls=t=>{const n=String(t||'').length;return n>220?'xs':n>110?'sm':n>40?'md':''};
 const sideName=s=>s==='term'?'Term':'Definition';
 const isTyping=e=>/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
 
 /* ========== storage ========== */
 const KEY='studydeck.v1';
-function blank(){return{v:1,sets:[],folders:[],settings:{theme:'charcoal',themeV2:1,themeV3:1,themeV4:1,autoSpeak:false,rate:1,vocab:true,vision:true,env:'city',amb:{rain:.6,fire:0,cafe:0,thunder:.3,hum:0,v2:1,mine:[],on:false},ambV2:1,retention:.9},streak:{last:'',count:0},best:{},xp:0,rank:0,ach:{},daily:{d:'',n:0,done:0},weekly:{w:'',n:0,done:0},refl:{},stats:{answers:0,missions:0,perfect:0,owl:0},log:{}}}
+function blank(){return{v:1,sets:[],folders:[],settings:{theme:'charcoal',themeV2:1,themeV3:1,themeV4:1,vocab:true,vision:true,env:'city',amb:{rain:.6,fire:0,cafe:0,thunder:.3,hum:0,v2:1,mine:[],on:false},ambV2:1,retention:.9},streak:{last:'',count:0},best:{},daily:{d:'',n:0,done:0},weekly:{w:'',n:0,done:0},stats:{answers:0,perfect:0,owl:0},log:{}}}
 function newCard(term='',def='',img=''){return{id:uid(),term,def,img,starred:false,box:0,due:0,right:0,wrong:0}}
 function newSet(o={}){const t=Date.now();return Object.assign({id:uid(),title:'',desc:'',folder:'',termLang:'en-US',defLang:'en-US',created:t,updated:t,studied:0,cards:[],opts:{answer:'term',starred:false,front:'term',written:true,track:false}},o)}
 function starterSet(){
@@ -1267,9 +1213,8 @@ function migrateFSRS(c){
   c.s=OLD[b];c.d=clampD(5+4*(c.wrong/Math.max(1,c.right+c.wrong))-1);c.reps=c.right+c.wrong;c.lapses=c.wrong;
   c.lr=c.due?c.due-OLD[b]*DAY:Date.now();if(c.lr>Date.now())c.lr=Date.now();
 }
-let lastGain=0;
 function record(c,ok,opt={}){
-  const was=status(c),now=Date.now();lastGain=0;haptic(ok?'success':'error');
+  const was=status(c),now=Date.now();haptic(ok?'success':'error');
   if(c.right+c.wrong===0){const L=newToday();if(!L.ids.includes(c.id))L.ids.push(c.id)}
   {const k=ymd(),e=DB.log[k]||(DB.log[k]={r:0,w:0});if(ok)e.r++;else e.w++}
   DB.stats.answers++;if(new Date().getHours()<4)DB.stats.owl=1;
@@ -1277,80 +1222,36 @@ function record(c,ok,opt={}){
   migrateFSRS(c);
   const n=fsrsNext(c,g,now);c.s=n.s;c.d=n.d;c.due=n.due;c.lr=now;c.reps=(c.reps||0)+1;c.lastG=g;
   if(ok){
-    const firstTry=!(c._lw&&now-c._lw<10*60e3);
-    c.right++;gain(opt.xp??(firstTry?15:10));countMission();
+    c.right++;countMission();
   }else{c.wrong++;c.lapses=(c.lapses||0)+1;c._lw=now}
   c.box=boxFromS(c);
-  if(was!=='master'&&status(c)==='master'){gain(25);c.mAt=now}
-  save();queueProgress();return lastGain;
+  if(was!=='master'&&status(c)==='master')c.mAt=now;
+  save();
 }
 function recordUndoable(c,ok,opt){
-  const lk=ymd(),snap=JSON.stringify({c:{box:c.box,due:c.due,right:c.right,wrong:c.wrong,mAt:c.mAt,_lw:c._lw,s:c.s??null,d:c.d??null,lr:c.lr??null,reps:c.reps??0,lapses:c.lapses??0,lastG:c.lastG??null},xp:DB.xp,daily:DB.daily,weekly:DB.weekly,stats:DB.stats,log:DB.log[lk]||null});
+  const lk=ymd(),snap=JSON.stringify({c:{box:c.box,due:c.due,right:c.right,wrong:c.wrong,mAt:c.mAt,_lw:c._lw,s:c.s??null,d:c.d??null,lr:c.lr??null,reps:c.reps??0,lapses:c.lapses??0,lastG:c.lastG??null},daily:DB.daily,weekly:DB.weekly,stats:DB.stats,log:DB.log[lk]||null});
   record(c,ok,opt);
-  return()=>{const o=JSON.parse(snap);Object.assign(c,o.c);if(o.c.s===null){delete c.s;delete c.d;delete c.lr;delete c.lastG}DB.xp=o.xp;DB.daily=o.daily;DB.weekly=o.weekly;DB.stats=o.stats;if(o.log)DB.log[lk]=o.log;else delete DB.log[lk];save()};
+  return()=>{const o=JSON.parse(snap);Object.assign(c,o.c);if(o.c.s===null){delete c.s;delete c.d;delete c.lr;delete c.lastG}DB.daily=o.daily;DB.weekly=o.weekly;DB.stats=o.stats;if(o.log)DB.log[lk]=o.log;else delete DB.log[lk];save()};
 }
-/* ========== progression: XP, ranks, missions, achievements ========== */
-function gain(n){DB.xp=(DB.xp||0)+n;lastGain+=n}
+/* ========== goals: correct answers per day and week ========== */
 function weekKey(t=new Date()){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return d.getFullYear()+'-W'+(1+Math.round(((d-w1)/DAY-3+(w1.getDay()+6)%7)/7))}
-const MISSION={daily:25,dailyXP:100,weekly:150,weeklyXP:300};
+const MISSION={daily:25,weekly:150};
 function rollMissions(){const t=ymd(),w=weekKey();if(DB.daily.d!==t)DB.daily={d:t,n:0,done:0};if(DB.weekly.w!==w)DB.weekly={w,n:0,done:0}}
 function countMission(){
   rollMissions();DB.daily.n++;DB.weekly.n++;
-  if(!DB.daily.done&&DB.daily.n>=MISSION.daily){DB.daily.done=1;DB.stats.missions++;gain(MISSION.dailyXP);announce('target','Daily goal complete',`+${MISSION.dailyXP} XP · ${MISSION.daily} correct answers today`)}
-  if(!DB.weekly.done&&DB.weekly.n>=MISSION.weekly){DB.weekly.done=1;gain(MISSION.weeklyXP);announce('flame','Weekly goal complete',`+${MISSION.weeklyXP} XP`)}
+  if(!DB.daily.done&&DB.daily.n>=MISSION.daily)DB.daily.done=1;
+  if(!DB.weekly.done&&DB.weekly.n>=MISSION.weekly)DB.weekly.done=1;
 }
-const RANKS=[['Civilian',0],['Recruit',0],['Vigilante',50],['Detective',200],['Night Warden',500],['Master Detective',1000]];
 const masteredTotal=()=>DB.sets.reduce((n,s)=>n+s.cards.filter(c=>status(c)==='master').length,0);
-function rankIndex(){if(!DB.stats.answers)return 0;const m=masteredTotal();let r=1;RANKS.forEach(([,t],i)=>{if(i>1&&m>=t)r=i});return r}
-function rankBadge(r,sz=46){const n=Math.max(0,Math.min(r,5));if(n===0)return `<svg class="badge" width="${sz}" height="${sz}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M24 2l19 7v14c0 11-8 19-19 23C13 42 5 34 5 23V9z" stroke-dasharray="4 4" opacity=".7"/><circle cx="24" cy="23" r="3.5" fill="currentColor" stroke="none"/></svg>`;let p='';for(let i=0;i<Math.min(n,4);i++)p+=`<path d="M10 ${34-i*7}l14-8 14 8" />`;if(n>=5)p+=`<path d="M24 4l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill="currentColor" stroke="none"/>`;return `<svg class="badge" width="${sz}" height="${sz}" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 2l19 7v14c0 11-8 19-19 23C13 42 5 34 5 23V9z" stroke-width="2" opacity=".45"/>${p}</svg>`}
-const ACH=[
- ['first','First Answer','Answer your first question',()=>DB.stats.answers>0],
- ['streak3','On the Beat','Study 3 days in a row',()=>streakNow()>=3],
- ['streak7','Week of Nights','Study 7 days in a row',()=>streakNow()>=7],
- ['streak30','Relentless','Study 30 days in a row',()=>streakNow()>=30],
- ['m50','Fifty Verified','Master 50 cards',()=>masteredTotal()>=50],
- ['m100','Hundred Mastered','Master 100 cards',()=>masteredTotal()>=100],
- ['closed','Set Mastered','Master every card in a set of 5 or more',()=>DB.sets.some(s=>s.cards.length>=5&&s.cards.every(c=>status(c)==='master'))],
- ['perfect','Flawless','Score 100% on a test of 10+ questions',()=>DB.stats.perfect>0],
- ['match20','Quick Hands','Finish Match in under 20 seconds',()=>Object.entries(DB.best).some(([k,v])=>k.endsWith(':match')&&v<20)],
- ['grav500','Sky Watcher','Score 500 in Gravity',()=>Object.entries(DB.best).some(([k,v])=>k.endsWith(':gravity')&&v>=500)],
- ['mission5','Goal Getter','Complete 5 daily goals',()=>DB.stats.missions>=5],
- ['owl','Night Owl','Study between midnight and 4 a.m.',()=>DB.stats.owl>0],
- ['builder','Set Builder','Create 5 study sets',()=>DB.sets.length>=5],
-];
-let progT;
-function queueProgress(){clearTimeout(progT);progT=setTimeout(checkProgress,350)}
-function checkProgress(){
-  let changed=false;
-  ACH.forEach(([id,name,desc,test])=>{if(!DB.ach[id]&&test()){DB.ach[id]=Date.now();DB.xp+=50;changed=true;announce('check','Achievement unlocked: '+name,desc+' · +50 XP')}});
-  DB.sets.forEach(x=>{if(x.cards.length>=3&&!x.closedAt&&isClosed(x)){x.closedAt=Date.now();DB.xp+=250;changed=true;announce('check',V('Case closed: ','Set mastered: ')+x.title,'+250 XP');celebrate()}});
-  const r=rankIndex();
-  if(r>(DB.rank||0)){DB.rank=r;changed=true;if(r>=2){const ne=ENVS.find(x=>x[3]===r);announce('rank','Promoted to '+RANKS[r][0],ne?'New environment unlocked: '+ne[1]:'Your new rank is on the dashboard',r);celebrate()}}
-  else if(r<(DB.rank||0)){DB.rank=r;changed=true}
-  if(changed)save();
-}
-const annQ=[];let annBusy=false;
-function announce(ic,title,sub,r){annQ.push({ic,title,sub,r});haptic('celebrate');if(!annBusy)nextAnn()}
-function nextAnn(){
-  const a=annQ.shift();const bar=$('#achbar');if(!a||!bar){annBusy=false;return}annBusy=true;
-  bar.innerHTML=`<span class="achic">${a.ic==='rank'?rankBadge(a.r,34):icon(a.ic,26)}</span><span><b>${esc(a.title)}</b><small>${esc(a.sub)}</small></span>`;
-  bar.classList.add('show');setTimeout(()=>{bar.classList.remove('show');setTimeout(nextAnn,420)},3400);
-}
 function mergeProg(d){
   if(!d)return;
   Object.entries(d.log||{}).forEach(([k,v])=>{const m=DB.log[k];DB.log[k]=m?{r:Math.max(m.r||0,v.r||0),w:Math.max(m.w||0,v.w||0),s:m.s||v.s}:v});
-  DB.xp=Math.max(DB.xp||0,d.xp||0);DB.rank=Math.max(DB.rank||0,d.rank||0);
-  Object.entries(d.ach||{}).forEach(([k,t])=>{if(!DB.ach[k]||t<DB.ach[k])DB.ach[k]=t});
   if(d.daily){if(d.daily.d===DB.daily.d){DB.daily.n=Math.max(DB.daily.n,d.daily.n);DB.daily.done=Math.max(DB.daily.done,d.daily.done)}else if(d.daily.d>DB.daily.d)DB.daily=d.daily}
   if(d.weekly){if(d.weekly.w===DB.weekly.w){DB.weekly.n=Math.max(DB.weekly.n,d.weekly.n);DB.weekly.done=Math.max(DB.weekly.done,d.weekly.done)}else if(d.weekly.w>DB.weekly.w)DB.weekly=d.weekly}
-  Object.entries(d.refl||{}).forEach(([k,v])=>{if(!DB.refl[k]||String(v).length>String(DB.refl[k]).length)DB.refl[k]=v});
   Object.entries(d.stats||{}).forEach(([k,v])=>{DB.stats[k]=Math.max(DB.stats[k]||0,v||0)});
   if(d.streak&&(d.streak.last>DB.streak.last||(d.streak.last===DB.streak.last&&d.streak.count>DB.streak.count)))DB.streak=d.streak;
 }
 /* ========== The Code: daily lines ========== */
-const CODE=["Preparation separates the capable from the exceptional.","You don't need to be fearless. You need to be prepared.","Discipline is doing the work when nobody is watching.","Every mistake is evidence. Investigate it.","Your greatest weapon is what you know.","The city sleeps. The prepared don't.","A question you can't answer today is a lead for tomorrow.","Small wins, repeated nightly, become a reputation.","Train until the answer is a reflex.","Knowledge compounds. So does neglect.","Read the clues twice. Trust them once.","The hardest card in the deck is where the case breaks open.","Consistency beats intensity when the night is long.","You are building the person who walks into that exam.","Do the review. Future you is counting on present you.","Fear fades when the facts are familiar.","Progress is quiet. Show up anyway.","One more card. Then one more.","Focus is a decision you make again every minute.","A sharp mind stays sharp through daily use.","Master the basics until they're boring. Then build on them.","When you're stuck, go back to the last thing you were sure of.","Rest is part of the training. Skipping the work is not.","The details you ignore are the ones the exam will ask about.","Patience is a skill. Practise it on the hard cards.","Nobody sees the hours. Everybody sees the results.","Turn confusion into a question, and the question into a card.","Strong habits make hard days easier.","Your streak is a promise you keep to yourself.","Learn it well enough to explain it to someone else.","The night is quiet. Use it.","Every expert was once confused by this exact thing.","Prepare like the test is tomorrow. Learn like it never ends.","Doubt is a clue. Follow it until it's solved.","The work you do tonight is the confidence you carry tomorrow.","Repetition is how the unfamiliar becomes yours."];
-const PROMPTS=["What did you learn today that makes you better prepared for tomorrow?","Which card gave you the most trouble today, and why?","What's one thing you understand now that confused you last week?","What will you review first tomorrow?"];
-const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/DAY);
 const dueCards=s=>{const n=Date.now();return s.cards.filter(c=>c.right+c.wrong>0&&c.due<=n)};
 function progress(s){const p={new:0,learn:0,master:0};s.cards.forEach(c=>p[status(c)]++);return p}
 function barHtml(p,big){const t=(p.new+p.learn+p.master)||1;return `<div class="bar ${big?'big':''}" title="${p.master} mastered · ${p.learn} learning · ${p.new} not studied"><i class="b-master" style="width:${p.master/t*100}%"></i><i class="b-learn" style="width:${p.learn/t*100}%"></i></div>`}
@@ -1371,7 +1272,6 @@ const streakNow=()=>{const d=new Date();d.setHours(12,0,0,0);if(!activeDay(ymd(d
 
 /* ========== answers ========== */
 const sideText=(c,side)=>side==='term'?c.term:c.def;
-const langOf=(s,side)=>side==='term'?s.termLang:s.defLang;
 /* ---------- cloze cards: Anki syntax {{c1::answer}} or {{c1::answer::hint}}; one card per number ---------- */
 const CZ_RE=/\{\{c(\d+)::([\s\S]*?)(?:::([\s\S]*?))?\}\}/g;
 const isCloze=t=>/\{\{c\d+::[\s\S]*?\}\}/.test(String(t||''));
@@ -1476,17 +1376,6 @@ function wrongOptions(s,c,q,n=3){const out=[],an=norm(q.answer),vis=' '+norm(q.p
   return out}
 function mcOptions(s,c,q){return shuffle([q.answer,...wrongOptions(s,c,q)])}
 
-/* ========== speech ========== */
-const tts='speechSynthesis' in window;
-function speak(text,lang,rate){
-  if(!tts||!text)return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang=lang||'en-US';u.rate=rate??DB.settings.rate;
-  const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang===u.lang)||vs.find(v=>v.lang.slice(0,2)===u.lang.slice(0,2));if(v)u.voice=v;
-  speechSynthesis.speak(u);
-}
-if(tts)speechSynthesis.getVoices();
-const sayBtn=(text,lang)=>`<button class="ico" data-say="${esc(text)}" data-lang="${esc(lang)}" title="Read aloud">${icon('sound',18)}</button>`;
 const starBtn=(s,c)=>`<button class="ico star ${c.starred?'on':''}" data-star="${c.id}" data-set="${s.id}" title="Star">${c.starred?'★':'☆'}</button>`;
 
 /* ========== ui helpers ========== */
@@ -1666,8 +1555,6 @@ document.addEventListener('keydown',e=>{
   if(keyFn)keyFn(e);
 });
 document.addEventListener('click',e=>{
-  const say=e.target.closest('[data-say]');
-  if(say){e.preventDefault();speak(say.dataset.say,say.dataset.lang);return}
   const st=e.target.closest('[data-star]');
   if(st){e.preventDefault();const s=getSet(st.dataset.set),c=s&&s.cards.find(c=>c.id===st.dataset.star);if(c){c.starred=!c.starred;save();$$(`[data-star="${c.id}"]`).forEach(b=>{b.classList.toggle('on',c.starred);b.textContent=c.starred?'★':'☆'})}}
 });
@@ -1687,7 +1574,6 @@ function route(){
    if(prevRoute&&cv==='set'&&cid&&['','library','folder','search','progress'].includes(pv))SET_FROM[cid]=prevRoute;
    prevRoute='#'+raw}
   cleanups.forEach(f=>{try{f()}catch(e){}});cleanups=[];keyFn=null;clearTimeout(qTimer);
-  if(tts)speechSynthesis.cancel();
   closeModal();
   const raw=location.hash.slice(1);
   if(/error_description=/.test(raw)){const m=new URLSearchParams(raw).get('error_description');history.replaceState(null,'',location.pathname+'#/');toast(m||'Sign-in link failed');return route()}
@@ -1696,7 +1582,7 @@ function route(){
   const [v,id]=raw.replace(/^\//,'').split('/');
   if(!(['library','folder','search'].includes(v)&&['library','folder','search'].includes(lastView)))scrollTo(0,0);
   {const LIB=['library','folder','search'],same=LIB.includes(v)&&LIB.includes(lastView);lastView=v;const d=depthOf(v||''),cls=d>lastDepth?'push':d<lastDepth?'pop':'enter';lastDepth=d;app.classList.remove('enter','push','pop');if(!same){void app.offsetWidth;app.classList.add(cls)}}
-  const needSet={sim:viewSim,set:viewSet,edit:viewEdit,flash:viewFlash,review:s=>viewFlash(s,true),learn:viewLearn,write:viewWrite,spell:viewSpell,test:viewTest,match:viewMatch,gravity:viewGravity};
+  const needSet={sim:viewSim,set:viewSet,edit:viewEdit,flash:viewFlash,review:s=>viewFlash(s,true),learn:viewLearn,write:viewWrite,test:viewTest,match:viewMatch,gravity:viewGravity};
   if(id==='unresolved'&&(v==='set'||v==='edit')){location.replace('#/detective');return}
   if((id==='due'||id==='train'||String(id).startsWith('fdue-'))&&(v==='set'||v==='edit')){location.replace('#/');return}
   markNav(v||'');
@@ -1713,7 +1599,6 @@ function route(){
     case 'train':return viewTrain(id);
     case 'progress':return viewProgress();
     case 'profile':case 'settings':return viewSettings();
-    case 'achievements':return viewAchievements();
     case 'detective':return viewDetective();
     case 'search':return viewLibrary(decodeURIComponent(id||''));
     default:return notFound();
@@ -1721,7 +1606,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 let lastDepth=0;
-function depthOf(v){if(['','library','folder','progress','profile','settings'].includes(v))return 0;if(['set','achievements','detective','import','search','share'].includes(v))return 1;return 2}
+function depthOf(v){if(['','library','folder','progress','profile','settings'].includes(v))return 0;if(['set','detective','import','search','share'].includes(v))return 1;return 2}
 /* collapsing large title: when the page's h1 scrolls under the bar, show it small in the bar */
 let ltObs=null;
 function bindLargeTitle(){
@@ -1733,8 +1618,8 @@ function bindLargeTitle(){
   ltObs.observe(h);
 }
 new MutationObserver(()=>{clearTimeout(bindLargeTitle.t);bindLargeTitle.t=setTimeout(bindLargeTitle,30)}).observe(app,{childList:true});
-const STUDY_MODES={flash:'Flashcards',review:'Review',learn:'Learn',write:'Write',spell:'Spell',test:'Test',match:'Match',gravity:'Gravity',sim:'Timed exam'};
-const NAV_OF={'':'home',library:'library',folder:'library',set:'library',edit:'library',new:'library',import:'library',search:'library',progress:'progress',achievements:'progress',detective:'progress',profile:'profile',settings:'profile'};
+const STUDY_MODES={flash:'Flashcards',review:'Review',learn:'Learn',write:'Write',test:'Test',match:'Match',gravity:'Gravity',sim:'Timed exam'};
+const NAV_OF={'':'home',library:'library',folder:'library',set:'library',edit:'library',new:'library',import:'library',search:'library',progress:'progress',detective:'progress',profile:'profile',settings:'profile'};
 function markNav(v){
   const k=NAV_OF[v]||'';$$('[data-nav]').forEach(a=>{if(a.dataset.nav===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   document.body.classList.toggle('studying',!!STUDY_MODES[v]);
@@ -1820,11 +1705,6 @@ function goalRings(){
   return `<div class="viz"><svg width="150" height="150" viewBox="-75 -75 150 150" class="rings" role="img" aria-label="Daily goal ${DB.daily.n} of ${MISSION.daily}, weekly goal ${DB.weekly.n} of ${MISSION.weekly}"><g transform="rotate(-90)"><circle r="60" fill="none" stroke-width="13" class="t1"/>${arc(60,d,'r1',13)}<circle r="43" fill="none" stroke-width="13" class="t2"/>${arc(43,w,'r2',13)}</g></svg>
     <ul class="legend"><li><i class="r1"></i>Today <b class="lv">${Math.min(DB.daily.n,MISSION.daily)}/${MISSION.daily}</b>${DB.daily.done?' ✓':''}</li><li><i class="r2"></i>Week <b class="lv">${Math.min(DB.weekly.n,MISSION.weekly)}/${MISSION.weekly}</b>${DB.weekly.done?' ✓':''}</li></ul></div>`;
 }
-function rankTrack(){
-  const r=rankIndex(),mastered=masteredTotal(),nxt=RANKS[r+1],prevT=r>=2?RANKS[r][1]:0,f=nxt?Math.max(0,Math.min(1,(mastered-prevT)/Math.max(1,nxt[1]-prevT))):0,N=RANKS.length-1;
-  return `<a class="rtrack" href="#/achievements" aria-label="Rank: ${RANKS[r][0]}"><div class="rline"><i style="width:${Math.min(100,(r+(r===0?0:f))/N*100)}%"></i>${RANKS.map((x,k)=>`<span class="rdot ${k<=r?'on':''} ${k===r?'cur':''}" style="left:${k/N*100}%" title="${x[0]}"></span>`).join('')}</div>
-    <div class="row between"><span><b>${RANKS[r][0]}</b></span><span class="muted sm">${nxt?(r===0?'Answer one question to become a Recruit':`${Math.max(0,nxt[1]-mastered)} cards to ${nxt[0]}`):'Top rank'}</span></div></a>`;
-}
 function animateArcs(){requestAnimationFrame(()=>requestAnimationFrame(()=>$$('[data-off]').forEach(c=>c.style.strokeDashoffset=c.dataset.off)))}
 function weekHeadline(st,wk){const n=pastDays(7).filter(x=>{const e=logDay(x.k);return e.r+e.w||e.s}).length;return !n?'No study yet this week. A few minutes today starts a streak.':`You studied ${n} of the last 7 days${wk?`, with ${wk} correct answers`:''}.${st>1?` ${st}-day streak.`:''}`}
 function viewHome(){
@@ -1846,82 +1726,9 @@ function viewHome(){
   <aside class="dside">
     ${DB.sets.length?`<section class="goal card"><div class="goal-h"><h2>Daily goal</h2><span class="muted sm">${DB.daily.done?'Done':pct+'%'}</span></div>
       <div class="goal-b">${ringHtml(Math.min(dn,MISSION.daily),MISSION.daily,DB.daily.done)}<div class="goal-t"><b>${Math.min(dn,MISSION.daily)} of ${MISSION.daily}</b><span>correct answers today</span>${DB.daily.done?'<span class="goal-ok">Goal reached</span>':''}</div></div></section>`:''}
-    <section class="insight card" id="insight" aria-live="polite"></section>
   </aside>
   </div>`;
-  animateArcs();renderInsight();
-}
-/* ========== Learning Insight ==========
-   Short insights from the AI (supabase function "grade", mode "insight"), grounded in your own cards.
-   They're fetched three at a time and kept on this device, so the dashboard doesn't call the AI on every visit.
-   Without the AI (signed out, offline, or not set up) it shows study tips that are built in. */
-const INS_TIPS=[
-  ['Testing beats rereading','Trying to recall an answer strengthens memory more than reading it again. Rereading makes material feel familiar, but recalling it is what makes it stick.'],
-  ['Spread it out','Studying the same material over several days leads to better long-term memory than one long session. The short gaps make each review count more.'],
-  ['Sleep locks it in','Sleep after studying helps the brain stabilise what you learned that day. A good night’s sleep before an exam often helps more than an extra late hour.'],
-  ['Mix your practice','Mixing different kinds of problems in one session feels harder than practising one kind at a time. It teaches you to recognise which method each problem needs.'],
-  ['Ask why it’s true','Explaining why or how something works, in your own words, links it to what you already know. Connected ideas are easier to recall later.'],
-  ['Struggle is a good sign','When recall feels effortful, learning is usually happening. Easy, smooth review can be an illusion of knowing.'],
-  ['Guess before you learn','Trying to answer a question before you’ve studied it, even if you get it wrong, helps you learn the answer better afterwards.'],
-  ['Words plus pictures','Pairing a definition with a simple sketch or diagram gives your memory two ways to find it.'],
-  ['Familiar is not known','Recognising a term when you see it is easier than producing it from memory. Test yourself on recall, not recognition.'],
-  ['One thing at a time','Switching between tasks costs focus each time you switch. A short session with notifications off often beats a long distracted one.'],
-].map(([title,text])=>({category:'science',title,text,terms:[],tip:1}));
-const INS_LABEL={cards:'From your cards',science:'Learning science',general:'Did you know'};
-function insState(){if(!DB.ins||typeof DB.ins!=='object')DB.ins={cur:null,queue:[],seen:[],n:0};const I=DB.ins;I.queue=I.queue||[];I.seen=I.seen||[];if(!Array.isArray(DB.settings.insSaved))DB.settings.insSaved=[];return I}
-function insCards(){ // a sample of your own cards, most recently studied sets first
-  const sets=recentSets().filter(x=>!x.virtual&&x.cards.length).slice(0,5),out=[];
-  sets.forEach(x=>shuffle(x.cards.filter(c=>!c.kind&&c.term.trim()&&c.def.trim())).slice(0,12).forEach(c=>out.push([c.term,c.def,x.title])));
-  return shuffle(out).slice(0,36);
-}
-async function insFetch(){
-  const I=insState(),cards=insCards(),own=cards.length>=2;
-  const want=own?(I.n%3===2?['cards','science','general']:['cards','science','cards']):['science','general','science'];
-  const r=await aiCall({mode:'insight',cards,want,avoid:I.seen.slice(-25)},25000);
-  if(!r||!Array.isArray(r.items)||!r.items.length)throw new Error('bad reply');
-  AI.state='ready';I.n++;r.items.forEach(x=>{x.t=Date.now()});I.queue.push(...r.items);save();
-}
-function insTip(){const I=insState(),k=(Math.floor(Date.now()/DAY)+I.n)%INS_TIPS.length;return INS_TIPS[k]}
-let insBusy=false;
-async function renderInsight(next){
-  const box=$('#insight');if(!box)return;const I=insState();
-  const fresh=I.cur&&!I.cur.tip&&Date.now()-(I.cur.t||0)<12*36e5;
-  if(next||!fresh){
-    if(I.queue.length){I.cur=I.queue.shift();I.cur.t=Date.now();save()}
-    else if(aiOn()&&!insBusy){
-      insBusy=true;box.innerHTML=insHtml(null,true);
-      try{await insFetch();I.cur=I.queue.shift();I.cur.t=Date.now();save()}
-      catch(e){console.warn('insight',e.message);if(next||!I.cur)I.cur={...insTip(),t:Date.now()}}
-      finally{insBusy=false}
-      if(!$('#insight'))return;
-    }else if(!I.cur||next||I.cur.tip){I.cur={...insTip(),t:Date.now()};if(next)I.n++;save()}
-  }
-  const x=I.cur;if(x&&!x.tip){I.seen.push(x.title);I.seen=[...new Set(I.seen)].slice(-40)}
-  $('#insight').innerHTML=insHtml(x,false);bindInsight();
-}
-function insHtml(x,loading){
-  const saved=insState()&&DB.settings.insSaved.length;
-  if(loading)return`<div class="ins-h"><span class="ins-ai">${lu('sparkles',14)} Learning Insight</span></div><div class="ins-sk"><i></i><i></i><i></i></div>`;
-  if(!x)return'';
-  const on=DB.settings.insSaved.some(y=>y.title===x.title);
-  const where=(x.terms||[]).map(t=>{const st=DB.sets.find(z=>z.cards.some(c=>c.term===t));return st?`<a href="#/set/${st.id}">${esc(t)}</a>`:esc(t)}).join(', ');
-  return`<div class="ins-h"><span class="ins-ai">${x.tip?'':lu('sparkles',14)}${x.tip?'Study tip':'Learning Insight'}</span><span class="ins-cat">${INS_LABEL[x.category]||''}</span></div>
-    <h3 class="ins-t">${esc(x.title)}</h3><p class="ins-x">${esc(x.text)}</p>${where?`<p class="ins-r">About ${where}</p>`:''}
-    <div class="ins-f"><button class="ico" id="insSave" aria-pressed="${on}" aria-label="${on?'Remove from saved':'Save insight'}" title="${on?'Saved':'Save'}">${lu(on?'bookmarked':'bookmark',18)}</button><button class="ico" id="insNext" aria-label="Show another insight" title="Another one">${lu('refresh',18)}</button>${saved?`<button class="ins-all" id="insAll">Saved (${saved})</button>`:''}</div>`;
-}
-function bindInsight(){
-  const b=$('#insSave'),n=$('#insNext'),a=$('#insAll'),I=insState();
-  if(b)b.onclick=()=>{const x=I.cur,L=DB.settings.insSaved,k=L.findIndex(y=>y.title===x.title);
-    if(k>=0)L.splice(k,1);else{L.unshift({title:x.title,text:x.text,category:x.category,terms:x.terms||[],t:Date.now()});L.splice(50)}
-    save();$('#insight').innerHTML=insHtml(x,false);bindInsight();toast(k>=0?'Removed from saved':'Insight saved')};
-  if(n)n.onclick=()=>{if(!insBusy)renderInsight(true)};
-  if(a)a.onclick=savedInsights;
-}
-function savedInsights(){
-  const L=DB.settings.insSaved;
-  modal(`<h3>Saved insights</h3>${L.length?`<div class="ins-list">${L.map((x,i)=>`<div class="ins-item"><div><b>${esc(x.title)}</b><p>${esc(x.text)}</p><span class="muted sm">${INS_LABEL[x.category]||''}</span></div><button class="ico" data-rm="${i}" aria-label="Remove ${esc(x.title)}" title="Remove">${icon('trash',16)}</button></div>`).join('')}</div>`:'<p class="muted">Nothing saved yet.</p>'}<div class="row end" style="margin-top:12px"><button class="btn primary" id="mC">Done</button></div>`);
-  $('#mC').onclick=()=>{closeModal();if($('#insight'))renderInsight()};
-  $$('[data-rm]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);save();savedInsights()});
+  animateArcs();
 }
 function viewLibrary(q='',fid='',keepSel=false){
   if(!keepSel){libSel=new Set();libSelecting=false}
@@ -2028,19 +1835,9 @@ function viewProgress(){
   <div class="page-h"><div><h1 data-lt="Progress">Progress</h1><p class="lede">${mastered} of ${total} cards mastered${streakNow()?` · ${streakNow()}-day streak`:''}</p></div></div>
   <div class="vizrow">${masteryDonut()}${goalRings()}</div>
   <section class="sec"><div class="sec-h"><h2>Activity</h2></div><p class="chart-h">${act?`${act} study day${act===1?'':'s'} in the last ${innerWidth>760?'7':'4'} months${ans?`, ${Math.round(cor/ans*100)}% answered correctly`:''}.`:'Your study days will show up here after your first session.'}</p>${act?heatmap():''}</section>
-  <section class="sec"><div class="sec-h"><h2>Rank</h2><a href="#/achievements">${(DB.xp||0).toLocaleString()} XP · ${Object.keys(DB.ach).length}/${ACH.length} achievements</a></div>${rankTrack()}</section>
   ${rows.length?`<section class="sec needs"><div class="sec-h"><h2>Needs attention</h2><a href="#/detective">Weak spots</a></div><div class="list">${rows.slice(0,3).map(([t,b,h])=>`<div class="lrow"><div class="lmain"><div class="lt">${t}</div></div><a class="btn sm" href="${h}">${b}</a></div>`).join('')}</div></section>`:''}
   </div>`;
   animateArcs();
-}
-function viewAchievements(){setTimeout(()=>bindEnvPicker(app),0);
-  const r=rankIndex(),m=masteredTotal();
-  app.innerHTML=`<a class="btn ghost sm" href="#/progress">← Progress</a>
-  <h1 style="margin-top:8px">Ranks & achievements</h1><p class="muted">${(DB.xp||0).toLocaleString()} XP earned · ${m} cards mastered · ${Object.keys(DB.ach).length}/${ACH.length} achievements</p>
-  <h2>Ranks</h2><div class="card ladder">${RANKS.slice(1).map(([n,t],k)=>{const i=k+1;return `<div class="rung ${i===r?'cur':i<r?'done':''}">${rankBadge(i,36)}<div style="flex:1"><b>${n}</b><div class="muted sm">${i===1?'Complete your first study session':`Master ${t.toLocaleString()} cards`}</div></div>${i===r?'<span class="pill">Current</span>':i<r?'<span class="muted sm">✓</span>':`<span class="muted sm">${Math.max(0,t-m)} to go</span>`}</div>`}).join('')}</div>
-  <h2>Achievements</h2><div class="grid">${ACH.map(([id,n,d])=>{const t=DB.ach[id];return `<div class="card achcard ${t?'got':''}"><span class="achic">${icon(t?'check':'clock',26)}</span><div><b>${n}</b><div class="muted sm">${d}</div>${t?`<div class="sm" style="color:var(--ok)">Unlocked ${new Date(t).toLocaleDateString()}</div>`:''}</div></div>`}).join('')}</div>
-  <h2>Environments</h2><p class="muted" style="margin-top:-6px">Animated backgrounds for the Midnight theme. Each rank unlocks a new one. Picking one switches you to Midnight.</p>${envPicker()}
-  <h2>How XP works</h2><div class="card sm"><p style="margin-top:0">+15 XP for a correct answer on the first try (+10 if you missed it in the last 10 minutes) · +25 when a card becomes mastered · +${MISSION.dailyXP} for the daily goal · +${MISSION.weeklyXP} for the weekly goal · +50 for each achievement.</p><p class="muted" style="margin-bottom:0">Flipping through cards without answering earns nothing, so XP tracks what you actually remember.</p></div>`;
 }
 /* ========== folder ========== */
 function viewFolder(id){return viewLibrary('',id)}
@@ -2056,7 +1853,7 @@ function memoryDiagram(s){
 }
 function viewSet(s){
   const p=progress(s),due=dueCards(s).length,f=DB.folders.find(f=>f.id===s.folder);
-  const MODES={learn:[['flash','cards','Flashcards','Flip through, or rate each card'],['learn','target','Learn','Adaptive rounds until you know it'],['review','clock','Review',due?`${due} due now`:'Spaced repetition']],practice:[['write','pencil','Write','Type the answers'],['spell','sound','Spell','Listen and type'],['test','test','Test','Practice exam with a score'],['sim','bolt','Timed exam','Beat the clock, no hints']],games:[['match','match','Match','Pair terms against the clock'],['gravity','comet','Gravity','Type before it lands']]};
+  const MODES={learn:[['flash','cards','Flashcards','Flip through, or rate each card'],['learn','target','Learn','Adaptive rounds until you know it'],['review','clock','Review',due?`${due} due now`:'Spaced repetition']],practice:[['write','pencil','Write','Type the answers'],['test','test','Test','Practice exam with a score'],['sim','bolt','Timed exam','Beat the clock, no hints']],games:[['match','match','Match','Pair terms against the clock'],['gravity','comet','Gravity','Type before it lands']]};
   const cl=isClosed(s),pct=s.cards.length?Math.round(p.master/s.cards.length*100):0,unres=s.cards.filter(isUnresolved).length,SW=STAT_WORD(),started=p.new<s.cards.length;
   const contHref=due?`#/review/${s.id}`:cl?`#/test/${s.id}`:`#/learn/${s.id}`;
   const pl=examPlan(s);
@@ -2082,7 +1879,7 @@ function viewSet(s){
   const renderTerms=()=>{
     const fv=$('#filt').value;
     const cs=s.cards.filter(c=>fv==='all'||(fv==='starred'?c.starred:status(c)===fv));
-    $('#terms').innerHTML=cs.length?cs.map(c=>`<div class="t"><div class="tt">${c.kind==='cloze'?clozeHtml(c.raw,c.n,true):c.kind==='occ'?occHtml(c,true,'sm'):c.kind==='q'?`<b class="muted" title="Question card">Q · </b>${nl(c.term)}`:nl(c.term)}</div><div class="td">${c.kind==='cloze'?nl(c.extra||''):c.kind==='occ'?esc(c.def||'No label'):dvHtml(c.def,vre,c.term)}${c.mid&&c.kind!=='occ'?mediaImg(c.mid,'thumb'):''}${c.img?`<img class="thumb" src="${esc(c.img)}" alt="">`:''}</div><div class="ttools noprint">${sayBtn(c.term,s.termLang)}${starBtn(s,c)}</div></div>`).join(''):'<div class="empty muted">No terms match this filter.</div>';
+    $('#terms').innerHTML=cs.length?cs.map(c=>`<div class="t"><div class="tt">${c.kind==='cloze'?clozeHtml(c.raw,c.n,true):c.kind==='occ'?occHtml(c,true,'sm'):c.kind==='q'?`<b class="muted" title="Question card">Q · </b>${nl(c.term)}`:nl(c.term)}</div><div class="td">${c.kind==='cloze'?nl(c.extra||''):c.kind==='occ'?esc(c.def||'No label'):dvHtml(c.def,vre,c.term)}${c.mid&&c.kind!=='occ'?mediaImg(c.mid,'thumb'):''}${c.img?`<img class="thumb" src="${esc(c.img)}" alt="">`:''}</div><div class="ttools noprint">${starBtn(s,c)}</div></div>`).join(''):'<div class="empty muted">No terms match this filter.</div>';
   };
   $('#filt').onchange=renderTerms;renderTerms();
   aiChkRender(s);if(wrStale(s).length)aiCheckSet(s);
@@ -2128,7 +1925,6 @@ function viewEdit(s,preFolder){
   // editor rows: plain cards, cloze sentences (one card per blank) and images with tapes (one card per tape)
   const items=[];{const seen=new Map();d.cards.forEach(c=>{if(c.kind&&c.note){let it=seen.get(c.note);if(!it){it=c.kind==='cloze'?{t:'cloze',note:c.note,raw:c.raw||'',extra:c.extra||'',cards:[]}:{t:'occ',note:c.note,mid:c.mid,masks:(c.masks||[]).map(m=>({...m})),cards:[]};seen.set(c.note,it);items.push(it)}it.cards.push(c)}else items.push({t:'card',c})})}
   let dirty=false;
-  const langOpts=v=>LANGS.map(([c,n])=>`<option value="${c}" ${c===v?'selected':''}>${n}</option>`).join('');
   app.innerHTML=`
   <div class="row between sticky-save"><h1 style="margin:0">${isNew?'Create a new study set':'Edit set'}</h1><div class="row"><a class="btn" href="${isNew?'#/':'#/set/'+s.id}">Cancel</a><button class="btn primary" id="saveBtn">${isNew?'Create':'Save'}</button></div></div>
   <div class="card col">
@@ -2136,8 +1932,6 @@ function viewEdit(s,preFolder){
     <textarea id="eDesc" rows="2" placeholder="Add a description…">${esc(d.desc)}</textarea>
     <div class="row">
       <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Folder</small><select id="eFolder"><option value="">No folder</option>${DB.folders.map(f=>`<option value="${f.id}" ${d.folder===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
-      <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Term language (for read-aloud)</small><select id="eTL">${langOpts(d.termLang)}</select></label>
-      <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Definition language</small><select id="eDL">${langOpts(d.defLang)}</select></label>
       <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Answer style (training and reviews)</small><select id="eStyle"><option value="flip">Flip: reveal and rate yourself</option><option value="typed" ${typedSet(d)?'selected':''}>Typed (exact): e.g. commands</option></select></label>
     </div>
   </div>
@@ -2182,10 +1976,10 @@ function viewEdit(s,preFolder){
   $('#addBtn').onclick=()=>{items.push({t:'card',c:newCard()});renderRows(items.length-1)};
   $('#addCz').onclick=()=>{items.push({t:'cloze',note:uid(),raw:'',extra:'',cards:[]});dirty=true;renderRows(items.length-1)};
   $('#addOcc').onclick=async()=>{const r=await occEditor(null);if(r){items.push({t:'occ',note:uid(),mid:r.mid,masks:r.masks,cards:[]});dirty=true;renderRows(items.length-1)}};
-  $('#swapBtn').onclick=()=>{items.filter(x=>x.t==='card'&&x.c.kind!=='q').forEach(({c})=>{[c.term,c.def]=[c.def,c.term]});const tl=$('#eTL').value;$('#eTL').value=$('#eDL').value;$('#eDL').value=tl;dirty=true;renderRows();toast('Swapped terms and definitions')};
+  $('#swapBtn').onclick=()=>{items.filter(x=>x.t==='card'&&x.c.kind!=='q').forEach(({c})=>{[c.term,c.def]=[c.def,c.term]});[d.termLang,d.defLang]=[d.defLang,d.termLang];dirty=true;renderRows();toast('Swapped terms and definitions')};
   $('#bulkBtn').onclick=async()=>{const r=await bulkModal();if(r){for(let k=items.length-1;k>=0;k--){const x=items[k];if(x.t==='card'&&!(x.c.term.trim()||x.c.def.trim()||x.c.img))items.splice(k,1)}r.forEach(c=>items.push(isCloze(c.term)?{t:'cloze',note:uid(),raw:c.term,extra:c.def,cards:[]}:{t:'card',c}));dirty=true;renderRows();toast(`Imported ${r.length} cards`)}};
   const doSave=()=>{
-    d.title=$('#eTitle').value.trim();d.desc=$('#eDesc').value.trim();d.folder=$('#eFolder').value;d.termLang=$('#eTL').value;d.defLang=$('#eDL').value;d.opts.style=$('#eStyle').value;
+    d.title=$('#eTitle').value.trim();d.desc=$('#eDesc').value.trim();d.folder=$('#eFolder').value;d.opts.style=$('#eStyle').value;
     const bad=items.findIndex(x=>x.t==='cloze'&&x.raw.trim()&&!clozeNums(x.raw).length);
     if(bad>=0){toast('Row '+(bad+1)+': select the words to hide, then tap Hide words');$(`.erow[data-i="${bad}"] textarea`)?.focus();return}
     const cards=[];for(const x of items){
@@ -2196,7 +1990,7 @@ function viewEdit(s,preFolder){
     if(!cards.length){toast('Add at least one card');return}
     d.cards=cards;d.updated=Date.now();delete d.sample;
     if(isNew)DB.sets.push(d);else DB.sets[DB.sets.findIndex(x=>x.id===s.id)]=d;
-    dirty=false;saveNow();queueProgress();location.hash='#/set/'+d.id;toast(isNew?'Set created!':'Saved');
+    dirty=false;saveNow();location.hash='#/set/'+d.id;toast(isNew?'Set created!':'Saved');
   };
   $('#saveBtn').onclick=doSave;$('#saveBtn2').onclick=doSave;
   setKeys(e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();doSave()}});
@@ -2215,13 +2009,12 @@ function shell(s,title,fields,body){
       ${fields.front?'':`<label class="opt"><span>Answer with</span><select id="oA"><option value="term">Term</option><option value="def">Definition</option><option value="both">Both</option></select></label>`}
       ${fields.written?`<label class="opt"><span>Include written questions</span><input type="checkbox" id="oW"></label>`:''}
       <label class="opt"><span>Study starred terms only <span class="muted sm">(${nStar} starred)</span></span><input type="checkbox" id="oS" ${nStar?'':'disabled'}></label>
-      <label class="opt"><span>Read aloud automatically</span><input type="checkbox" id="oT"></label>
       <div class="row end" style="margin-top:16px"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="mO">Apply & restart</button></div>`);
     const o=s.opts;
     if($('#oF'))$('#oF').value=o.front;if($('#oA'))$('#oA').value=o.answer;if($('#oW'))$('#oW').checked=o.written;
-    $('#oS').checked=o.starred&&nStar>0;$('#oT').checked=DB.settings.autoSpeak;
+    $('#oS').checked=o.starred&&nStar>0;
     $('#mC').onclick=()=>closeModal();
-    $('#mO').onclick=()=>{if($('#oF'))o.front=$('#oF').value;if($('#oA'))o.answer=$('#oA').value;if($('#oW'))o.written=$('#oW').checked;o.starred=$('#oS').checked;DB.settings.autoSpeak=$('#oT').checked;save();closeModal(true);route()};
+    $('#mO').onclick=()=>{if($('#oF'))o.front=$('#oF').value;if($('#oA'))o.answer=$('#oA').value;if($('#oW'))o.written=$('#oW').checked;o.starred=$('#oS').checked;save();closeModal(true);route()};
   };
 }
 const emptyStudy=s=>`<div class="card empty">${heroIc('cards')}<h3>Not enough cards to study</h3><p class="muted">Add some terms to this set first.</p><a class="btn primary" href="#/edit/${s.id}">Edit set</a></div>`;
@@ -2262,7 +2055,7 @@ function viewFlash(s,review){
   const face=(c,side,isFront)=>{
     if(c.kind==='cloze')return `<div class="label">${isFront?'Fill the blank':'Answer'}</div><div class="tools">${starBtn(s,c)}</div><div class="ftxt cz ${sizeCls(c.raw)}">${clozeHtml(c.raw,c.n,!isFront)}</div>${!isFront&&c.extra?`<div class="czx">${nl(c.extra)}</div>`:''}${c.img?`<img src="${esc(c.img)}" alt="">`:''}${!isFront&&c.mid?mediaImg(c.mid):''}`;
     if(c.kind==='occ')return `<div class="label">${isFront?'What’s under the gold tape?':(c.def||'Answer')}</div><div class="tools">${starBtn(s,c)}</div>${occHtml(c,!isFront,'big')}`;
-    const txt=sideText(c,side);const mimg=side==='def'&&c.mid?mediaImg(c.mid):'';return `<div class="label">${track&&isFront?V('Interrogation','Question'):c.kind==='q'?(isFront?'Question':'Answer'):sideName(side)}</div><div class="tools">${sayBtn(txt,langOf(s,side))}${starBtn(s,c)}</div><div class="ftxt ${sizeCls(txt)}">${side==='def'?dvHtml(txt,vre,c.term):nl(txt)}</div>${side==='def'&&c.img?`<img src="${esc(c.img)}" alt="">`:''}${mimg}`};
+    const txt=sideText(c,side);const mimg=side==='def'&&c.mid?mediaImg(c.mid):'';return `<div class="label">${track&&isFront?V('Interrogation','Question'):c.kind==='q'?(isFront?'Question':'Answer'):sideName(side)}</div><div class="tools">${starBtn(s,c)}</div><div class="ftxt ${sizeCls(txt)}">${side==='def'?dvHtml(txt,vre,c.term):nl(txt)}</div>${side==='def'&&c.img?`<img src="${esc(c.img)}" alt="">`:''}${mimg}`};
   function render(){
     keepPos();
     if(i>=deck.length)return done();
@@ -2280,7 +2073,6 @@ function viewFlash(s,review){
     if(track)rateBar();
     else{ctl.innerHTML=`<button class="btn" id="bPrev" ${i?'':'disabled'}>← Prev</button><span class="muted">${i+1} / ${deck.length}</span><button class="btn" id="bNext">Next →</button>`;$('#bPrev').onclick=prev;$('#bNext').onclick=next}
     $('#fprog').style.width=(i/deck.length*100)+'%';
-    if(DB.settings.autoSpeak){const f=c.kind==='q'?'term':front;speak(sideText(c,f),langOf(s,f))}
   }
   function rateBar(){
     if(!flipped){ctl.innerHTML=`<span></span><button class="btn primary big" id="bReveal">Show answer <kbd>Space</kbd></button><span class="muted">${i+1} / ${deck.length}</span>`;$('#bReveal').onclick=flip;return}
@@ -2288,18 +2080,17 @@ function viewFlash(s,review){
     ctl.innerHTML=`<div class="rates">${[[1,'Didn’t know','badb'],[2,'Hard',''],[3,'Knew it','okb'],[4,'Easy','okb']].map(([k,l,cl])=>`<button class="btn ${cl}" data-r="${k}"><span><kbd>${k}</kbd> ${l}</span><small class="rivl">${pv[k-1]==='now'?'again now':'next in '+pv[k-1]}</small></button>`).join('')}</div>`;
     $$('[data-r]',ctl).forEach(b=>b.onclick=()=>mark(+b.dataset.r));
   }
-  function flip(){const fc=$('#fc');if(!fc)return;flipped=!flipped;haptic('light');fc.classList.toggle('flipped',flipped);if(track)rateBar();if(flipped&&DB.settings.autoSpeak){const c=deck[i];speak(sideText(c,back),langOf(s,back))}}
+  function flip(){const fc=$('#fc');if(!fc)return;flipped=!flipped;haptic('light');fc.classList.toggle('flipped',flipped);if(track)rateBar();}
   const next=()=>{if(i<deck.length){i++;dir='next';render()}};
   const prev=()=>{if(i>0){i--;dir='prev';render()}};
   function mark(r){
     if(i>=deck.length)return;if(r===true)r=3;if(r===false)r=1;const c=deck[i];
     if(r===1)record(c,false,{grade:1});
-    else if(r===2)record(c,true,{grade:2,xp:5});
+    else if(r===2)record(c,true,{grade:2});
     else if(r===3)record(c,true,{grade:3});
     else record(c,true,{grade:4});
     rated[r]++;touch(s);if(r>=3)known++;else still.push(c);
-    if(lastGain){const t=document.createElement('span');t.className='xpg xpfloat';t.textContent='+'+lastGain+' XP';ctl.appendChild(t)}
-    i++;dir='next';setTimeout(render,lastGain?260:0);
+    i++;dir='next';setTimeout(render,0);
   }
   function done(){
     stopAuto();$('#fprog').style.width='100%';ctl.innerHTML='';
@@ -2307,7 +2098,7 @@ function viewFlash(s,review){
       fwrap.innerHTML=`<div class="card done-box">${heroIc(still.length?'flame':'check',!still.length)}<h2>${still.length?V('Session logged','Keep it up!'):V('All evidence verified','You know them all!')}</h2>
         <p><b style="color:var(--bad)">${rated[1]} didn’t know</b> · <b>${rated[2]} hard</b> · <b style="color:var(--ok)">${rated[3]} knew it</b> · <b style="color:var(--ok)">${rated[4]} easy</b></p>
         <div class="row" style="justify-content:center">${still.length?`<button class="btn primary" id="dAgain">Keep reviewing ${still.length} terms</button>`:''}${s.id==='train'&&newPool().length?`<a class="btn ${still.length?'':'primary'}" href="#/train/more" id="dMore">Learn ${Math.min(newPool().length,newPerDay()||20)} more new cards</a>`:''}${s.virtual?'':`<button class="btn" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a>`}</div></div>`;
-      if(!still.length)celebrate();
+      if(!still.length)
       if(still.length)$('#dAgain').onclick=()=>{deck=shuf?shuffle(still):still;still=[];known=0;rated={1:0,2:0,3:0,4:0};i=0;render()};
     }else{
       fwrap.innerHTML=`<div class="card done-box">${heroIc('check',1)}<h2>You reviewed all ${deck.length} cards</h2><div class="row" style="justify-content:center"><button class="btn primary" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a><a class="btn" href="#/test/${s.id}">Take a test</a></div></div>`;
@@ -2412,7 +2203,7 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
   let st='ask',finalOk=false,undo=null,opts=null,busy=false;const prevMiss=c.miss?{...c.miss}:null;
   if(type==='mc'){opts=mcOptions(s,c,q);if(opts.length<2){type='written';opts=null}}
   stage.innerHTML=`<div class="card qcard">
-    <div class="row between"><span class="muted sm">${qHead(q)||(c.kind==='q'?'Question':sideName(q.pSide))+' '+sayBtn(q.prompt,langOf(s,q.pSide))}</span>${label?`<span class="pill">${label}</span>`:''}</div>
+    <div class="row between"><span class="muted sm">${qHead(q)||(c.kind==='q'?'Question':sideName(q.pSide))}</span>${label?`<span class="pill">${label}</span>`:''}</div>
     ${q.occ?'':`<div class="qtxt ${sizeCls(q.prompt)}">${c.kind==='cloze'?clozeHtml(c.raw,c.n,false):nl(q.prompt)||'<span class="muted">(image)</span>'}</div>`}${qVisual(q)}
     <div class="muted sm qhint">${type!=='mc'&&typedSet(s)?'Type the exact answer':qHint(q,type==='mc')}</div>
     ${type==='mc'?`<div class="choices">${opts.map((o,k)=>`<button class="choice" data-k="${k}"><kbd>${k+1}</kbd><span>${nl(o)}</span></button>`).join('')}</div>`
@@ -2421,7 +2212,6 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
     <div class="fb"></div></div>`;
   const fb=$('.fb',stage),inp=$('.wa',stage);
   if(inp)inp.focus();
-  if(DB.settings.autoSpeak)speak(q.prompt,langOf(s,q.pSide));
   const go=()=>{if(st==='gone')return;st='gone';clearTimeout(qTimer);next(finalOk)};
   function answer(ok,{close=false,given='',ai=null}={}){ 
     if(st!=='ask')return;st='fb';finalOk=ok;undo=recordUndoable(c,ok,(close||type==='mc')&&ok?{grade:2}:{}); // picking from a list is recognition, not recall: a correct choice counts as Hardtouch(s);if(onAnswer)onAnswer(ok);
@@ -2431,7 +2221,7 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
     $('.qcard',stage).classList.add(ok?'pop':'miss');
     if(q.occ){const o=$('.occ',stage);if(o)o.outerHTML=occHtml(c,true)}
     if(ai)return aiFeedback(ok,given,ai);
-    if(ok&&!close){fb.innerHTML=`<div class="fbx ok">✓ ${pick(PRAISE)} ${lastGain?`<span class="xpg">+${lastGain} XP</span>`:''}</div>${savedAs(c)}`;qTimer=setTimeout(go,950);return}
+    if(ok&&!close){fb.innerHTML=`<div class="fbx ok">✓ ${pick(PRAISE)}</div>${savedAs(c)}`;qTimer=setTimeout(go,950);return}
     fb.innerHTML=`<div class="fbx ${ok?'ok':'bad'}">${ok?'✓ Correct — just check your spelling':given?'✗ Not quite, you’re still learning!':'Let’s look at the answer'}</div>${savedAs(c)}
       ${given?`<div class="ans"><small>You said</small><div class="${ok?'okc':'strike'}">${nl(given)}</div></div>`:''}
       ${ok&&given?'':`<div class="ans"><small>Correct answer</small><div class="okc">${nl(q.answer)}</div></div>`}
@@ -2441,7 +2231,6 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
       <div class="row end" style="margin-top:14px">${!ok&&given?'<button class="btn ghost sm ovr">Override: I was correct</button>':''}<button class="btn primary cont">Continue <kbd>Enter</kbd></button></div>`;
     $('.cont',fb).onclick=go;wireExplain(fb,s,c,'','');
     const ov=$('.ovr',fb);if(ov)ov.onclick=()=>{undo();record(c,true);finalOk=true;go()};
-    if(!ok&&DB.settings.autoSpeak)speak(q.answer,langOf(s,q.aSide));
   }
   function aiFeedback(ok,given,ai){
     const V={correct:['ok','✓ Correct'],partial:['part','◐ Partly right'],wrong:['bad','✗ Not quite']}[ai.verdict];
@@ -2451,7 +2240,7 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
     else c.miss={g:String(given).slice(0,200),w:String(ai.missing||'').slice(0,240),t:Date.now()};
     if(mixCard){c.mix=c.mix||{};c.mix[mixCard.id]=(c.mix[mixCard.id]||0)+1}
     save();
-    fb.innerHTML=`<div class="fbx ${V[0]}">${V[1]} <span class="aiscore">${ai.score}/10</span>${ok&&lastGain?` <span class="xpg">+${lastGain} XP</span>`:''}</div>
+    fb.innerHTML=`<div class="fbx ${V[0]}">${V[1]} <span class="aiscore">${ai.score}/10</span></div>
       ${savedAs(c)}
       ${prevMiss?(ai.verdict==='correct'?`<p class="lastmiss fixed">✓ You fixed last time’s mistake.</p>`:lastMissHtml(prevMiss)):''}
       ${mixCard?`<div class="mixup"><b>Mix-up:</b> you described <b>${esc(mixCard.term)}</b>, another card in this set.<div class="muted sm">${esc(mixCard.term)}: ${nl(mixCard.def)}</div></div>`:''}
@@ -2464,7 +2253,6 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
     $('.cont',fb).onclick=go;wireExplain(fb,s,c,given,ai.verdict,mixCard);
     const ov=$('.ovr',fb);if(ov)ov.onclick=()=>{undo();record(c,true);finalOk=true;if(c.miss)delete c.miss;save();go()};
     const tb=$('.tryb',fb);if(tb)tb.onclick=()=>tryAgain(tb);
-    if(!ok&&DB.settings.autoSpeak)speak(q.answer,langOf(s,q.aSide));
   }
   // one more go from memory: the answers are hidden while you rewrite it, and it doesn't change the schedule
   function tryAgain(tb){
@@ -2539,7 +2327,7 @@ function viewLearn(s){
     prog();
     stage.innerHTML=`<div class="card qcard center">${heroIc('trophy',1)}<h2>You’ve learned all ${cards.length} term${cards.length>1?'s':''}!</h2><p class="muted">They’ll come back for review over the next few days. That’s what moves them into long-term memory.</p>
       <div class="row" style="justify-content:center"><button class="btn primary" id="again">Study again</button><a class="btn" href="#/test/${s.id}">Take a test</a><a class="btn" href="#/match/${s.id}">Play Match</a></div></div>`;
-    celebrate();
+    
     $('#again').onclick=()=>{cards.forEach(c=>lvl.set(c.id,0));order=shuffle(cards);roundN=0;nextRound()};
     setKeys(null);
   }
@@ -2561,51 +2349,11 @@ function viewWrite(s){
   }
   function roundEnd(){
     const pct=Math.round(right/roundSize*100);if(firstScore===null)firstScore=pct;
-    if(!missed.length){celebrate();stage.innerHTML=`<div class="card qcard center">${heroIc('flag',1)}<h2>All ${cards.length} terms answered correctly!</h2><p class="muted">First-round score: <b>${firstScore}%</b> · finished in ${round} round${round>1?'s':''}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Start over</button><a class="btn" href="#/test/${s.id}">Take a test</a></div></div>`;$('#again').onclick=()=>route();setKeys(null);return}
+    if(!missed.length){stage.innerHTML=`<div class="card qcard center">${heroIc('flag',1)}<h2>All ${cards.length} terms answered correctly!</h2><p class="muted">First-round score: <b>${firstScore}%</b> · finished in ${round} round${round>1?'s':''}</p><div class="row" style="justify-content:center"><button class="btn primary" id="again">Start over</button><a class="btn" href="#/test/${s.id}">Take a test</a></div></div>`;$('#again').onclick=()=>route();setKeys(null);return}
     stage.innerHTML=`<div class="card qcard center"><h2>Round ${round}: ${pct}%</h2><p>${right} correct · ${missed.length} to review</p><button class="btn primary big" id="nr">Retry the ${missed.length} missed <kbd>Enter</kbd></button></div>`;
     const go=()=>{queue=shuffle(missed);missed=[];right=0;round++;roundSize=queue.length;ask()};
     $('#nr').onclick=go;setKeys(e=>{if(e.key==='Enter'){e.preventDefault();go()}});
   }
-  ask();
-}
-
-/* ========== spell ========== */
-function viewSpell(s){
-  const cards=pool(s).filter(c=>!c.kind).filter(c=>sideText(c,s.opts.answer==='def'?'def':'term').trim());
-  if(!tts)return shell(s,'Spell',{},`<div class="card empty"><h3>Your browser can’t read text aloud</h3><p class="muted">Spell needs speech synthesis. Try Chrome, Edge or Safari.</p></div>`);
-  if(!cards.length)return shell(s,'Spell',{},emptyStudy(s));
-  let queue=shuffle(cards),firstTry=0,doneN=0;const missedOnce=new Set(),total=cards.length;
-  shell(s,'Spell',{},`<div class="card" style="margin-top:12px" id="sp"></div><div id="stage"></div>`);
-  const stage=$('#stage');
-  function ask(){
-    $('#sp').innerHTML=`<div class="row between sm"><b>Listen and type what you hear</b><span>${doneN} / ${total} spelled</span></div><div class="prog"><i style="width:${doneN/total*100}%"></i></div>`;
-    if(!queue.length)return finish();
-    const c=queue.shift(),q=qa(s,c),lang=langOf(s,q.aSide);
-    let st='ask';
-    stage.innerHTML=`<div class="card qcard center">
-      <div class="row" style="justify-content:center"><button class="btn big" id="say">${icon('sound',18)} Play</button><button class="btn" id="slow">Slow</button></div>
-      <p class="muted sm" style="margin-top:18px">Hint (${sideName(q.pSide).toLowerCase()}): ${nl(q.prompt)}</p>
-      <form class="row wform" style="max-width:520px;margin:0 auto"><input class="wa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type what you hear"><button class="btn primary">Check</button></form>
-      <div class="fb"></div></div>`;
-    const inp=$('.wa',stage),fb=$('.fb',stage);
-    const play=r=>{speak(q.answer,lang,r);inp.focus()};
-    $('#say').onclick=()=>play();$('#slow').onclick=()=>play(.55);
-    setTimeout(()=>play(),250);
-    const cont=()=>{if(st==='gone')return;st='gone';clearTimeout(qTimer);ask()};
-    $('.wform',stage).onsubmit=e=>{
-      e.preventDefault();if(st!=='ask'||!inp.value.trim())return;
-      const ok=norm(inp.value)===norm(q.answer);st='fb';inp.readOnly=true;
-      if(ok){const first=!missedOnce.has(c.id);if(first)firstTry++;record(c,first);touch(s);doneN++;fb.innerHTML=`<div class="fbx ok">✓ ${pick(PRAISE)}</div>`;qTimer=setTimeout(cont,800);return}
-      missedOnce.add(c.id);record(c,false);touch(s);
-      const u=[...inp.value],a=[...q.answer];
-      fb.innerHTML=`<div class="fbx bad">✗ Not quite — the correct spelling is:</div><div class="spell-diff">${a.map((ch,k)=>`<span class="${(u[k]||'').toLowerCase()===ch.toLowerCase()?'g':'r'}">${esc(ch)}</span>`).join('')}</div><p class="muted sm">You typed: ${esc(inp.value)}</p><div class="row end"><button class="btn primary cont">Continue <kbd>Enter</kbd></button></div>`;
-      speak(q.answer,lang,.6);
-      queue.splice(Math.min(3,queue.length),0,c);
-      $('.cont',fb).onclick=cont;
-    };
-    setKeys(e=>{if(st==='fb'&&e.key==='Enter'){e.preventDefault();cont()}});
-  }
-  function finish(){celebrate();stage.innerHTML=`<div class="card qcard center">${heroIc('trophy',1)}<h2>Spelling complete!</h2><p>${firstTry} / ${total} spelled right on the first try (${Math.round(firstTry/total*100)}%)</p><button class="btn primary" id="again">Start over</button></div>`;$('#again').onclick=()=>route();setKeys(null)}
   ask();
 }
 
@@ -2680,7 +2428,7 @@ function viewTest(s){
       el.insertAdjacentHTML('beforeend',`<div class="fbx ${ok?'ok':'bad'}">${ok?'✓ Correct':'✗ Correct answer: '+corr}</div>`);
     });
     touch(s);
-    const pct=Math.round(right/total*100);if(pct>=80)celebrate();if(pct===100&&total>=10){DB.stats.perfect++;save()}queueProgress();
+    const pct=Math.round(right/total*100);if(pct>=80)if(pct===100&&total>=10){DB.stats.perfect++;save()}
     $('#scoreBox').innerHTML=`<div class="card score"><div class="ring" style="--p:${pct}">${pct}%</div><div><h2 style="margin:0 0 4px">${pct>=90?'Outstanding':pct>=70?'Nice work':pct>=50?'Getting there':'Keep practising'}</h2><p style="margin:0 0 12px"><b style="color:var(--ok)">${right} correct</b> · <b style="color:var(--bad)">${total-right} incorrect</b></p><div class="row"><button class="btn primary" id="retake">New test, same settings</button><button class="btn" id="reset">Change settings</button><a class="btn" href="#/learn/${s.id}">Study with Learn</a></div></div></div>`;
     $('#submitT').remove();
     $('#retake').onclick=build;$('#reset').onclick=setup;
@@ -2723,7 +2471,7 @@ function viewMatch(s){
   }
   function end(t){
     clearInterval(timer);touch(s);
-    const best=DB.best[key],rec=!best||t<best;if(rec){DB.best[key]=t;save();celebrate()}queueProgress();
+    const best=DB.best[key],rec=!best||t<best;if(rec){DB.best[key]=t;save();}
     stage.innerHTML=`<div class="card qcard center">${heroIc(rec?'trophy':'clock',rec)}<h2>${rec?'New personal record!':'Nice job!'}</h2><p style="font-size:34px;font-weight:800;margin:6px 0">${fmt(t)}</p><p class="muted">${rec&&best?`Previous best: ${fmt(best)}`:best?`Your best: ${fmt(best)}`:''}</p><button class="btn primary big" id="again">Play again <kbd>Enter</kbd></button></div>`;
     $('#again').onclick=play;setKeys(e=>{if(e.key==='Enter'){e.preventDefault();play()}});
   }
@@ -2783,7 +2531,7 @@ function viewGravity(s){
       }
     };
     function over(){
-      cancelAnimationFrame(raf);const best=DB.best[key]||0,rec=score>best;if(rec){DB.best[key]=score;save()}queueProgress();
+      cancelAnimationFrame(raf);const best=DB.best[key]||0,rec=score>best;if(rec){DB.best[key]=score;save()}
       gf.insertAdjacentHTML('beforeend',`<div class="gmsg">${heroIc(rec?'trophy':'comet',rec)}<h2 style="margin:4px 0">Game over</h2><div>The last answer was:</div><div class="okc">${nl(q.answer)}</div><div>Score <b>${score}</b> · Level ${level}${rec?' · <b>New high score!</b>':` · Best ${best}`}</div><div class="row" style="margin-top:16px;justify-content:center"><button class="btn primary" id="gAgain">Play again</button><button class="btn" id="gMenu">Change difficulty</button></div></div>`);
       $('#gform').remove();
       $('#gAgain').onclick=()=>play(diff);$('#gMenu').onclick=intro;
@@ -2797,9 +2545,9 @@ function viewGravity(s){
 
 /* ========== environments ========== */
 const ENVS=[['city','Midnight City','The skyline, searchlights and rain',1],['rooftop','The Rooftop','A ledge high above the city, with a blinking antenna',2],['cave','The Cave','Stalactites, dripping water and glowing screens',3],['library','Manor Library','Tall shelves, a lamp and the storm outside the window',4]];
-const envUnlocked=e=>{const r=ENVS.find(x=>x[0]===e);return r&&rankIndex()>=r[3]||e==='city'};
-function setEnv(e){if(!envUnlocked(e))return toast('Locked: reach '+RANKS[ENVS.find(x=>x[0]===e)[3]][0]+' to unlock');DB.settings.env=e;if(DB.settings.theme!=='midnight'){DB.settings.theme='midnight'}save();applyTheme();applyEnv();toast('Environment: '+ENVS.find(x=>x[0]===e)[1])}
-function envPicker(){return `<div class="envs">${ENVS.map(([id,n,d,r])=>{const u=envUnlocked(id),on=DB.settings.env===id;return `<button class="envc ${on?'on':''} ${u?'':'locked'}" data-env="${id}"><span class="envthumb env-${id}"></span><b>${n}</b><small>${u?d:'Unlocks at '+RANKS[r][0]}</small></button>`}).join('')}</div>`}
+const envUnlocked=e=>!!ENVS.find(x=>x[0]===e);
+function setEnv(e){if(!envUnlocked(e))return;DB.settings.env=e;if(DB.settings.theme!=='midnight'){DB.settings.theme='midnight'}save();applyTheme();applyEnv();toast('Environment: '+ENVS.find(x=>x[0]===e)[1])}
+function envPicker(){return `<div class="envs">${ENVS.map(([id,n,d,r])=>{const u=envUnlocked(id),on=DB.settings.env===id;return `<button class="envc ${on?'on':''} ${u?'':'locked'}" data-env="${id}"><span class="envthumb env-${id}"></span><b>${n}</b><small>${d}</small></button>`}).join('')}</div>`}
 function bindEnvPicker(root=document){$$('[data-env]',root).forEach(b=>b.onclick=()=>{setEnv(b.dataset.env);$$('[data-env]',root).forEach(x=>x.classList.toggle('on',x.dataset.env===DB.settings.env))})}
 function applyEnv(){
   let e=DB.settings.env||'city';if(!envUnlocked(e))e='city';
@@ -3061,7 +2809,7 @@ function viewSim(s){
     function results(){
       clearInterval(tmr);setKeys(null);
       const ok=res.filter(r=>r.ok).length,avg=res.reduce((a,r)=>a+r.dt,0)/res.length,best=DB.best[key]||0,rec=score>best;
-      if(rec){DB.best[key]=score;save()}if(ok/res.length>=.8||rec)celebrate();touch(s);queueProgress();
+      if(rec){DB.best[key]=score;save()}if(ok/res.length>=.8||rec)touch(s);
       stage.innerHTML=`<div class="card score"><div class="ring" style="--p:${Math.round(ok/res.length*100)}">${Math.round(ok/res.length*100)}%</div><div><h2 style="margin:0 0 4px">${rec?'New best score':'Simulation complete'}: ${score.toLocaleString()}</h2><p style="margin:0 0 10px">${ok}/${res.length} correct · ${avg.toFixed(1)}s average · best streak ${bestStreak}</p><div class="row"><button class="btn primary" id="simAgain">Run again</button><a class="btn" href="#/detective">${V('Detective Mode','Weak spots')}</a></div></div></div>
         <div class="casestats card" style="margin-top:14px">${STAGES.map(st=>{const r=res.filter(x=>x.stage===st.name);return `<div><b>${r.length?Math.round(r.filter(x=>x.ok).length/r.length*100):0}%</b><small>${st.name} (${r.length})</small></div>`}).join('')}<div><b>${avg.toFixed(1)}s</b><small>avg response</small></div></div>
         ${res.some(r=>!r.ok)?`<h2>Missed</h2><div class="card terms" style="padding:0">${res.filter(r=>!r.ok).map(r=>`<div class="t"><div class="tt">${nl(r.q.prompt)}</div><div>${nl(r.q.answer)}</div><span class="muted sm">${r.stage}</span></div>`).join('')}</div>`:''}`;
@@ -3156,20 +2904,16 @@ function viewSettings(){
   </div><div class="gnote">Your name is used in the Home greeting. Study sounds (real rain, fireplace and café recordings) are off unless you turn them on.</div></div>
   <div class="gsec"><span class="glabel">Studying</span><div class="card group">
     <label class="opt"><span>Highlight key terms</span><input type="checkbox" id="sVision"></label>
-    <label class="opt"><span>Read aloud automatically</span><input type="checkbox" id="sSpeak"></label>
     <label class="opt"><span>Haptic feedback</span><input type="checkbox" id="sHap"></label>
     <label class="opt"><span>AI feedback on typed answers <span class="muted sm" id="sAiV" style="display:block"></span></span><input type="checkbox" id="sAi"></label>
     <label class="opt"><span>AI strictness</span><select id="sAiS"><option value="lenient">Lenient: main idea is enough</option><option value="normal">Normal</option><option value="strict">Strict: exam standard</option></select></label>
     <label class="opt"><span>New cards per day <span class="muted sm" style="display:block">Start training adds this many new cards; “Learn more” adds more any time</span></span><input type="number" id="sNew" min="0" max="500" step="1" style="width:84px"></label>
     <label class="opt"><span>Memory target <span class="muted" id="sRetV"></span></span><input type="range" id="sRet" min="0.8" max="0.95" step="0.01" style="width:150px"></label>
-    <label class="opt"><span>Speech speed <span class="muted" id="sRateV"></span></span><input type="range" id="sRate" min="0.5" max="1.5" step="0.05" style="width:150px"></label>
-    <div class="opt"><span>Test the voice</span><button class="btn sm" data-say="Hello! This is how I sound." data-lang="en-US">${icon('sound',16)} Play</button></div>
   </div><div class="gnote">AI feedback checks answers you write in your own words, tells you what was right or missing, spots mix-ups with other cards, and can explain a card with an analogy and a memory trick. It needs you to be signed in. Lenient suits early learning; Strict suits exam week. Memory target is how much you want to remember when a card comes back. Higher means more frequent reviews; 90% is a good balance. Highlighting underlines other terms from the same set inside definitions. Haptics work in the iPhone app and on Android phones.</div></div>
   <div class="gsec"><span class="glabel">Progress</span><div class="card group">
-    <a class="opt" href="#/achievements"><span>Ranks & achievements</span>${chev}</a>
     <a class="opt" href="#/detective"><span>Weak spots report</span>${chev}</a>
   </div>
-  <details class="more" style="margin:10px 0 0 18px"><summary>Animated backgrounds you unlock by ranking up</summary><div style="margin-top:10px">${envPicker()}</div></details></div>
+  <details class="more" style="margin:10px 0 0 18px"><summary>Animated backgrounds (Midnight theme)</summary><div style="margin-top:10px">${envPicker()}</div></details></div>
   <div class="gsec"><span class="glabel">Your data</span><div class="card group">
     <div class="opt"><span>Back up everything</span><button class="btn sm" id="sExport">Export</button></div>
     <div class="opt"><span>Restore a backup</span><label class="btn sm">Choose file<input type="file" id="sImport" accept=".json,application/json" hidden></label></div>
@@ -3177,7 +2921,6 @@ function viewSettings(){
     <div class="opt"><span style="color:var(--bad)">Delete all data</span><button class="btn sm danger" id="sWipe">Delete</button></div>
   </div><div class="gnote">${user?'Saved in this browser and synced to your account':'Saved in this browser only'} (${(size/1024).toFixed(1)} KB). A backup file is an extra safety net.</div></div>
   <div class="gsec"><span class="glabel">Help</span><div class="card group">
-    <div class="opt"><span>Take the tour again</span><button class="btn sm" id="sTour">Start</button></div>
     <div class="opt"><span>Add the “How memory works” starter set</span><button class="btn sm" id="sStarter">Add</button></div>
     ${window.QC_IOS?'':'<div class="opt"><span>Install on your phone</span><button class="btn sm" id="sInstall">How</button></div>'}
     <div class="opt"><span>Version <span class="muted sm" style="display:block">Updated ${esc(appVersion())}</span></span></div>
@@ -3189,13 +2932,12 @@ function viewSettings(){
   <p style="margin:30px 0 0 18px"><a class="classic" href="archive/v6/">Previous version</a> · <a class="classic" href="archive/v5/">v5</a> · <a class="classic" href="archive/v1/">Classic design</a></p></div>
   </div>`;
   if($('#sInstall'))$('#sInstall').onclick=()=>modal(`<h3>Install QuizCraft</h3><p><b>iPhone:</b> open this site in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p><p><b>Android:</b> in Chrome, tap ⋮ then <b>Install app</b>.</p><p class="muted sm">It opens full screen with its own icon and keeps working offline.</p><div class="row end"><button class="btn primary" id="mC">Done</button></div>`)||($('#mC').onclick=()=>closeModal());
-  if($('#acctBtn'))$('#acctBtn').onclick=authModal;$('#sTour').onclick=()=>startTour();$('#sStarter').onclick=()=>{if(getSet('sample-memory'))return toast('You already have the starter set');const x=starterSet();delete x.sample;DB.sets.push(x);saveNow();toast('Starter set added')};
+  if($('#acctBtn'))$('#acctBtn').onclick=authModal;$('#sStarter').onclick=()=>{if(getSet('sample-memory'))return toast('You already have the starter set');const x=starterSet();delete x.sample;DB.sets.push(x);saveNow();toast('Starter set added')};
   bindEnvPicker(app);
   $('#sAmb').onclick=e=>{e.stopPropagation();hideAmbHint();ambPanel()};
   $('#sName').onchange=e=>{DB.settings.name=e.target.value.trim();save();toast(DB.settings.name?'Name saved':'Name cleared')};
-  $('#sTheme').value=DB.settings.theme;$('#sSpeak').checked=DB.settings.autoSpeak;$('#sRate').value=DB.settings.rate;$('#sRateV').textContent=DB.settings.rate+'×';
+  $('#sTheme').value=DB.settings.theme;
   $('#sTheme').onchange=e=>{DB.settings.theme=e.target.value;save();applyTheme()};
-  $('#sSpeak').onchange=e=>{DB.settings.autoSpeak=e.target.checked;save()};
   $('#sVision').checked=DB.settings.vision;
   {const c=$('#sAi'),v=$('#sAiV');c.checked=DB.settings.ai!==false;
     const show=async()=>{if(!c.checked){v.textContent='Off';return}if(!sb||!user){v.textContent='Sign in to use it';return}
@@ -3206,7 +2948,6 @@ function viewSettings(){
   {const r=$('#sRet'),v=$('#sRetV'),show=()=>v.textContent=Math.round((DB.settings.retention||.9)*100)+'%';r.value=DB.settings.retention||.9;show();r.oninput=()=>{DB.settings.retention=+r.value;show();save()}}
   $('#sHap').checked=DB.settings.haptics!==false;$('#sHap').onchange=e=>{DB.settings.haptics=e.target.checked;save();if(e.target.checked)haptic('success')};
   $('#sVision').onchange=e=>{DB.settings.vision=e.target.checked;save()};
-  $('#sRate').oninput=e=>{DB.settings.rate=+e.target.value;$('#sRateV').textContent=DB.settings.rate+'×';save()};
   $('#sDebug').onclick=copyDebugInfo;if($('#sErrClr'))$('#sErrClr').onclick=()=>{localStorage.removeItem(ERRLOG_KEY);toast('Error log cleared');viewSettings()};
   $('#sExport').onclick=()=>download(`quizcraft-backup-${ymd()}.json`,JSON.stringify(DB),'application/json');
   $('#sImport').onchange=async e=>{const f=e.target.files[0];if(f)importBackup(await f.text())};
@@ -3224,7 +2965,7 @@ let SY=(()=>{try{return JSON.parse(localStorage.getItem(SKEY))||{}}catch(e){retu
 const saveSY=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SY))}catch(e){}};
 const hashStr=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+t.length.toString(36)};
 const setHash=x=>hashStr(JSON.stringify(x,(k,v)=>k==='_m'?undefined:v));
-const metaObj=()=>({log:DB.log,folders:DB.folders,best:DB.best,streak:DB.streak,settings:DB.settings,xp:DB.xp,rank:DB.rank,ach:DB.ach,daily:DB.daily,weekly:DB.weekly,refl:DB.refl,stats:DB.stats});
+const metaObj=()=>({log:DB.log,folders:DB.folders,best:DB.best,streak:DB.streak,settings:DB.settings,daily:DB.daily,weekly:DB.weekly,stats:DB.stats});
 const metaHash=()=>hashStr(JSON.stringify(metaObj()));
 const seen={};let seenMeta=null;
 function noteChanges(){ // stamp local edit times so the newest edit wins a conflict
@@ -3350,7 +3091,6 @@ function initSync(){
     setSync(user?(syncState==='off'?'busy':syncState):'off');
     if(ev==='PASSWORD_RECOVERY')setTimeout(newPasswordModal,80);
     if(user&&user.id!==was){setTimeout(sync,0);const h=$('#hello');if(h)h.textContent=greeting()+'.'}
-    if((user?.id||null)!==(was||null)&&$('#insight'))setTimeout(renderInsight,0);
     if((user?.id||null)!==(was||null)&&/^#\/(profile|settings)/.test(location.hash)&&$('#modal').hidden)viewSettings();
     if(!user)clearTimeout(syncT);
   });
@@ -3362,7 +3102,7 @@ addEventListener('online',()=>{if(user)sync()});
 addEventListener('offline',()=>{if(user)setSync('offline')});
 
 
-/* ========== midnight skyline & celebration ========== */
+/* ========== midnight skyline ========== */
 function buildCity(){
   const svg=$('#city');if(!svg||svg.childNodes.length)return;
   let x=0,out='',win='';const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -3373,63 +3113,7 @@ function buildCity(){
   layer('#111723',140,330,0);const far=out;out='';layer('#06080c',60,250,.07);
   svg.innerHTML=out+win;$('#cityFar').innerHTML=far;
 }
-function celebrate(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const c=document.createElement('canvas');c.id='fx';c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;document.body.appendChild(c);
-  const x=c.getContext('2d'),dpr=devicePixelRatio,mid=document.documentElement.dataset.theme==='midnight';
-  const cols=mid?['#f2c230','#ffe9a3','#ffffff','#8d95a3']:['#2449c9','#ffe14d','#14895f','#d93f45','#18263a'];
-  const BATP=new Path2D('M29 20 L14 4 L4 9 L9 14 L12 13 L15 19 L19 18 L22 24 L28 27.5 Q32 31 36 27.5 L42 25 L45 20 L49 21 L52 15 L55 16 L61 12 L51 6 L35 20 Q35.5 17.5 34.4 15.6 L35.2 10.6 L32.9 14.2 Q32 13.9 31.1 14.2 L28.8 10.6 L29.6 15.6 Q28.5 17.5 29 20 Z');
-  const ps=mid?Array.from({length:46},()=>({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*.6,vx:(Math.random()-.5)*9,vy:-Math.random()*5-3,s:Math.random()*.5+.45,r:(Math.random()-.5)*.6,vr:0,c:pick(['#04060a','#2a3140','#ece8dc']),bat:1,ph:Math.random()*6})):Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:Math.random()*6+4,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:pick(cols)}));
-  const t0=performance.now();
-  (function f(t){const k=(t-t0)/1000;x.clearRect(0,0,c.width,c.height);
-    ps.forEach(p=>{if(p.bat){p.vy-=.06;p.x+=p.vx;p.y+=p.vy;x.save();x.translate(p.x*dpr,p.y*dpr);x.rotate(p.r);x.scale(p.s*dpr,p.s*dpr*(.45+.55*Math.abs(Math.sin(k*18+p.ph))));x.translate(-32,-22);x.globalAlpha=Math.max(0,1-k/2.4);x.fillStyle=p.c;x.fill(BATP);x.restore();return}p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x*dpr,p.y*dpr);x.rotate(p.r);x.globalAlpha=Math.max(0,1-k/2.4);x.fillStyle=p.c;x.fillRect(-p.s*dpr/2,-p.s*dpr/4,p.s*dpr,p.s*dpr/2);x.restore()});
-    if(k<2.4)requestAnimationFrame(f);else c.remove()})(t0);
-}
 
-/* ========== navigation helpers ========== */
-const closeMMenu=()=>{};
-
-/* ========== first-visit tour ========== */
-const vis=sel=>{const el=[...document.querySelectorAll(sel)].find(e=>e.offsetParent!==null&&e.getBoundingClientRect().width>0);return el||null};
-const TOUR_ALL=[
-  {t:'Welcome to QuizCraft',d:'A quiet place to study. Here’s a one-minute tour of how it works.'},
-  {sel:'.start',t:'Start training',d:'This button always picks what to study next: due reviews first, then the set you’re learning. One tap and you’re in.'},
-  {sel:'.goal',t:'Daily goal',d:'The ring fills as you answer correctly. Close it every day to build your streak.'},
-  {sel:'.week',opt:1,t:'Your week',d:'Each bar is a day of studying. The faint line is your daily goal.'},
-  {sel:'.insight',opt:1,t:'Learning Insight',d:'A short idea about what you’re studying, learning science or the world. Save the ones you like, or tap the arrows for another.'},
-  {sel:'.recent',t:'Your first set',d:'“How memory works” is ready to try. It explains how QuizCraft schedules reviews. Open a set to use Flashcards, Learn, Write, Spell, Test, Match, Gravity or a timed exam.'},
-  {sel:'#side [data-nav=library], #tabbar [data-nav=library]',t:'Library',d:'All your sets and folders. Create a set, import from Quizlet, Word or Excel, and search every term.'},
-  {sel:'#side [data-nav=progress], #tabbar [data-nav=progress]',t:'Progress',d:'Daily and weekly goals, your rank and XP, achievements, and the cards that need more work.'},
-  {sel:'#side [data-nav=profile], #tabbar [data-nav=profile]',t:'Profile',d:'Sign in with Google to sync your devices, change the theme, and back up your data.'},
-  {sel:'#themeBtn',t:'Light and dark',d:'Switch between the light and dark look at any time.'},
-  {sel:'#ambBtn',t:'Study sounds',d:'Optional rain, fireplace and café sounds for focus. They’re off until you turn them on here.'},
-];
-let TOUR=TOUR_ALL,tourI=0;
-function startTour(){
-  if(!location.hash.match(/^#?\/?$/)){location.hash='#/';setTimeout(startTour,350);return}
-  TOUR=TOUR_ALL.filter(st=>!st.opt||document.querySelector(st.sel));tourI=0;hideAmbHint();closeMMenu&&closeMMenu();
-  if(!$('#tour')){const t=document.createElement('div');t.id='tour';t.innerHTML='<div class="tour-hole"></div><div class="tour-card card" role="dialog" aria-live="polite"></div>';document.body.appendChild(t);addEventListener('resize',()=>{if($('#tour').classList.contains('on'))tourStep()});addEventListener('scroll',()=>{if($('#tour').classList.contains('on')&&window.tourPlace)tourPlace()},{passive:true})}
-  $('#tour').classList.add('on');tourStep();
-}
-function endTour(){const t=$('#tour');if(t)t.classList.remove('on');DB.settings.tourDone=1;save();setKeys(null)}
-function tourStep(){
-  const st=TOUR[tourI],hole=$('#tour .tour-hole'),card=$('#tour .tour-card'),el=st.sel?vis(st.sel):null;
-  card.innerHTML=`<div class="tour-n">${tourI+1} of ${TOUR.length}</div><h3>${st.t}</h3><p>${st.d}</p><div class="row between"><button class="btn sm ghost" id="tSkip">${tourI===TOUR.length-1?'':'Skip tour'}</button><div class="row">${tourI?'<button class="btn sm" id="tBack">Back</button>':''}<button class="btn sm primary" id="tNext">${tourI===TOUR.length-1?'Start studying':'Next'}</button></div></div>`;
-  $('#tSkip').onclick=endTour;$('#tNext').onclick=()=>{if(tourI===TOUR.length-1)return endTour();tourI++;tourStep()};
-  if($('#tBack'))$('#tBack').onclick=()=>{tourI--;tourStep()};
-  setKeys(e=>{if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();$('#tNext').click()}else if(e.key==='ArrowLeft'&&tourI){tourI--;tourStep()}else if(e.key==='Escape')endTour()});
-  const place=()=>{
-    if(!el){hole.style.cssText='left:50%;top:40%;width:0;height:0';card.style.left=Math.max(12,(innerWidth-card.offsetWidth)/2)+'px';card.style.top=Math.max(80,(innerHeight-card.offsetHeight)/2)+'px';card.classList.remove('up','down');return}
-    const r=el.getBoundingClientRect(),pad=8;
-    hole.style.cssText=`left:${r.left-pad}px;top:${r.top-pad}px;width:${r.width+pad*2}px;height:${r.height+pad*2}px`;
-    const cw=card.offsetWidth,ch=card.offsetHeight,below=r.bottom+pad+14+ch<innerHeight;
-    card.style.left=Math.max(12,Math.min(r.left+r.width/2-cw/2,innerWidth-cw-12))+'px';
-    card.style.top=(below?r.bottom+pad+14:Math.max(12,r.top-pad-14-ch))+'px';
-  };
-  window.tourPlace=place;
-  if(el){const r=el.getBoundingClientRect();if(r.top<70||r.bottom>innerHeight-40){el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(place,420);setTimeout(place,900)}else place()}else place();
-  requestAnimationFrame(place);
-}
 /* ========== theme & boot ========== */
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function applyTheme(){const t=DB.settings.theme||'charcoal';document.documentElement.dataset.theme=t==='system'?(mq.matches?'dark':'light'):t;themeBtnUpdate()}
@@ -3444,9 +3128,8 @@ function toggleTheme(){
 mq.addEventListener?.('change',applyTheme);
 buildCity();
 applyTheme();applyEnv();ambBtn();$('#ambBtn').onclick=()=>{hideAmbHint();ambPanel()};$('#themeBtn').onclick=toggleTheme;
-const firstVisit=!DB.settings.tourDone&&DB.settings.newUser;ambAutostart();if(firstVisit)setTimeout(startTour,700);
+ambAutostart();
 route();
-setTimeout(checkProgress,1200);
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 (()=>{ // parallax + lightning (midnight only)
   let pend=false;addEventListener('scroll',()=>{if(pend||document.documentElement.dataset.theme!=='midnight')return;pend=true;requestAnimationFrame(()=>{const y=Math.min(scrollY,1500);$('#cityFar').style.transform=`translateY(${y*-.015}px)`;$('#city').style.transform=`translateY(${y*-.05}px)`;pend=false})},{passive:true});

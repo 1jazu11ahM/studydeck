@@ -16,7 +16,7 @@ SEED = """(()=>{
   const s=newSet({title:'Smoke set'});s.id='smoke';
   s.cards=[['Cell','Basic unit of life'],['Nucleus','Holds DNA'],['Ribosome','Makes proteins'],['Golgi','Packages proteins']].map(p=>newCard(p[0],p[1]));
   DB.sets=DB.sets.filter(x=>x.id!=='smoke');DB.sets.push(s);
-  if(typeof endTour==='function')endTour();DB.settings.tourDone=1;saveNow();
+  saveNow();
 })()"""
 
 FAILS = []

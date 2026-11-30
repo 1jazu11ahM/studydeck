@@ -15,7 +15,7 @@ async def run(b, mobile, offline_rain=False):
     tag = "[phone]" if mobile else "[desktop]"
     if offline_rain: tag = "[offline rain]"
     tap = (lambda sel: pg.locator(sel).first.tap()) if mobile else (lambda sel: pg.locator(sel).first.click())
-    await pg.goto("http://localhost:8765/index.html"); await pg.wait_for_timeout(2000); await pg.evaluate("endTour()")
+    await pg.goto("http://localhost:8765/index.html"); await pg.wait_for_function("()=>typeof route==='function'")
     d = await pg.evaluate("({...DB.settings.amb})")
     check(d["rain"] == .6 and d["fire"] == 0 and d["cafe"] == 0 and d["thunder"] == .3 and d["hum"] == 0 and d["on"] is False, f"{tag} new users: sound off, gentle rain-only mix saved: {d}")
     await tap("#ambBtn"); await pg.wait_for_selector("#ambPanel:not([hidden])")

@@ -18,8 +18,7 @@ async def main():
         pg = await ctx.new_page()
         await pg.goto(URL)
         await pg.wait_for_function("()=>typeof DB!=='undefined'&&typeof route==='function'")
-        await pg.wait_for_timeout(1300)  # let the first-visit tour (0.7 s) and progress check (1.2 s) fire before we start
-        await pg.evaluate("if(typeof endTour==='function')endTour();localStorage.removeItem(ERRLOG_KEY)")
+        await pg.evaluate("localStorage.removeItem(ERRLOG_KEY)")
 
         # 1. errors of every kind land in the log
         await pg.evaluate("""()=>{setTimeout(()=>{null.boom},0);Promise.reject(new Error('lost promise'));console.error('logged by the app')}""")

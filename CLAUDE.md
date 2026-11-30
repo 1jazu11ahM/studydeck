@@ -44,7 +44,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 
 ## Supabase (AI backend)
 
-- Project ref: `qwhdrdbryslzpjoewvli`. One Edge Function: `grade` (AI grading, explanations, Learning Insights, AI-written wrong options and card checks).
+- Project ref: `qwhdrdbryslzpjoewvli`. One Edge Function: `grade` (AI grading, explanations, AI-written wrong options and card checks). Modes: `grade`, `explain`, `distract`.
 - Source of truth: `supabase/functions/grade/index.ts`. The live function must always match `main`.
 - **Deploy** with the Supabase connector's `deploy_edge_function`: name `grade`, entrypoint `index.ts`, the file's full contents, and **`verify_jwt: false`** (the function checks the signed-in user itself; turning this on breaks it).
 - If the Supabase connector isn't available in the session, send Ijaz the full file. He pastes it into Supabase → Edge Functions → grade → Code and clicks Deploy.
@@ -53,7 +53,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 
 ## Where things are
 
-- `index.html` — the whole app (HTML, CSS and JavaScript in one file, ~3,400 lines, many long lines). Find a part by searching for its section header, e.g. `grep -n "/\* ==========" index.html`. Main sections: storage, spaced repetition (FSRS), ranks, answers, AI check (harder multiple choice), router, home/dashboard, Learning Insight, set page, editor, each study mode (flashcards, learn, write, spell, test, match, gravity), AI feedback, import page, settings, cloud sync (Supabase).
+- `index.html` — the whole app (HTML, CSS and JavaScript in one file, ~3,400 lines, many long lines). Find a part by searching for its section header, e.g. `grep -n "/\* ==========" index.html`. Main sections: error log, storage, spaced repetition (FSRS), goals (daily/weekly), answers, AI check (harder multiple choice), router, home/dashboard, set page, editor, each study mode (flashcards, review, learn, write, test, match, gravity, timed exam), AI feedback, backgrounds (environments), study sounds, import page, settings, cloud sync (Supabase), midnight skyline.
   - CSS is layered by design version (`v2` … `v7` headers near the top); later layers override earlier ones.
 - `sw.js` — offline support. Pages are network-first. If you add or rename a file in its `SHELL` list, bump `CACHE` (e.g. `quizcraft-v6` → `quizcraft-v7`).
 - `supabase/functions/grade/index.ts` — the AI backend (above).
@@ -68,7 +68,8 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 ## Design rules (from Ijaz)
 
 - Apple-like, minimalist, with a subtle Batman feel. Default look is charcoal + gold; indigo only for the light theme.
-- Study vocabulary, not gaming words ("I'm here to study, not to play games"). Keep the rank system.
+- Study vocabulary, not gaming words ("I'm here to study, not to play games").
+- Removed on purpose (Nov 30, 2026), don't bring back: XP, ranks, achievements, celebrations (confetti/bats, pop-up banners), daily quotes and reflection prompts, Learning Insight, the first-visit tour, Spell mode, read-aloud. Daily/weekly goals stay; every Midnight background is unlocked.
 - Study sounds are off by default (an option, no prompt). Standard fonts on study screens.
 - Website and iPhone app stay in step.
 
@@ -86,7 +87,6 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 | `debug_info.py` | error log, version, Copy debug info |
 | `ai_feedback.py` | AI feedback on typed answers |
 | `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |
-| `dashboard_insight.py` | Learning Insight on the dashboard |
 | `library_delete.py` | selecting and deleting sets in the library |
 | `mc_options.py` | harder multiple choice, AI wrong options, "cards to review" |
 | `question_cards.py` | question cards in every mode, editor, export/share |

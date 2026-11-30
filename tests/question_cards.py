@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox"])
         ctx=await b.new_context(viewport={"width":1280,"height":900}); pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_timeout(1800); await pg.evaluate("endTour()")
+        await pg.goto("file://"+os.path.join(ROOT,"index.html")); await pg.wait_for_function("()=>typeof route==='function'")
         # 1. import
         r=await pg.evaluate("(t)=>parseBulk(t,'|','\\n').map(c=>({k:c.kind||'',t:c.term}))", LINES)
         qs=[x for x in r if x['k']=='q']
@@ -39,7 +39,7 @@ async def main():
         # 4. AI check includes question cards, sent as questions (not term cards) so a full question isn't flagged
         pay=await pg.evaluate("""(sid)=>{const s=getSet(sid),c=s.cards.find(c=>c.kind==='q');return [wrEligible(c),wrPayload(c).kind]}""", sid)
         check(pay==[True,'question'], f"question cards get AI-made wrong options: {pay}")
-        # 5. Spell and Gravity skip question cards (you can't spell or race-type an explanation)
+        # 5. Gravity skips question cards (you can't race-type an explanation)
         await pg.evaluate(f"location.hash='#/gravity/{sid}'"); await pg.wait_for_timeout(400)
         # 6. flashcards: front is the question even when the set starts with the definition
         await pg.evaluate(f"(()=>{{const s=getSet('{sid}');s.opts.front='def';s.cards=s.cards.filter(c=>c.kind==='q');save()}})()")
