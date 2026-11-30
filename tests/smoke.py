@@ -49,7 +49,15 @@ async def run(b, mobile):
     if logged: FAILS.append(f"[{tag}] the app's own error log has entries: {logged[:3]}")
     await ctx.close()
 
+def check_offline_list():
+    """sw.js must list every css/js file that index.html loads, so the app works offline."""
+    import re
+    html = open(os.path.join(ROOT, "index.html")).read(); sw = open(os.path.join(ROOT, "sw.js")).read()
+    for f in re.findall(r'(?:href|src)="((?:css|js)/[^"]+)"', html):
+        if "'./" + f + "'" not in sw: FAILS.append(f"sw.js SHELL is missing ./{f} (add it and bump CACHE)")
+
 async def main():
+    check_offline_list()
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
         await asyncio.gather(run(b, True), run(b, False))
