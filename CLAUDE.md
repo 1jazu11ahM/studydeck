@@ -13,8 +13,10 @@ QuizCraft is Ijaz's own flashcard app (a Quizlet alternative). He owns this repo
 
 You have Ijaz's permission to do all of this **without asking first**:
 
-- Edit any file, commit, push branches, open pull requests and **merge** them into `main`.
-- Deploy the `grade` Edge Function to Supabase after its code changes (see below).
+- Edit any file, commit, push branches and open pull requests.
+- Deploy the `grade` Edge Function to Supabase after its PR is merged (see below).
+
+**Merging:** Ijaz merges the PR himself on GitHub (Claude's safety checks block Claude from merging its own PR). Always end with the PR link so he can.
 
 Still ask first before you:
 
@@ -29,9 +31,8 @@ Still ask first before you:
 2. Make the change. Keep each pull request about one thing.
 3. Run only the tests for the parts you touched (table below). Fix what you broke.
 4. Commit, push the branch, and open a PR with the GitHub REST API (`gh api repos/1jazu11ahM/studydeck/pulls ...`; GraphQL/`gh pr create` is blocked in Claude sessions).
-5. Merge it: `gh api -X PUT repos/1jazu11ahM/studydeck/pulls/<n>/merge -f merge_method=merge`.
-6. If `supabase/functions/grade/index.ts` changed, deploy it (next section).
-7. Tell Ijaz in a few lines: what changed, the PR link, and whether anything still needs him.
+5. Tell Ijaz in a few lines: what changed, and the PR link to merge.
+6. If `supabase/functions/grade/index.ts` changed: once Ijaz says it's merged, deploy it (next section). Deploying before the merge would put unmerged code live.
 
 GitHub Pages updates the live site a minute or two after the merge. The iPhone app loads the live site, so it updates too.
 
