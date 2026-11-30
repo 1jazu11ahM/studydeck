@@ -1,0 +1,1 @@
+URL = "file://" + __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "index.html")  

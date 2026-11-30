@@ -65,10 +65,15 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 
 ## Tests
 
-Browser tests with Python + Playwright (Chromium): `python3 tests/<name>.py`. Each prints `ALL ... PASSED` or the failures. The AI is stubbed, so tests never call the real AI.
+Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The AI is stubbed, so tests never call the real AI.
+
+- **After every change:** `python3 tests/smoke.py` (about 5 s). It opens every page and study mode on a phone and a desktop and fails on any JavaScript error or blank page. If you add or remove a page or study mode, update `PAGES` / `SET_PAGES` in it.
+- **Before opening a PR:** run the tests for what you touched, e.g. `python3 tests/run_tests.py smoke mc_options`.
+- **Everything:** `python3 tests/run_tests.py` runs all tests (one per CPU core at a time, slowest first) and prints one PASS/FAIL table, with the last lines of any failing test. Each test has a 300 s limit (`TIME_LIMIT`), so nothing can hang forever. About 2.5 minutes on 2 cores.
 
 | Test | Covers |
 |---|---|
+| `smoke.py` | every page and study mode opens without errors |
 | `ai_feedback.py` | AI feedback on typed answers |
 | `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |
 | `dashboard_insight.py` | Learning Insight on the dashboard |
@@ -77,8 +82,6 @@ Browser tests with Python + Playwright (Chromium): `python3 tests/<name>.py`. Ea
 | `question_cards.py` | question cards in every mode, editor, export/share |
 | `study_sounds.py` | study sounds |
 | `study_system.py` | Start training, answer style per set (Flip / Typed exact), multiple choice counted as Hard, folder "Review due" |
-| `pressure_learning.py` | every study mode on phone + desktop, scheduling, goals |
+| `pressure_learning.py` | every study mode on phone + desktop, scheduling, goals (the slow one, ~2 min) |
 
-- Run only the tests for what you changed. Run them in parallel when there are several.
-- Known issue: `pressure_learning.py` hangs (it already did on `main` before Nov 30, 2026). Don't wait on it; run it with `timeout 120` and treat a timeout as "not a new failure".
-- `pressure_learning.py` loads `file:///home/claude/studydeck/index.html`. If the repo is cloned somewhere else, update that path.
+Test hooks in the app (only tests set these): `window.QC_TEST_SPEED` makes Gravity asteroids fall faster.

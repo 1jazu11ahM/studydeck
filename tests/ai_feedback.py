@@ -5,7 +5,7 @@ FAILS=[]
 def check(c,m): print(("ok   " if c else "FAIL ")+m); (None if c else FAILS.append(m))
 STUB = """(mode)=>{window.__calls=[];user={id:'u1',email:'me@x.com'};
   const resp=(status,obj)=>{const e=new Error('Edge Function returned a non-2xx status code');e.name='FunctionsHttpError';e.context=new Response(JSON.stringify(obj),{status});return{data:null,error:e}};
-  sb={functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});await new Promise(r=>setTimeout(r,300));
+  sb={functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});await new Promise(r=>setTimeout(r,window.__aiDelay||300));
     if(mode==='missing')return resp(404,{error:'not found'});
     if(mode==='unconfigured')return body.ping?{data:{ok:true,configured:false},error:null}:resp(503,{error:'not_configured'});
     if(mode==='down')return resp(502,{error:'upstream'});
@@ -34,10 +34,12 @@ async def main():
         ctx,pg,errs,sid=await fresh(b,"ok")
         check(await pg.evaluate("aiOn()"), "AI is on when signed in and switched on")
         # 1. correct in own words
+        await pg.evaluate("window.__aiDelay=1500")  # slow AI for this check, so the 'checking' message is still there on a busy machine
         card=await write_one(pg,sid,"you review it right before forgetting, with gaps that get longer")
         check(card is not None, f"Write asks with the term and wants the definition: {card}")
         wait=await pg.evaluate("document.querySelector('.fbx.aiwait')?.innerText||''")
         check("Checking your answer" in wait, f"shows a checking message while the AI thinks: {wait!r}")
+        await pg.evaluate("window.__aiDelay=300"); await pg.wait_for_timeout(1300)
         await pg.wait_for_selector(".aifb")
         txt=await pg.inner_text(".fb")
         check("✓ Correct" in txt and "9/10" in txt and "What you got right" in txt and "The card says" in txt and "A full answer" not in txt, "correct: verdict, score, what was right and the card answer shown (no repeated full answer)")

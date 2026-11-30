@@ -1,0 +1,57 @@
+"""Smoke test (about 20 s): open every page and study mode on a phone and a desktop, and fail on any JavaScript error
+or blank page. Run it after every change: `python3 tests/smoke.py`.
+When you add or remove a page or study mode, update PAGES / SET_PAGES below."""
+import asyncio, os, sys
+from playwright.async_api import async_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+URL = "file://" + os.path.join(ROOT, "index.html")
+CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
+
+# pages that don't need a set, and pages that open one set (#/<page>/<set id>)
+PAGES = ["", "library", "import", "progress", "settings", "new", "search/cell", "train"]
+SET_PAGES = ["set", "edit", "flash", "review", "learn", "write", "test", "match", "gravity", "sim"]
+
+SEED = """(()=>{
+  const s=newSet({title:'Smoke set'});s.id='smoke';
+  s.cards=[['Cell','Basic unit of life'],['Nucleus','Holds DNA'],['Ribosome','Makes proteins'],['Golgi','Packages proteins']].map(p=>newCard(p[0],p[1]));
+  DB.sets=DB.sets.filter(x=>x.id!=='smoke');DB.sets.push(s);
+  if(typeof endTour==='function')endTour();DB.settings.tourDone=1;saveNow();
+})()"""
+
+FAILS = []
+
+async def run(b, mobile):
+    tag = "PHONE" if mobile else "DESKTOP"
+    opts = dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) if mobile else dict(viewport={"width": 1280, "height": 900})
+    ctx = await b.new_context(**opts); pg = await ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.on("console", lambda m: m.type == "error" and not m.location.get("url", "").startswith("http") and errs.append("console: " + m.text))
+    await pg.goto(URL)
+    await pg.wait_for_function("()=>typeof DB!=='undefined'&&typeof route==='function'")
+    await pg.evaluate(SEED)
+    for h in PAGES + [f"{p}/smoke" for p in SET_PAGES]:
+        n = len(errs)
+        await pg.evaluate(f"location.hash='#/{h}'")
+        try:
+            await pg.wait_for_function("()=>document.getElementById('app')?.innerText.trim().length>0", timeout=3000)
+            await pg.wait_for_timeout(150)  # let the page finish drawing
+        except Exception:
+            FAILS.append(f"[{tag}] #/{h}: page stayed blank")
+        if "Not found" in await pg.inner_text("#app"):
+            FAILS.append(f"[{tag}] #/{h}: shows 'Not found'")
+        if len(errs) > n:
+            FAILS.append(f"[{tag}] #/{h}: {errs[n:][:2]}")
+        print(f"{'ok  ' if len(errs) == n else 'FAIL'} [{tag}] #/{h}", flush=True)
+    await ctx.close()
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
+        await asyncio.gather(run(b, True), run(b, False))
+        await b.close()
+    print("\n".join(FAILS) if FAILS else "\nALL SMOKE CHECKS PASSED")
+    sys.exit(1 if FAILS else 0)
+
+asyncio.run(main())

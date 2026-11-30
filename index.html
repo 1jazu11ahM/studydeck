@@ -2712,7 +2712,7 @@ function viewGravity(s){
     $$('[data-d]',stage).forEach(b=>b.onclick=()=>play(b.dataset.d));
   }
   function play(diff){
-    let lives=3,score=0,level=1,hits=0,speed={easy:20,medium:32,hard:48}[diff],queue=shuffle(cards),cur=null,q=null,y=0,last=0,st='fall';
+    let lives=3,score=0,level=1,hits=0,speed={easy:20,medium:32,hard:48}[diff]*(window.QC_TEST_SPEED||1),queue=shuffle(cards),cur=null,q=null,y=0,last=0,st='fall';
     stage.innerHTML=`<div class="grav" id="gf"><div class="ghud"><span id="gl"></span><span id="glv"></span><span id="gs"></span></div><div class="ast" id="ast"></div><div class="ground"></div></div><form class="row wform" id="gform" style="margin-top:12px"><input class="wa" id="gin" autocomplete="off" spellcheck="false" placeholder="Type the answer and press Enter"><button class="btn primary">Enter</button></form>`;
     const gf=$('#gf'),ast=$('#ast'),gin=$('#gin');
     const hud=()=>{$('#gl').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);$('#glv').textContent='Level '+level;$('#gs').textContent='Score '+score};
