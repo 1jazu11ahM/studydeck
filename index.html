@@ -1102,7 +1102,33 @@ function dueSet(){
   if(!DB.dueOpts)DB.dueOpts={answer:'term',starred:false,front:'term',written:true,track:true};
   return{id:'due',virtual:true,title:'Due for review',desc:'',folder:'',termLang:'en-US',defLang:'en-US',created:0,updated:0,studied:0,cards,opts:DB.dueOpts};
 }
-const getSet=id=>id==='unresolved'?unresolvedSet():id==='due'?dueSet():DB.sets.find(s=>s.id===id);
+/* ---------- Start training: every due card from all courses, then today's new cards from active courses ----------
+   New cards come from folders marked "Active course" (folder order, sets by name, cards in set order), or from the most
+   recent sets when no folder is active. A daily default (Settings → New cards per day) keeps future review piles steady;
+   "Learn more" raises today's allowance whenever you want to keep going. */
+const byTitle=(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{numeric:true,sensitivity:'base'});
+const typedSet=s=>!!(s&&s.opts&&s.opts.style==='typed');
+const setOfCard=c=>DB.sets.find(s=>s.cards.includes(c));
+const newPerDay=()=>Math.max(0,DB.settings.newPerDay??20);
+function newToday(){const k=ymd();if(!DB.newLog||DB.newLog.d!==k)DB.newLog={d:k,ids:[],bonus:0};return DB.newLog}
+const newLeft=()=>{const L=newToday();return Math.max(0,newPerDay()+L.bonus-L.ids.length)};
+function newPool(){
+  const act=DB.folders.filter(f=>f.active);
+  const sets=act.length?act.flatMap(f=>DB.sets.filter(x=>x.folder===f.id).sort(byTitle)):recentSets();
+  return sets.flatMap(x=>x.cards.filter(c=>c.right+c.wrong===0&&(c.kind==='occ'||(c.term||'').trim()||(c.def||'').trim())));
+}
+function trainSet(){
+  const due=shuffle(dueSet().cards),fresh=newPool().slice(0,newLeft());
+  if(!DB.trainOpts)DB.trainOpts={answer:'term',starred:false,front:'term',written:true,track:true};
+  return{id:'train',virtual:true,title:'Training',desc:'',folder:'',termLang:'en-US',defLang:'en-US',created:0,updated:0,studied:0,cards:[...due,...fresh],opts:DB.trainOpts,nDue:due.length,nNew:fresh.length};
+}
+function folderDueSet(fid){
+  const f=DB.folders.find(x=>x.id===fid);if(!f)return null;const n=Date.now(),cards=[];
+  DB.sets.filter(x=>x.folder===fid).forEach(x=>x.cards.forEach(c=>{if(c.right+c.wrong>0&&c.due<=n)cards.push(c)}));
+  if(!DB.dueOpts)DB.dueOpts={answer:'term',starred:false,front:'term',written:true,track:true};
+  return{id:'fdue-'+fid,virtual:true,title:f.name+' · due',desc:'',folder:'',termLang:'en-US',defLang:'en-US',created:0,updated:0,studied:0,cards:shuffle(cards),opts:DB.dueOpts};
+}
+const getSet=id=>id==='unresolved'?unresolvedSet():id==='due'?dueSet():id==='train'?trainSet():String(id).startsWith('fdue-')?folderDueSet(id.slice(5)):DB.sets.find(s=>s.id===id);
 function caseNo(s){let h=0;for(const ch of String(s.id))h=(h*31+ch.charCodeAt(0))>>>0;return String(h%9000+1000)}
 const isClosed=s=>s.cards.length>0&&s.cards.every(c=>status(c)==='master');
 const STAT_WORD=()=>V({new:'unexamined',learn:'in progress',master:'verified'},{new:'new',learn:'learning',master:'mastered'});
@@ -1211,6 +1237,7 @@ function migrateFSRS(c){
 let lastGain=0;
 function record(c,ok,opt={}){
   const was=status(c),now=Date.now();lastGain=0;haptic(ok?'success':'error');
+  if(c.right+c.wrong===0){const L=newToday();if(!L.ids.includes(c.id))L.ids.push(c.id)}
   {const k=ymd(),e=DB.log[k]||(DB.log[k]={r:0,w:0});if(ok)e.r++;else e.w++}
   DB.stats.answers++;if(new Date().getHours()<4)DB.stats.owl=1;
   const g=opt.grade||(ok?(opt.hard?2:3):1);
@@ -1349,6 +1376,14 @@ function pool(s){
 }
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function lev(a,b){if(a===b)return 0;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]}
+/* Typed (exact) sets, e.g. commands: case and spacing don't matter, every other character does.
+   A <value> placeholder in the answer accepts any value there. */
+function exactGrade(input,answer){
+  const f=t=>String(t||'').trim().toLowerCase().replace(/\s+/g,' ');const v=f(input);if(!v)return 'wrong';
+  const alts=[answer,...String(answer).split(/\s\/\s|;/)].map(f).filter(Boolean);
+  const rx=a=>new RegExp('^'+a.split(/<[^>]+>/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\S+(?: \\S+)*?')+'$');
+  return alts.some(a=>rx(a).test(v))?'correct':'wrong';
+}
 function grade(input,answer){
   const n=norm(input);if(!n)return 'wrong';
   const alts=[answer,...String(answer).split(/\s\/\s|;/)].map(norm).filter(Boolean);
@@ -1630,7 +1665,7 @@ function route(){
   {const LIB=['library','folder','search'],same=LIB.includes(v)&&LIB.includes(lastView);lastView=v;const d=depthOf(v||''),cls=d>lastDepth?'push':d<lastDepth?'pop':'enter';lastDepth=d;app.classList.remove('enter','push','pop');if(!same){void app.offsetWidth;app.classList.add(cls)}}
   const needSet={sim:viewSim,set:viewSet,edit:viewEdit,flash:viewFlash,review:s=>viewFlash(s,true),learn:viewLearn,write:viewWrite,spell:viewSpell,test:viewTest,match:viewMatch,gravity:viewGravity};
   if(id==='unresolved'&&(v==='set'||v==='edit')){location.replace('#/detective');return}
-  if(id==='due'&&(v==='set'||v==='edit')){location.replace('#/');return}
+  if((id==='due'||id==='train'||String(id).startsWith('fdue-'))&&(v==='set'||v==='edit')){location.replace('#/');return}
   markNav(v||'');
   if(needSet[v]){const s=getSet(id);if(!s)return notFound();document.title=s.title+' · QuizCraft';
     if(STUDY_MODES[v]&&(!s.virtual||id==='unresolved')){DB.lastStudy={v,id,t:Date.now()};save()}
@@ -1642,6 +1677,7 @@ function route(){
     case 'folder':return viewFolder(id);
     case 'import':return viewImport(id);
     case 'library':return viewLibrary();
+    case 'train':return viewTrain(id);
     case 'progress':return viewProgress();
     case 'profile':case 'settings':return viewSettings();
     case 'achievements':return viewAchievements();
@@ -1697,12 +1733,19 @@ let libSel=new Set(),libSelecting=false;
 function setRow(s,noFolder){const f=noFolder?null:DB.folders.find(f=>f.id===s.folder),p=pctOf(s),st=s.cards.some(c=>c.right+c.wrong>0);return `<a class="lrow${libSel.has(s.id)?' sel':''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title||'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length===1?'':'s'}${f?' · '+esc(f.name):''}${!st?' · not started':isClosed(s)?' · mastered':''}</div></div>${st?`<span class="lpct">${p}%</span>${miniRing(p)}`:''}${chev}</a>`}
 const recentSets=()=>[...DB.sets].sort((a,b)=>Math.max(b.studied||0,b.updated||0)-Math.max(a.studied||0,a.updated||0));
 function trainTarget(){
-  const ds=dueSet(),n=ds.cards.length;
-  if(n){const k=new Set(DB.sets.filter(x=>dueCards(x).length).map(x=>x.id)).size;return{href:'#/review/due',label:'Start training',sub:`Review ${n} due card${n>1?'s':''}${k>1?` from ${k} sets`:''}`}}
-  const open=recentSets().filter(x=>x.cards.some(c=>status(c)!=='master'));
-  if(open.length)return{href:'#/learn/'+open[0].id,label:open[0].studied?'Start training':'Start a new set',sub:`Learn · ${open[0].title}`};
-  if(DB.sets.length)return{href:'#/test/'+recentSets()[0].id,label:'Start training',sub:'Everything is mastered. Take a practice test.'};
+  const n=dueSet().cards.length,waiting=newPool().length,nw=Math.min(newLeft(),waiting);
+  if(n||nw){const k=n?new Set(DB.sets.filter(x=>dueCards(x).length).map(x=>x.id)).size:0;
+    return{href:'#/train',label:'Start training',sub:[n?`Review ${n} due card${n>1?'s':''}${k>1?` from ${k} sets`:''}`:'',nw?`${nw} new card${nw>1?'s':''}`:''].filter(Boolean).join(' · ')}}
+  if(waiting)return{href:'#/train/more',label:'Learn more',sub:`Today’s new cards are done · ${waiting} more waiting`};
+  if(DB.sets.length)return{href:'#/test/'+recentSets()[0].id,label:'Start training',sub:'All caught up. Take a practice test.'};
   return{href:'#/new',label:'Create your first set',sub:'Add terms, then start training'};
+}
+function viewTrain(more){
+  if(more==='more'){newToday().bonus+=newPerDay()||20;save();history.replaceState(null,'','#/train')}
+  const s=trainSet();document.title='Training · QuizCraft';
+  if(!s.cards.length){const left=newPool().length;
+    app.innerHTML=`<div class="card empty">${heroIc('check',1)}<h2>All caught up</h2><p class="muted">${left?`No reviews are due and today’s new cards are done. ${left} more new card${left>1?'s are':' is'} waiting.`:'No reviews are due and there are no new cards left in your active courses.'}</p><div class="row" style="justify-content:center">${left?`<a class="btn primary" href="#/train/more">Learn ${Math.min(left,newPerDay()||20)} more</a>`:''}<a class="btn" href="#/">Home</a></div></div>`;return}
+  viewFlash(s,true);
 }
 function continueItem(){
   const L=DB.lastStudy;
@@ -1856,7 +1899,7 @@ function viewLibrary(q='',fid='',keepSel=false){
   <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold?inF:sets).length?'<button class="btn" id="libSelect">Select</button>':''}<a class="btn" href="#/import${fold?'/'+fold.id:''}">Import</a><a class="btn primary" href="#/new${fold?'/'+fold.id:''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold?`Search in ${esc(fold.name)}`:'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
   <div class="chips" id="libChips"><a class="chip${fold?'':' on'}" href="#/library">All</a>${DB.folders.map(f=>`<a class="chip${fold&&f.id===fold.id?' on':''}" href="#/folder/${f.id}">${esc(f.name)} <span class="muted">${DB.sets.filter(x=>x.folder===f.id).length}</span></a>`).join('')}<button class="chip" id="newFolder">+ Folder</button></div>
-  ${fold?`<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more',22)}</button></div>`:''}
+  ${fold?`<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><label class="btn sm factive" title="Start training takes new cards from active courses"><input type="checkbox" id="fActive" ${fold.active?'checked':''}> Active course</label>${(k=>k?`<a class="btn sm primary" id="fDue" href="#/review/fdue-${fold.id}">Review due (${k})</a>`:'')(folderDueSet(fold.id).cards.length)}<button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more',22)}</button></div>`:''}
   <div id="libOut"></div></div>`;
   const out=$('#libOut'),inp=$('#libQ');
   const byName=(a,b)=>(a.title||'').localeCompare(b.title||'',undefined,{numeric:true,sensitivity:'base'});
@@ -1910,6 +1953,7 @@ function viewLibrary(q='',fid='',keepSel=false){
 }
 function bindFolderTools(f){
   const id=f.id;
+  $('#fActive').onchange=e=>{f.active=e.target.checked;save();toast(f.active?'Active: Start training takes new cards from this folder':'Not active: no new cards from this folder (due reviews still come up)')};
   $('#fMore').onclick=()=>{
     modal(`<h3>${esc(f.name)}</h3><div class="menu-list"><button class="btn" data-m="ren">${icon('pencil',18)} Rename folder</button><button class="btn danger" data-m="del">${icon('trash',18)} Delete folder</button></div>`);
     $('.menu-list').onclick=async e=>{const m=e.target.closest('[data-m]')?.dataset.m;if(!m)return;closeModal(true);
@@ -2061,6 +2105,7 @@ function viewEdit(s,preFolder){
       <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Folder</small><select id="eFolder"><option value="">No folder</option>${DB.folders.map(f=>`<option value="${f.id}" ${d.folder===f.id?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
       <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Term language (for read-aloud)</small><select id="eTL">${langOpts(d.termLang)}</select></label>
       <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Definition language</small><select id="eDL">${langOpts(d.defLang)}</select></label>
+      <label class="col" style="gap:2px;flex:1;min-width:160px"><small class="muted">Answer style (training and reviews)</small><select id="eStyle"><option value="flip">Flip: reveal and rate yourself</option><option value="typed" ${typedSet(d)?'selected':''}>Typed (exact): e.g. commands</option></select></label>
     </div>
   </div>
   <div class="row" style="margin:16px 0"><button class="btn" id="bulkBtn">⬇ Import (paste)</button><button class="btn" id="swapBtn">⇄ Swap terms & definitions</button><span class="muted sm hide-sm">Tab in the last box adds a card · Ctrl+S saves</span></div>
@@ -2107,7 +2152,7 @@ function viewEdit(s,preFolder){
   $('#swapBtn').onclick=()=>{items.filter(x=>x.t==='card'&&x.c.kind!=='q').forEach(({c})=>{[c.term,c.def]=[c.def,c.term]});const tl=$('#eTL').value;$('#eTL').value=$('#eDL').value;$('#eDL').value=tl;dirty=true;renderRows();toast('Swapped terms and definitions')};
   $('#bulkBtn').onclick=async()=>{const r=await bulkModal();if(r){for(let k=items.length-1;k>=0;k--){const x=items[k];if(x.t==='card'&&!(x.c.term.trim()||x.c.def.trim()||x.c.img))items.splice(k,1)}r.forEach(c=>items.push(isCloze(c.term)?{t:'cloze',note:uid(),raw:c.term,extra:c.def,cards:[]}:{t:'card',c}));dirty=true;renderRows();toast(`Imported ${r.length} cards`)}};
   const doSave=()=>{
-    d.title=$('#eTitle').value.trim();d.desc=$('#eDesc').value.trim();d.folder=$('#eFolder').value;d.termLang=$('#eTL').value;d.defLang=$('#eDL').value;
+    d.title=$('#eTitle').value.trim();d.desc=$('#eDesc').value.trim();d.folder=$('#eFolder').value;d.termLang=$('#eTL').value;d.defLang=$('#eDL').value;d.opts.style=$('#eStyle').value;
     const bad=items.findIndex(x=>x.t==='cloze'&&x.raw.trim()&&!clozeNums(x.raw).length);
     if(bad>=0){toast('Row '+(bad+1)+': select the words to hide, then tap Hide words');$(`.erow[data-i="${bad}"] textarea`)?.focus();return}
     const cards=[];for(const x of items){
@@ -2150,7 +2195,8 @@ const emptyStudy=s=>`<div class="card empty">${heroIc('cards')}<h3>Not enough ca
 
 /* ========== flashcards / review ========== */
 function viewFlash(s,review){
-  const base=review?dueCards(s):pool(s);
+  // Training (rated) flashcards start with the cards you haven't studied yet, in set order
+  const base=s.id==='train'?s.cards:review?dueCards(s):s.opts.track?(p=>[...p.filter(c=>status(c)==='new'),...p.filter(c=>status(c)!=='new')])(pool(s)):pool(s);
   if(!base.length){
     if(review){
       const seen=s.cards.filter(c=>c.right+c.wrong>0);const next=seen.length?Math.min(...seen.map(c=>c.due)):0;
@@ -2161,7 +2207,7 @@ function viewFlash(s,review){
   const track=review||s.opts.track;let rated={1:0,2:0,3:0,4:0};const vre=visionRe(s);
   let deck=[...base],i=0,flipped=false,shuf=false,known=0,still=[],auto=null,dir='';
   /* Resume Flashcards at the card you left (per set, same order, shuffled or not). Review always starts fresh. */
-  const posKey=review?'':s.id,FP=DB.flashPos||(DB.flashPos={});
+  const posKey=review||s.opts.track?'':s.id,FP=DB.flashPos||(DB.flashPos={});
   if(posKey&&FP[posKey]){const p=FP[posKey],byId=new Map(base.map(c=>[c.id,c]));
     if(p.ids&&p.ids.length===base.length&&p.ids.every(id=>byId.has(id))){deck=p.ids.map(id=>byId.get(id));shuf=!!p.shuf;i=Math.min(p.i|0,deck.length-1)}
     else{const k=base.findIndex(c=>c.id===p.cur);if(k>0)i=k}
@@ -2169,7 +2215,7 @@ function viewFlash(s,review){
   const keepPos=()=>{if(!posKey)return;if(i<=0||i>=deck.length){if(FP[posKey]){delete FP[posKey];save()}return}
     FP[posKey]={i,cur:deck[i].id,ids:deck.map(c=>c.id),shuf,at:Date.now()};save()};
   const front=s.opts.front==='def'?'def':'term',back=front==='term'?'def':'term';
-  shell(s,review?'Review · spaced repetition':track?'Training':'Flashcards',{front:true},`
+  shell(s,s.id==='train'?'Start training':review?'Review · spaced repetition':track?'Training':'Flashcards',{front:true},`
     <div class="flash-wrap" id="fwrap"></div>
     <div class="row between noprint" id="fctl"></div>
     <div class="prog"><i id="fprog"></i></div>
@@ -2188,6 +2234,13 @@ function viewFlash(s,review){
     keepPos();
     if(i>=deck.length)return done();
     const c=deck[i];flipped=false;
+    // a card from a Typed (exact) set is answered by typing it, then scheduled like any other card
+    const cs=s.virtual?setOfCard(c):s;
+    if(track&&typedSet(cs)&&c.kind!=='occ'){
+      ctl.innerHTML=`<span></span><span class="muted">${i+1} / ${deck.length}</span>`;$('#fprog').style.width=(i/deck.length*100)+'%';
+      presentQ(fwrap,cs,c,qa(cs,c),'written',ok=>{rated[ok?3:1]++;if(ok)known++;else still.push(c);i++;dir='next';bindKeys();render()},'Type it exactly');
+      return}
+    bindKeys();
     fwrap.innerHTML=`<div class="swipe" id="sw"><div class="flash ${dir?'in-'+dir:''}" id="fc"><div class="face front ${track?'interro':''}">${face(c,c.kind==='q'?'term':front,1)}</div><div class="face back">${face(c,c.kind==='q'?'def':back)}</div></div></div>`;
     $('#fc').onclick=e=>{if(!e.target.closest('button'))flip()};
     bindSwipe($('#sw'),track?{right:()=>mark(3),left:()=>mark(1),lr:'Knew it',ll:'Didn’t know'}:{left:next,right:()=>{if(i>0)prev();else snapBack()},lr:'',ll:''});
@@ -2220,13 +2273,13 @@ function viewFlash(s,review){
     if(track){
       fwrap.innerHTML=`<div class="card done-box">${heroIc(still.length?'flame':'check',!still.length)}<h2>${still.length?V('Session logged','Keep it up!'):V('All evidence verified','You know them all!')}</h2>
         <p><b style="color:var(--bad)">${rated[1]} didn’t know</b> · <b>${rated[2]} hard</b> · <b style="color:var(--ok)">${rated[3]} knew it</b> · <b style="color:var(--ok)">${rated[4]} easy</b></p>
-        <div class="row" style="justify-content:center">${still.length?`<button class="btn primary" id="dAgain">Keep reviewing ${still.length} terms</button>`:''}<button class="btn" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a></div></div>`;
+        <div class="row" style="justify-content:center">${still.length?`<button class="btn primary" id="dAgain">Keep reviewing ${still.length} terms</button>`:''}${s.id==='train'&&newPool().length?`<a class="btn ${still.length?'':'primary'}" href="#/train/more" id="dMore">Learn ${Math.min(newPool().length,newPerDay()||20)} more new cards</a>`:''}${s.virtual?'':`<button class="btn" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a>`}</div></div>`;
       if(!still.length)celebrate();
       if(still.length)$('#dAgain').onclick=()=>{deck=shuf?shuffle(still):still;still=[];known=0;rated={1:0,2:0,3:0,4:0};i=0;render()};
     }else{
       fwrap.innerHTML=`<div class="card done-box">${heroIc('check',1)}<h2>You reviewed all ${deck.length} cards</h2><div class="row" style="justify-content:center"><button class="btn primary" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a><a class="btn" href="#/test/${s.id}">Take a test</a></div></div>`;
     }
-    $('#dRestart').onclick=()=>{deck=shuf?shuffle(base):[...base];still=[];known=0;i=0;render()};
+    const rs=$('#dRestart');if(rs)rs.onclick=()=>{deck=shuf?shuffle(base):[...base];still=[];known=0;i=0;render()};
   }
   const stopAuto=()=>{clearInterval(auto);auto=null;const b=$('#tAuto');if(b){b.classList.remove('on');b.innerHTML=icon('play',20)}};
   $('#tShuf').onclick=e=>{shuf=!shuf;e.currentTarget.classList.toggle('on',shuf);deck=shuf?shuffle(base):[...base];i=0;still=[];known=0;render();toast(shuf?'Shuffled':'Original order')};
@@ -2234,14 +2287,14 @@ function viewFlash(s,review){
   $('#tAuto').onclick=e=>{if(auto)return stopAuto();e.currentTarget.classList.add('on');e.currentTarget.innerHTML=icon('pause',20);auto=setInterval(()=>{if(i>=deck.length)return stopAuto();if(!flipped)flip();else if(track)mark(3);else next()},3200)};
   if(!review)$('#tTrack').onclick=()=>{s.opts.track=!s.opts.track;save();route()};
   onCleanup(()=>clearInterval(auto));
-  setKeys(e=>{
+  function bindKeys(){setKeys(e=>{
     if(isTyping(e)||e.ctrlKey||e.metaKey||e.altKey)return;
     if(e.key===' '||e.key==='Enter'||e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();if(!(track&&flipped))flip()}
     else if(track&&flipped&&/^[1-4]$/.test(e.key)){e.preventDefault();mark(+e.key)}
     else if(e.key==='ArrowRight'){e.preventDefault();track?(flipped?mark(3):flip()):next()}
     else if(e.key==='ArrowLeft'){e.preventDefault();track?(flipped&&mark(1)):prev()}
     else if(e.key.toLowerCase()==='s'&&deck[i]){$('#fc .face.front [data-star]')?.click()}
-  });
+  })}
   render();
 }
 
@@ -2326,9 +2379,9 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
   let st='ask',finalOk=false,undo=null,opts=null,busy=false;const prevMiss=c.miss?{...c.miss}:null;
   if(type==='mc'){opts=mcOptions(s,c,q);if(opts.length<2){type='written';opts=null}}
   stage.innerHTML=`<div class="card qcard">
-    <div class="row between"><span class="muted sm">${qHead(q)||sideName(q.pSide)+' '+sayBtn(q.prompt,langOf(s,q.pSide))}</span>${label?`<span class="pill">${label}</span>`:''}</div>
+    <div class="row between"><span class="muted sm">${qHead(q)||(c.kind==='q'?'Question':sideName(q.pSide))+' '+sayBtn(q.prompt,langOf(s,q.pSide))}</span>${label?`<span class="pill">${label}</span>`:''}</div>
     ${q.occ?'':`<div class="qtxt ${sizeCls(q.prompt)}">${c.kind==='cloze'?clozeHtml(c.raw,c.n,false):nl(q.prompt)||'<span class="muted">(image)</span>'}</div>`}${qVisual(q)}
-    <div class="muted sm qhint">${qHint(q,type==='mc')}</div>
+    <div class="muted sm qhint">${type!=='mc'&&typedSet(s)?'Type the exact answer':qHint(q,type==='mc')}</div>
     ${type==='mc'?`<div class="choices">${opts.map((o,k)=>`<button class="choice" data-k="${k}"><kbd>${k+1}</kbd><span>${nl(o)}</span></button>`).join('')}</div>`
       :`<form class="row wform"><input class="wa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the answer"><button class="btn primary">Answer</button></form>`}
     <div class="row end" style="margin-top:10px"><button class="btn ghost sm dk">Don’t know?</button></div>
@@ -2338,7 +2391,7 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
   if(DB.settings.autoSpeak)speak(q.prompt,langOf(s,q.pSide));
   const go=()=>{if(st==='gone')return;st='gone';clearTimeout(qTimer);next(finalOk)};
   function answer(ok,{close=false,given='',ai=null}={}){ 
-    if(st!=='ask')return;st='fb';finalOk=ok;undo=recordUndoable(c,ok,close&&ok?{grade:2}:{});touch(s);if(onAnswer)onAnswer(ok);
+    if(st!=='ask')return;st='fb';finalOk=ok;undo=recordUndoable(c,ok,(close||type==='mc')&&ok?{grade:2}:{}); // picking from a list is recognition, not recall: a correct choice counts as Hardtouch(s);if(onAnswer)onAnswer(ok);
     $('.dk',stage)?.remove();
     if(inp)inp.readOnly=true;
     if(opts)$$('.choice',stage).forEach(b=>{if(opts[+b.dataset.k]===q.answer)b.classList.add('ok');b.disabled=true});
@@ -2401,10 +2454,10 @@ function presentQ(stage,s,c,q,type,next,label='',onAnswer){
     };
   }
   if(opts)$$('.choice',stage).forEach(b=>b.onclick=()=>{if(st!=='ask')return;const ok=opts[+b.dataset.k]===q.answer;if(!ok)b.classList.add('bad');answer(ok)});
-  else $('.wform',stage).onsubmit=async e=>{e.preventDefault();if(st!=='ask'||busy)return;const v=inp.value;if(!v.trim())return;let g=grade(v,q.answer);
+  else $('.wform',stage).onsubmit=async e=>{e.preventDefault();if(st!=='ask'||busy)return;const v=inp.value;if(!v.trim())return;const exact=typedSet(s);let g=exact?exactGrade(v,q.answer):grade(v,q.answer);
     // another card with the very same question has this answer: that's right too
     if(g==='wrong'&&q.pSide&&c.kind!=='occ'&&s.cards.some(x=>x.id!==c.id&&norm(sideText(x,q.pSide))===norm(q.prompt)&&grade(v,sideText(x,q.aSide))!=='wrong'))g='correct';
-    if(g==='wrong'&&aiOn()&&aiWants(c,q)){
+    if(g==='wrong'&&!exact&&aiOn()&&aiWants(c,q)){
       busy=true;inp.readOnly=true;const btn=$('.wform button',stage);btn.disabled=true;
       fb.innerHTML=`<div class="fbx aiwait" role="status"><span class="spin"></span> Checking your answer…</div>`;
       try{const r=await aiGrade(s,c,q,v);if(st!=='ask')return;fb.innerHTML='';busy=false;return answer(r.verdict!=='wrong',{close:r.verdict==='partial',given:v,ai:r})}
@@ -3022,6 +3075,7 @@ function viewImport(fid){
   app.innerHTML=`${fold?`<a class="muted" href="#/folder/${fold.id}">← ${esc(fold.name)}</a>`:''}<h1>Import${fold?` into ${esc(fold.name)}`:''}</h1>
   <div class="card col"><h3 style="margin:0">Paste text to create a set</h3><p class="muted sm" style="margin:0">Works with Quizlet exports (in Quizlet: ⋯ → Export → copy), Word, Excel and Google Sheets.</p>
     <input id="iTitle" placeholder="Set title">
+    <label class="col" style="gap:2px"><small class="muted">Answer style (training and reviews)</small><select id="iStyle"><option value="flip">Flip: reveal and rate yourself (concepts)</option><option value="typed">Typed (exact): type it exactly (commands)</option></select></label>
     <div id="bulkHost">${bulkUI()}</div>
     <div class="row between"><label class="btn sm">${icon('doc',16)} Load a .txt / .csv / .tsv file<input type="file" id="iFile" accept=".txt,.csv,.tsv,text/plain" hidden></label><button class="btn primary" id="iGo">Create set</button></div>
   </div>
@@ -3029,7 +3083,7 @@ function viewImport(fid){
   <div class="card col" style="margin-top:16px"><h3 style="margin:0">Restore a backup</h3><p class="muted sm" style="margin:0">Import a .json backup made with “Export everything” in Settings or a single-set backup.</p><label class="btn" style="align-self:flex-start">Choose backup file<input type="file" id="iJson" accept=".json,application/json" hidden></label></div>`;
   const b=bindBulk($('#bulkHost'));
   $('#iFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();$('#bText').value=t;if(/\.csv$/i.test(f.name))$('input[name=tsep][value=comma]').checked=true;if(!$('#iTitle').value)$('#iTitle').value=f.name.replace(/\.\w+$/,'');b.upd()};
-  $('#iGo').onclick=()=>{const r=b.get();if(!r.length)return toast('Paste some cards first');const s=newSet({title:$('#iTitle').value.trim()||'Imported set'});if(fold)s.folder=fold.id;s.cards=r.flatMap(c=>isCloze(c.term)?buildCloze(c.term,c.def):[c]);DB.sets.push(s);saveNow();location.hash='#/set/'+s.id;toast(`Created a set with ${r.length} cards`)};
+  $('#iGo').onclick=()=>{const r=b.get();if(!r.length)return toast('Paste some cards first');const s=newSet({title:$('#iTitle').value.trim()||'Imported set'});s.opts.style=$('#iStyle').value;if(fold)s.folder=fold.id;s.cards=r.flatMap(c=>isCloze(c.term)?buildCloze(c.term,c.def):[c]);DB.sets.push(s);saveNow();location.hash='#/set/'+s.id;toast(`Created a set with ${r.length} cards`)};
   $('#iLinkGo').onclick=()=>{const v=$('#iLink').value.trim(),i=v.indexOf('#share=');if(i<0)return toast('That doesn’t look like a share link');location.hash=v.slice(i+1)};
   $('#iJson').onchange=async e=>{const f=e.target.files[0];if(f)importBackup(await f.text())};
 }
@@ -3073,6 +3127,7 @@ function viewSettings(){
     <label class="opt"><span>Haptic feedback</span><input type="checkbox" id="sHap"></label>
     <label class="opt"><span>AI feedback on typed answers <span class="muted sm" id="sAiV" style="display:block"></span></span><input type="checkbox" id="sAi"></label>
     <label class="opt"><span>AI strictness</span><select id="sAiS"><option value="lenient">Lenient: main idea is enough</option><option value="normal">Normal</option><option value="strict">Strict: exam standard</option></select></label>
+    <label class="opt"><span>New cards per day <span class="muted sm" style="display:block">Start training adds this many new cards; “Learn more” adds more any time</span></span><input type="number" id="sNew" min="0" max="500" step="1" style="width:84px"></label>
     <label class="opt"><span>Memory target <span class="muted" id="sRetV"></span></span><input type="range" id="sRet" min="0.8" max="0.95" step="0.01" style="width:150px"></label>
     <label class="opt"><span>Speech speed <span class="muted" id="sRateV"></span></span><input type="range" id="sRate" min="0.5" max="1.5" step="0.05" style="width:150px"></label>
     <div class="opt"><span>Test the voice</span><button class="btn sm" data-say="Hello! This is how I sound." data-lang="en-US">${icon('sound',16)} Play</button></div>
@@ -3112,6 +3167,7 @@ function viewSettings(){
       v.textContent='Checking…';try{const r=await aiCall({ping:true},8000);AI.state=r&&r.configured?'ready':'missing';v.textContent=AI.state==='ready'?'Ready':'Not set up yet'}catch(e){v.textContent=AI.state==='missing'?'Not set up yet':'Can’t reach the AI right now'}};
     c.onchange=()=>{DB.settings.ai=c.checked;save();show()};show();
     const st=$('#sAiS');st.value=DB.settings.aiStrict||'normal';st.onchange=()=>{DB.settings.aiStrict=st.value;save()}}
+  {const nn=$('#sNew');nn.value=newPerDay();nn.onchange=()=>{const x=Math.round(+nn.value);DB.settings.newPerDay=isFinite(x)&&x>=0?Math.min(500,x):20;nn.value=DB.settings.newPerDay;save()}}
   {const r=$('#sRet'),v=$('#sRetV'),show=()=>v.textContent=Math.round((DB.settings.retention||.9)*100)+'%';r.value=DB.settings.retention||.9;show();r.oninput=()=>{DB.settings.retention=+r.value;show();save()}}
   $('#sHap').checked=DB.settings.haptics!==false;$('#sHap').onchange=e=>{DB.settings.haptics=e.target.checked;save();if(e.target.checked)haptic('success')};
   $('#sVision').onchange=e=>{DB.settings.vision=e.target.checked;save()};
