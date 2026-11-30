@@ -1007,6 +1007,39 @@ html{touch-action:manipulation}
 <div id="ambHint" class="card" role="dialog" aria-label="Sound notice" hidden></div>
 <script>
 'use strict';
+/* ========== error log (for debugging) ==========
+   Keeps the app's last 30 errors on this device (localStorage "qc-errors", never synced).
+   Profile → Help → "Copy debug info" puts them, with the version and device, on the clipboard to paste to Claude. */
+const ERRLOG_KEY='qc-errors';
+function logError(kind,msg,extra){
+  try{const L=JSON.parse(localStorage.getItem(ERRLOG_KEY)||'[]');
+    L.push({t:new Date().toISOString(),kind,msg:String(msg&&msg.message||msg).slice(0,500),where:location.hash||'#/',extra:extra?String(extra).slice(0,800):''});
+    localStorage.setItem(ERRLOG_KEY,JSON.stringify(L.slice(-30)))}catch(e){}
+}
+const errorLog=()=>{try{return JSON.parse(localStorage.getItem(ERRLOG_KEY)||'[]')}catch(e){return[]}};
+addEventListener('error',e=>logError('error',e.message||'error',(e.filename?e.filename.split('/').pop()+':'+e.lineno+':'+e.colno+'\n':'')+(e.error&&e.error.stack||'')));
+addEventListener('unhandledrejection',e=>logError('promise',e.reason&&e.reason.message||e.reason,e.reason&&e.reason.stack));
+{const ce=console.error.bind(console);console.error=(...a)=>{logError('console',a.map(x=>x&&x.message||String(x)).join(' '),(a.find(x=>x&&x.stack)||{}).stack);ce(...a)}}
+// when the live index.html was last updated (GitHub Pages sends this), shown as the app's version
+const appVersion=()=>{const d=new Date(document.lastModified);return isNaN(d)?'unknown':d.toLocaleString(undefined,{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+function debugInfo(){
+  const L=errorLog(),cards=DB.sets.reduce((n,x)=>n+x.cards.length,0);
+  return ['QuizCraft debug info',
+    'Version: updated '+appVersion(),
+    'Page: '+(location.hash||'#/'),
+    'App: '+(window.QC_IOS?'iPhone app':'browser')+' · '+navigator.userAgent,
+    'Screen: '+innerWidth+'×'+innerHeight+' @'+devicePixelRatio+'x · theme '+(DB.settings.theme||'?'),
+    'Signed in: '+(user?'yes':'no')+' · AI: '+(typeof AI==='object'?AI.state:'?')+(DB.settings.ai===false?' (switched off)':''),
+    'Data: '+DB.sets.length+' sets, '+cards+' cards, '+(new Blob([JSON.stringify(DB)]).size/1024).toFixed(1)+' KB',
+    '',L.length?'Errors (oldest first):':'Errors: none recorded',
+    ...L.map(e=>`- ${e.t} [${e.kind}] ${e.msg} (on ${e.where})`+(e.extra?'\n    '+e.extra.split('\n').slice(0,4).join('\n    '):''))].join('\n');
+}
+async function copyDebugInfo(){
+  const txt=debugInfo();
+  try{await navigator.clipboard.writeText(txt);toast('Debug info copied. Paste it to Claude.')}
+  catch(e){modal(`<h3>Debug info</h3><p class="muted sm">Copy this and paste it to Claude.</p><textarea id="dbgTxt" style="width:100%;height:50vh;font:12px ui-monospace,monospace" readonly>${esc(txt)}</textarea><div class="row end"><button class="btn primary" id="mC">Done</button></div>`);$('#dbgTxt').select();$('#mC').onclick=()=>closeModal()}
+}
+
 /* ========== helpers ========== */
 /* Lucide icons (ISC licence, lucide.dev), used for navigation and the dashboard */
 const LU={
@@ -2348,7 +2381,7 @@ async function aiCall(body,ms=15000){
   const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms));
   const{data,error}=await Promise.race([sb.functions.invoke('grade',{body}),t]);
   if(error){let code='',status=error.context&&error.context.status;try{code=(await error.context.json()).error||''}catch(e){}
-    if(status===404||code==='not_configured'||code==='not_allowed')AI.state='missing';throw new Error(code||error.message||'error')}
+    if(status===404||code==='not_configured'||code==='not_allowed')AI.state='missing';logError('ai',`grade function: ${code||error.message||'error'}${status?' (HTTP '+status+')':''}`,body&&body.mode);throw new Error(code||error.message||'error')}
   return data;
 }
 async function aiGrade(s,c,q,given){
@@ -3147,7 +3180,9 @@ function viewSettings(){
     <div class="opt"><span>Take the tour again</span><button class="btn sm" id="sTour">Start</button></div>
     <div class="opt"><span>Add the “How memory works” starter set</span><button class="btn sm" id="sStarter">Add</button></div>
     ${window.QC_IOS?'':'<div class="opt"><span>Install on your phone</span><button class="btn sm" id="sInstall">How</button></div>'}
-  </div>
+    <div class="opt"><span>Version <span class="muted sm" style="display:block">Updated ${esc(appVersion())}</span></span></div>
+    <div class="opt"><span>Debug info <span class="muted sm" id="sErrN" style="display:block">${(n=>n?n+' error'+(n>1?'s':'')+' recorded on this device':'No errors recorded')(errorLog().length)}</span></span><span class="row" style="gap:6px;flex-wrap:nowrap;flex-shrink:0">${errorLog().length?'<button class="btn sm" id="sErrClr">Clear</button>':''}<button class="btn sm" id="sDebug">Copy</button></span></div>
+  </div><div class="gnote">If something breaks, tap Copy and paste it to Claude with what you were doing.</div>
   <details class="more" style="margin:10px 0 0 18px"><summary>Keyboard shortcuts</summary><div class="kbd-list" style="margin-top:10px">
     <kbd>Space</kbd><span>Flip flashcard</span><kbd>← →</kbd><span>Previous / next card (or Still learning / Know)</span><kbd>S</kbd><span>Star the current flashcard</span><kbd>1–4</kbd><span>Pick an answer or rate a card</span><kbd>Enter</kbd><span>Submit / continue</span><kbd>Ctrl+S</kbd><span>Save while editing a set</span><kbd>Esc</kbd><span>Close a dialog</span>
   </div></details>
@@ -3172,6 +3207,7 @@ function viewSettings(){
   $('#sHap').checked=DB.settings.haptics!==false;$('#sHap').onchange=e=>{DB.settings.haptics=e.target.checked;save();if(e.target.checked)haptic('success')};
   $('#sVision').onchange=e=>{DB.settings.vision=e.target.checked;save()};
   $('#sRate').oninput=e=>{DB.settings.rate=+e.target.value;$('#sRateV').textContent=DB.settings.rate+'×';save()};
+  $('#sDebug').onclick=copyDebugInfo;if($('#sErrClr'))$('#sErrClr').onclick=()=>{localStorage.removeItem(ERRLOG_KEY);toast('Error log cleared');viewSettings()};
   $('#sExport').onclick=()=>download(`quizcraft-backup-${ymd()}.json`,JSON.stringify(DB),'application/json');
   $('#sImport').onchange=async e=>{const f=e.target.files[0];if(f)importBackup(await f.text())};
   $('#sWipe').onclick=async()=>{if(await confirmBox(`Delete <b>all</b> sets, folders and progress from this browser${user?' <b>and your cloud account</b>':''}? Export a backup first if you might want them.`,'Delete everything')){DB=blank();saveNow();location.hash='#/';route();toast('All data deleted')}};
