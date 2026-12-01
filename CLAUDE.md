@@ -59,7 +59,8 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   |---|---|
   | `features.js` | **Feature switches** (`FEATURES`): set one to `false` to hide a study mode or extra. `featureOn(x)`, `routeOn(route)`, and `data-feature="x"` on any element |
   | `core.js` | error log, helpers (`$`, `esc`, `ymd`, …), storage (`DB`, `save`), media store |
-  | `learning.js` | FSRS scheduling, daily/weekly goals, set progress and streaks, grading answers (`record`) |
+  | `core.js` (training) | `trainSet(fid)`, `newPool(fid)`, `isTraining(s)`: Start training on Home (`#/train`) and on a folder (`#/train/<folder id>`, virtual set id `ftrain-<id>`) |
+| `learning.js` | FSRS scheduling, daily/weekly goals, set progress and streaks, grading answers (`record`) |
   | `ui.js` | toasts, modals, icons, bulk import, AI check (harder multiple choice), share links |
   | `router.js` | `route()`, page depth/nav, `STUDY_MODES`, `notFound()` |
   | `home-library-progress.js` | Home dashboard, Library, Progress |
@@ -107,6 +108,7 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 |---|---|
 | `smoke.py` | every page and study mode opens without errors |
 | `debug_info.py` | error log, version, Copy debug info |
+| `folder_training.py` | Start training on a folder: only that folder's cards, shared daily limit and schedule, Learn more, back to folder |
 | `features.py` | every feature switch in `js/features.js` hides and restores its pages, buttons and links |
 | `ai_feedback.py` | AI feedback on typed answers |
 | `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |

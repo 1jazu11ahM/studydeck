@@ -1,5 +1,5 @@
 """Study system: answer style per set (Flip / Typed exact), Start training (due from every course + new cards from
-active courses with a daily default and 'Learn more'), multiple choice counted as Hard, folder 'Review due',
+active courses with a daily default and 'Learn more'), multiple choice counted as Hard, folder Start training,
 and Training flashcards starting with unstudied cards."""
 import asyncio, os
 from playwright.async_api import async_playwright
@@ -80,12 +80,12 @@ async def main():
         # 6. folder page: active toggle + review due (the stats card was reviewed above, so make it due again)
         await pg.evaluate(f"(()=>{{const c=getSet('{ids['st']}').cards[0];c.due=Date.now()-1000;save()}})()")
         await pg.evaluate("location.hash='#/folder/fStat'"); await pg.wait_for_timeout(400)
-        btn=await pg.evaluate("document.querySelector('#fDue')?.getAttribute('href')||''")
-        check(btn=="#/review/fdue-fStat", f"folder shows Review due: {btn}")
+        btn=await pg.evaluate("document.querySelector('#fTrain')?.getAttribute('href')||''")
+        check(btn=="#/train/fStat", f"folder shows Start training for the folder: {btn}")
         await pg.click("#fActive"); await pg.wait_for_timeout(100)
         check(await pg.evaluate("DB.folders.find(f=>f.id==='fStat').active===true"), "Active course toggle saves on the folder")
         await pg.evaluate("location.hash='#/review/fdue-fStat'"); await pg.wait_for_timeout(400)
-        check(await pg.evaluate("!!document.querySelector('#fc')"), "folder review opens its due cards")
+        check(await pg.evaluate("!!document.querySelector('#fc')"), "folder review links (#/review/fdue-...) still open its due cards")
 
         # 7. Training flashcards in a set start with unstudied cards
         order=await pg.evaluate(f"""()=>{{const s=getSet('{ids['l2']}');s.cards.unshift(Object.assign(newCard('Studied','x'),{{right:2,due:Date.now()+9e9,box:2}}));

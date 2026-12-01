@@ -112,8 +112,10 @@ function route() {
     location.replace('#/detective');
     return;
   }
-  if ((id === 'due' || id === 'train' || String(id).startsWith('fdue-')) && (v === 'set' || v === 'edit')) {
-    location.replace('#/');
+  if ((id === 'due' || id === 'train' || /^(fdue|ftrain)-/.test(String(id))) && (v === 'set' || v === 'edit')) {
+    // training sessions have no set page: back goes to the folder they came from, or Home
+    const fm = String(id).match(/^(?:fdue|ftrain)-(.+)$/);
+    location.replace(fm && DB.folders.some(f => f.id === fm[1]) ? '#/folder/' + fm[1] : '#/');
     return;
   }
   markNav(v || '');

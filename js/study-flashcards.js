@@ -33,14 +33,13 @@ const emptyStudy = s =>
 /* ========== flashcards / review ========== */
 function viewFlash(s, review) {
   // Training (rated) flashcards start with the cards you haven't studied yet, in set order
-  const base =
-    s.id === 'train'
-      ? s.cards
-      : review
-        ? dueCards(s)
-        : s.opts.track
-          ? (p => [...p.filter(c => status(c) === 'new'), ...p.filter(c => status(c) !== 'new')])(pool(s))
-          : pool(s);
+  const base = isTraining(s)
+    ? s.cards
+    : review
+      ? dueCards(s)
+      : s.opts.track
+        ? (p => [...p.filter(c => status(c) === 'new'), ...p.filter(c => status(c) !== 'new')])(pool(s))
+        : pool(s);
   if (!base.length) {
     if (review) {
       const seen = s.cards.filter(c => c.right + c.wrong > 0);
@@ -97,7 +96,15 @@ function viewFlash(s, review) {
     back = front === 'term' ? 'def' : 'term';
   shell(
     s,
-    s.id === 'train' ? 'Start training' : review ? 'Review · spaced repetition' : track ? 'Training' : 'Flashcards',
+    s.id === 'train'
+      ? 'Start training'
+      : isTraining(s)
+        ? s.title
+        : review
+          ? 'Review · spaced repetition'
+          : track
+            ? 'Training'
+            : 'Flashcards',
     { front: true },
     `
     <div class="flash-wrap" id="fwrap"></div>
@@ -244,7 +251,7 @@ function viewFlash(s, review) {
     if (track) {
       fwrap.innerHTML = `<div class="card done-box">${heroIc(still.length ? 'flame' : 'check', !still.length)}<h2>${still.length ? V('Session logged', 'Keep it up!') : V('All evidence verified', 'You know them all!')}</h2>
         <p><b style="color:var(--bad)">${rated[1]} didn’t know</b> · <b>${rated[2]} hard</b> · <b style="color:var(--ok)">${rated[3]} knew it</b> · <b style="color:var(--ok)">${rated[4]} easy</b></p>
-        <div class="row" style="justify-content:center">${still.length ? `<button class="btn primary" id="dAgain">Keep reviewing ${still.length} terms</button>` : ''}${s.id === 'train' && newPool().length ? `<a class="btn ${still.length ? '' : 'primary'}" href="#/train/more" id="dMore">Learn ${Math.min(newPool().length, newPerDay() || 20)} more new cards</a>` : ''}${s.virtual ? '' : `<button class="btn" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a>`}</div></div>`;
+        <div class="row" style="justify-content:center">${still.length ? `<button class="btn primary" id="dAgain">Keep reviewing ${still.length} terms</button>` : ''}${isTraining(s) && newPool(s.fid).length ? `<a class="btn ${still.length ? '' : 'primary'}" href="${s.fid ? `#/train/${s.fid}:more` : '#/train/more'}" id="dMore">Learn ${Math.min(newPool(s.fid).length, newPerDay() || 20)} more new cards</a>` : ''}${s.virtual ? '' : `<button class="btn" id="dRestart">Restart</button><a class="btn" href="#/learn/${s.id}">Try Learn</a>`}</div></div>`;
       if (!still.length)
         if (still.length)
           $('#dAgain').onclick = () => {
