@@ -109,17 +109,22 @@ function trainTarget() {
     };
   return { href: '#/new', label: 'Create your first set', sub: 'Add terms, then start training' };
 }
-function viewTrain(more) {
+function viewTrain(arg = '') {
+  const [fid, more] = arg === 'more' ? ['', 'more'] : String(arg).split(':');
+  if (fid && !featureOn('folderTraining')) return notFound();
+  const home = fid ? '#/train/' + fid : '#/train';
   if (more === 'more') {
     newToday().bonus += newPerDay() || 20;
     save();
-    history.replaceState(null, '', '#/train');
+    history.replaceState(null, '', home);
   }
-  const s = trainSet();
-  document.title = 'Training · QuizCraft';
+  const s = trainSet(fid);
+  if (!s) return notFound();
+  document.title = s.title + ' · QuizCraft';
   if (!s.cards.length) {
-    const left = newPool().length;
-    app.innerHTML = `<div class="card empty">${heroIc('check', 1)}<h2>All caught up</h2><p class="muted">${left ? `No reviews are due and today’s new cards are done. ${left} more new card${left > 1 ? 's are' : ' is'} waiting.` : 'No reviews are due and there are no new cards left in your active courses.'}</p><div class="row" style="justify-content:center">${left ? `<a class="btn primary" href="#/train/more">Learn ${Math.min(left, newPerDay() || 20)} more</a>` : ''}<a class="btn" href="#/">Home</a></div></div>`;
+    const left = newPool(fid).length,
+      back = fid ? `<a class="btn" href="#/folder/${fid}">Back to folder</a>` : '<a class="btn" href="#/">Home</a>';
+    app.innerHTML = `<div class="card empty">${heroIc('check', 1)}<h2>All caught up</h2><p class="muted">${left ? `No reviews are due and today’s new cards are done. ${left} more new card${left > 1 ? 's are' : ' is'} waiting${fid ? ' in this folder' : ''}.` : fid ? 'No reviews are due and there are no new cards left in this folder.' : 'No reviews are due and there are no new cards left in your active courses.'}</p><div class="row" style="justify-content:center">${left ? `<a class="btn primary" href="${home}${fid ? ':more' : '/more'}">Learn ${Math.min(left, newPerDay() || 20)} more</a>` : ''}${back}</div></div>`;
     return;
   }
   viewFlash(s, true);
@@ -320,7 +325,21 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
   <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold ? inF : sets).length ? '<button class="btn" id="libSelect">Select</button>' : ''}<a class="btn" href="#/import${fold ? '/' + fold.id : ''}">Import</a><a class="btn primary" href="#/new${fold ? '/' + fold.id : ''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold ? `Search in ${esc(fold.name)}` : 'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
   <div class="chips" id="libChips"><a class="chip${fold ? '' : ' on'}" href="#/library">All</a>${DB.folders.map(f => `<a class="chip${fold && f.id === fold.id ? ' on' : ''}" href="#/folder/${f.id}">${esc(f.name)} <span class="muted">${DB.sets.filter(x => x.folder === f.id).length}</span></a>`).join('')}<button class="chip" id="newFolder">+ Folder</button></div>
-  ${fold ? `<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><label class="btn sm factive" title="Start training takes new cards from active courses"><input type="checkbox" id="fActive" ${fold.active ? 'checked' : ''}> Active course</label>${(k => (k ? `<a class="btn sm primary" id="fDue" href="#/review/fdue-${fold.id}">Review due (${k})</a>` : ''))(folderDueSet(fold.id).cards.length)}<button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more', 22)}</button></div>` : ''}
+  ${
+    fold
+      ? `<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><label class="btn sm factive" title="Start training takes new cards from active courses"><input type="checkbox" id="fActive" ${fold.active ? 'checked' : ''}> Active course</label>${
+          featureOn('folderTraining')
+            ? (t =>
+                t.cards.length
+                  ? `<a class="btn sm primary" id="fTrain" href="#/train/${fold.id}" title="${[t.nDue ? t.nDue + ' due' : '', t.nNew ? t.nNew + ' new' : ''].filter(Boolean).join(' · ')}">Start training (${t.cards.length})</a>`
+                  : '')(trainSet(fold.id))
+            : (k =>
+                k ? `<a class="btn sm primary" id="fDue" href="#/review/fdue-${fold.id}">Review due (${k})</a>` : '')(
+                folderDueSet(fold.id).cards.length
+              )
+        }<button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more', 22)}</button></div>`
+      : ''
+  }
   <div id="libOut"></div></div>`;
   const out = $('#libOut'),
     inp = $('#libQ');

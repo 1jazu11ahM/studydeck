@@ -20,6 +20,7 @@ const FEATURES = {
   weakSpots: true, // Weak spots report
   examPlan: true, // exam date and daily target on a set
   shareLinks: true, // share a set as a link
+  folderTraining: true, // Start training on a folder page (off: the folder shows Review due instead)
 };
 const featureOn = f => FEATURES[f] !== false;
 // route name (#/<name>/...) → feature

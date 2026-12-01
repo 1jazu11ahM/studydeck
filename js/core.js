@@ -422,6 +422,8 @@ function dueSet() {
   };
 }
 /* ---------- Start training: every due card from all courses, then today's new cards from active courses ----------
+   Folder training (#/train/<folder id>) is the same session for one folder only: its due cards, then its new cards.
+   It shares the daily new-card allowance, and every answer updates the card's one schedule. ----------
    New cards come from folders marked "Active course" (folder order, sets by name, cards in set order), or from the most
    recent sets when no folder is active. A daily default (Settings → New cards per day) keeps future review piles steady;
    "Learn more" raises today's allowance whenever you want to keep going. */
@@ -439,21 +441,25 @@ const newLeft = () => {
   const L = newToday();
   return Math.max(0, newPerDay() + L.bonus - L.ids.length);
 };
-function newPool() {
+const folderSets = fid => DB.sets.filter(x => x.folder === fid).sort(byTitle);
+function newPool(fid) {
   const act = DB.folders.filter(f => f.active);
-  const sets = act.length ? act.flatMap(f => DB.sets.filter(x => x.folder === f.id).sort(byTitle)) : recentSets();
+  const sets = fid ? folderSets(fid) : act.length ? act.flatMap(f => folderSets(f.id)) : recentSets();
   return sets.flatMap(x =>
     x.cards.filter(c => c.right + c.wrong === 0 && (c.kind === 'occ' || (c.term || '').trim() || (c.def || '').trim()))
   );
 }
-function trainSet() {
-  const due = shuffle(dueSet().cards),
-    fresh = newPool().slice(0, newLeft());
+function trainSet(fid) {
+  const f = fid ? DB.folders.find(x => x.id === fid) : null;
+  if (fid && !f) return null;
+  const due = shuffle(f ? folderDueSet(fid).cards : dueSet().cards),
+    fresh = newPool(fid).slice(0, newLeft());
   if (!DB.trainOpts) DB.trainOpts = { answer: 'term', starred: false, front: 'term', written: true, track: true };
   return {
-    id: 'train',
+    id: f ? 'ftrain-' + fid : 'train',
+    fid: f ? fid : '',
     virtual: true,
-    title: 'Training',
+    title: f ? f.name + ' · training' : 'Training',
     desc: '',
     folder: '',
     termLang: 'en-US',
@@ -495,6 +501,7 @@ function folderDueSet(fid) {
     opts: DB.dueOpts,
   };
 }
+const isTraining = s => !!s && (s.id === 'train' || String(s.id).startsWith('ftrain-'));
 const getSet = id =>
   id === 'unresolved'
     ? unresolvedSet()
@@ -502,9 +509,11 @@ const getSet = id =>
       ? dueSet()
       : id === 'train'
         ? trainSet()
-        : String(id).startsWith('fdue-')
-          ? folderDueSet(id.slice(5))
-          : DB.sets.find(s => s.id === id);
+        : String(id).startsWith('ftrain-')
+          ? trainSet(id.slice(7))
+          : String(id).startsWith('fdue-')
+            ? folderDueSet(id.slice(5))
+            : DB.sets.find(s => s.id === id);
 function caseNo(s) {
   let h = 0;
   for (const ch of String(s.id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

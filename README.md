@@ -11,7 +11,7 @@ Four pages. On computers and tablets there's a slim sidebar on the left (labels 
 - **Home (dashboard):** two columns on wide screens, one on phones.
   - **Main:** the date and a greeting; one **Start training** button that picks what to study next (due reviews first, then the set you're learning) and shows how many cards are due; **This week** (days studied, correct answers, streak, and a 7-day chart where hovering or focusing a day shows its numbers); **Continue learning**, your recent sets with their mastery percentage. The set you studied last reopens the mode you were in.
   - **Side:** **Daily goal** (correct answers today out of 25).
-- **Library:** all sets and folders, search across every term, **New set** and **Import**.
+- **Library:** all sets and folders, search across every term, **New set** and **Import**. Each folder (course) has **Start training** for just that folder's due and new cards (it shares the daily new-card limit), and an **Active course** switch for where Home's Start training takes new cards from.
 - **Progress:** a mastery donut, daily and weekly goal rings, an activity grid, and anything that needs attention.
 - **Profile:** sign-in and sync, theme, study sounds, haptics, backup and restore, and help (version and debug info).
 
