@@ -36,8 +36,8 @@ function viewSet(s) {
       ['sim', 'bolt', 'Timed exam', 'Beat the clock, no hints'],
     ],
     games: [
-      ['match', 'match', 'Match', 'Pair terms against the clock'],
-      ['gravity', 'comet', 'Gravity', 'Type before it lands'],
+      ['match', 'match', 'Match', 'Pair terms and definitions, timed'],
+      ['gravity', 'comet', 'Gravity', 'Speed drill: type before it lands'],
     ],
   };
   for (const k in MODES) MODES[k] = MODES[k].filter(m => routeOn(m[0])); // study modes switched off in js/features.js
@@ -61,7 +61,7 @@ function viewSet(s) {
   <div class="seg noprint" role="tablist">${[
     ['learn', 'Learn'],
     ['practice', 'Practice'],
-    ['games', 'Games'],
+    ['games', 'Drills'],
   ]
     .map(
       ([k, l]) =>

@@ -42,9 +42,9 @@ async def main():
             await go(f"#/{route}/ft")
             check("couldn't find" not in await pg.inner_text("#app"), f"{f} back on: opens again")
         await setf("match", False); await setf("gravity", False); await go("#/set/ft")
-        check(not await visible("[data-seg=games]"), "Match and Gravity off: the Games tab is hidden")
+        check(not await visible("[data-seg=games]"), "Match and Gravity off: the Drills tab is hidden")
         await setf("match", True); await setf("gravity", True); await go("#/set/ft")
-        check(await visible("[data-seg=games]"), "Match and Gravity back on: Games tab is back")
+        check(await visible("[data-seg=games]"), "Match and Gravity back on: Drills tab is back")
 
         # AI
         await pg.evaluate("sb={functions:{invoke:async()=>({data:{},error:null})}};user={id:'u1',email:'x@y.z'};DB.settings.ai=true")
