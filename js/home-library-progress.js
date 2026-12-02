@@ -91,16 +91,12 @@ function trainTarget() {
     return {
       href: '#/train',
       label: 'Start training',
-      sub: [
-        n ? `Review ${n} due card${n > 1 ? 's' : ''}${k > 1 ? ` from ${k} sets` : ''}` : '',
-        nw ? `${nw} new card${nw > 1 ? 's' : ''}` : '',
-      ]
+      sub: [n ? `${n} to review${k > 1 ? ` from ${k} sets` : ''}` : '', nw ? `${nw} new` : '']
         .filter(Boolean)
         .join(' · '),
     };
   }
-  if (waiting)
-    return { href: '#/train/more', label: 'Learn more', sub: `Today’s new cards are done · ${waiting} more waiting` };
+  if (waiting) return { href: '#/train/more', label: 'Learn more', sub: `New cards done · ${waiting} more waiting` };
   if (DB.sets.length)
     return {
       href: '#/test/' + recentSets()[0].id,
