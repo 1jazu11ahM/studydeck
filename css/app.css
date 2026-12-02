@@ -5265,3 +5265,27 @@ html {
     scroll-snap-align: start;
   }
 }
+/* Study focus mode on phones: while studying (body.studying), the QuizCraft bar and the tab bar are hidden so the card
+   gets the screen. The study bar (back · mode · ⋯ options) becomes the top bar; study sounds live in ⋯. */
+@media (max-width: 760px) {
+  body.studying header.top {
+    display: none;
+  }
+  body.studying main {
+    padding-top: calc(6px + env(safe-area-inset-top));
+  }
+  body.studying .shbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin: calc(-6px - env(safe-area-inset-top)) 0 var(--s2);
+    padding: calc(4px + env(safe-area-inset-top)) 0 6px;
+    /* full-width see-through background without making the bar wider than the screen */
+    border-image: linear-gradient(color-mix(in srgb, var(--bg) 82%, transparent) 0 0) fill 0 / /0 100vw;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  body.studying #ambPanel {
+    top: calc(56px + env(safe-area-inset-top));
+  }
+}

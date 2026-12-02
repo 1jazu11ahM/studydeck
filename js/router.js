@@ -216,7 +216,7 @@ function markNav(v) {
     if (a.dataset.nav === k) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  document.body.classList.toggle('studying', !!STUDY_MODES[v]);
+  document.body.classList.toggle('studying', !!STUDY_MODES[v] || v === 'train'); // focus mode: see css (phones hide the top bar and tab bar)
 }
 function notFound() {
   app.innerHTML = `<div class="card empty">${heroIc('test')}<h2>We couldn't find that</h2><p class="muted">It may have been deleted.</p><a class="btn primary" href="#/">Go home</a></div>`;
