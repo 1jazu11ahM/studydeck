@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-02 #18 — Labelled PRs now merge themselves: a sweep every 10 minutes tests and merges them (PRs from Claude never started the Tests workflow); flaky ai_tutor test fixed
 - 2026-12-02 #17 — Updates show up on the next open: the offline helper always checks GitHub for new code instead of reusing the browser's copy for up to 10 minutes
 - 2026-12-02 #16 — Library on phones: folder chips are one row you swipe sideways (fades at the edges, open folder scrolled into view) instead of stacking into rows; the folder studied or edited most recently comes first
 - 2026-12-02 #15 — Folders no longer disappear on other devices after sync (a newer device used to upload an empty folder list); deleted folders stay deleted; sets whose folder was lost get a "Recovered folder"
