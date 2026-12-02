@@ -233,12 +233,6 @@ function masteryDonut() {
   return `<div class="viz"><svg width="150" height="150" viewBox="-75 -75 150 150" class="donut" role="img" aria-label="${m} mastered, ${l} learning, ${n} new"><circle r="${r}" fill="none" stroke-width="14" class="trk"/>${seg(m, 0, 'dm')}${seg(l, m, 'dl')}${seg(n, m + l, 'dn')}<text y="4" class="dv">${Math.round((m / T) * 100)}%</text><text y="24" class="dc">mastered</text></svg>
     <ul class="legend"><li><i class="dm"></i>Mastered <b>${m}</b></li><li><i class="dl"></i>Learning <b>${l}</b></li><li><i class="dn"></i>New <b>${n}</b></li></ul></div>`;
 }
-function goalRings() {
-  const d = Math.min(1, DB.daily.n / MISSION.daily),
-    w = Math.min(1, DB.weekly.n / MISSION.weekly);
-  return `<div class="viz"><svg width="150" height="150" viewBox="-75 -75 150 150" class="rings" role="img" aria-label="Daily goal ${DB.daily.n} of ${MISSION.daily}, weekly goal ${DB.weekly.n} of ${MISSION.weekly}"><g transform="rotate(-90)"><circle r="60" fill="none" stroke-width="13" class="t1"/>${arc(60, d, 'r1', 13)}<circle r="43" fill="none" stroke-width="13" class="t2"/>${arc(43, w, 'r2', 13)}</g></svg>
-    <ul class="legend"><li><i class="r1"></i>Today <b class="lv">${Math.min(DB.daily.n, MISSION.daily)}/${MISSION.daily}</b>${DB.daily.done ? ' ✓' : ''}</li><li><i class="r2"></i>Week <b class="lv">${Math.min(DB.weekly.n, MISSION.weekly)}/${MISSION.weekly}</b>${DB.weekly.done ? ' ✓' : ''}</li></ul></div>`;
-}
 function animateArcs() {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => $$('[data-off]').forEach(c => (c.style.strokeDashoffset = c.dataset.off)))
@@ -280,7 +274,6 @@ function viewHome() {
     studied =
       DB.sets.some(x => x.cards.some(c => c.right + c.wrong > 0)) ||
       Object.values(DB.log || {}).some(e => e.r + e.w > 0 || e.s);
-  const pct = Math.min(100, Math.round((dn / MISSION.daily) * 100));
   app.innerHTML = `<div class="dash">
   <div class="dmain">
     <div class="hello"><div class="eyebrow">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 id="hello" data-lt="Home">${esc(greeting())}.</h1><p class="briefing">${brief}</p></div>
@@ -288,7 +281,7 @@ function viewHome() {
     ${
       DB.sets.length && studied
         ? `<section class="sec week"><div class="sec-h"><h2>This week</h2><a href="#/progress">Progress</a></div>
-      <div class="wstats"><span><b>${wd}</b> of 7 days</span><span><b>${wk}</b> correct</span>${st ? `<span><b>${st}</b>-day streak</span>` : ''}</div>${weekBars()}</section>`
+      ${wd ? `<div class="wstats"><span><b>${wd}</b> of 7 days</span><span><b>${wk}</b> correct</span>${st ? `<span><b>${st}</b>-day streak</span>` : ''}</div>${weekBars()}` : '<p class="muted sm">Nothing studied yet this week. Your days show up here as you go.</p>'}</section>`
         : ''
     }
     <section class="sec recent"><div class="sec-h"><h2>${studied ? 'Continue learning' : 'Try a starter set'}</h2>${DB.sets.length > 4 ? '<a href="#/library">See all</a>' : ''}</div>
@@ -297,8 +290,8 @@ function viewHome() {
   <aside class="dside">
     ${
       DB.sets.length
-        ? `<section class="goal card"><div class="goal-h"><h2>Daily goal</h2><span class="muted sm">${DB.daily.done ? 'Done' : pct + '%'}</span></div>
-      <div class="goal-b">${ringHtml(Math.min(dn, MISSION.daily), MISSION.daily, DB.daily.done)}<div class="goal-t"><b>${Math.min(dn, MISSION.daily)} of ${MISSION.daily}</b><span>correct answers today</span>${DB.daily.done ? '<span class="goal-ok">Goal reached</span>' : ''}</div></div></section>`
+        ? `<section class="goal card"><div class="goal-h"><h2>Daily goal</h2>${DB.daily.done ? '<span class="muted sm">Done</span>' : ''}</div>
+      <div class="goal-b">${ringHtml(Math.min(dn, MISSION.daily), MISSION.daily, DB.daily.done)}<div class="goal-t">${DB.daily.done ? '<b>Goal reached</b><span>Anything more is a bonus</span>' : `<b>${MISSION.daily - Math.min(dn, MISSION.daily)} to go</b><span>correct answers for today’s goal</span>`}<span class="muted sm">This week: ${Math.min(DB.weekly.n, MISSION.weekly)} of ${MISSION.weekly}</span></div></div></section>`
         : ''
     }
   </aside>
@@ -670,7 +663,7 @@ function viewProgress() {
     );
   app.innerHTML = `<div class="wrap">
   <div class="page-h"><div><h1 data-lt="Progress">Progress</h1><p class="lede">${mastered} of ${total} cards mastered${streakNow() ? ` · ${streakNow()}-day streak` : ''}</p></div></div>
-  <div class="vizrow">${masteryDonut()}${goalRings()}</div>
+  <div class="vizrow one">${masteryDonut()}</div>
   <section class="sec"><div class="sec-h"><h2>Activity</h2></div><p class="chart-h">${act ? `${act} study day${act === 1 ? '' : 's'} in the last ${innerWidth > 760 ? '7' : '4'} months${ans ? `, ${Math.round((cor / ans) * 100)}% answered correctly` : ''}.` : 'Your study days will show up here after your first session.'}</p>${act ? heatmap() : ''}</section>
   ${
     rows.length

@@ -5316,3 +5316,7 @@ html {
   gap: 4px;
   flex: none;
 }
+/* Progress: one chart (mastery); daily and weekly goals live on Home */
+.vizrow.one {
+  grid-template-columns: 1fr;
+}
