@@ -5242,3 +5242,26 @@ html {
 .feature-off {
   display: none !important;
 }
+/* Library folder chips on phones: one row you swipe sideways (like Apple apps) instead of stacking into many rows.
+   The row runs to the screen edges and fades at the sides so it's clear there are more folders to swipe to. */
+@media (max-width: 760px) {
+  #libChips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 16px;
+    margin-inline: -16px;
+    padding: 2px 16px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+  }
+  #libChips::-webkit-scrollbar {
+    display: none;
+  }
+  #libChips .chip {
+    flex: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+}
