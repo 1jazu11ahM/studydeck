@@ -542,6 +542,7 @@ function bindFolderTools(f) {
         const n = await askText('Rename folder', f.name);
         if (n) {
           f.name = n;
+          delete f.lost;
           save();
           viewLibrary('', id);
         }
@@ -551,6 +552,7 @@ function bindFolderTools(f) {
           if (x.folder === id) x.folder = '';
         });
         DB.folders = DB.folders.filter(x => x.id !== id);
+        DB.folderDel[id] = Date.now();
         save();
         location.hash = '#/library';
       }

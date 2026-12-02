@@ -172,7 +172,9 @@ function viewSettings() {
         'Delete everything'
       )
     ) {
+      const gone = DB.folders.map(f => f.id);
       DB = blank();
+      gone.forEach(id => (DB.folderDel[id] = Date.now()));
       saveNow();
       location.hash = '#/';
       route();

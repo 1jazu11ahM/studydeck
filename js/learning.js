@@ -232,6 +232,40 @@ function mergeProg(d) {
   )
     DB.streak = d.streak;
 }
+/* Folders from two devices are combined, never replaced: a folder made on one device must not vanish because another
+   device saved its own (shorter) list. Deleted folders are remembered in DB.folderDel (id → time) so they stay deleted.
+   For a folder on both sides, the newer side's copy wins (renames, Active course), except a "Recovered folder"
+   placeholder always gives way to the real one. */
+function mergeFolders(d, localNewer) {
+  const del = Object.assign({}, (d && d.folderDel) || {}, DB.folderDel || {});
+  const local = DB.folders || [],
+    remote = (d && d.folders) || [];
+  const [first, second] = localNewer ? [local, remote] : [remote, local];
+  const out = [];
+  [first, second].forEach(list =>
+    list.forEach(f => {
+      if (!f || !f.id || del[f.id]) return;
+      const k = out.findIndex(x => x.id === f.id);
+      if (k < 0) out.push(Object.assign({}, f));
+      else if (out[k].lost && !f.lost) out[k] = Object.assign({}, f);
+    })
+  );
+  DB.folders = out;
+  DB.folderDel = del;
+  fixFolders();
+}
+/* A set that points at a folder this device doesn't have (lost by the old sync bug) gets a "Recovered folder" so it
+   shows up grouped again; rename it and it becomes a normal folder. */
+function fixFolders() {
+  if (!DB.folderDel) DB.folderDel = {};
+  const have = new Set(DB.folders.map(f => f.id));
+  DB.sets.forEach(s => {
+    if (s.folder && !have.has(s.folder) && !DB.folderDel[s.folder]) {
+      DB.folders.push({ id: s.folder, name: 'Recovered folder', lost: 1 });
+      have.add(s.folder);
+    }
+  });
+}
 /* ========== set progress, due cards and streaks ========== */
 const dueCards = s => {
   const n = Date.now();

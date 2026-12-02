@@ -109,6 +109,7 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 | `smoke.py` | every page and study mode opens without errors |
 | `debug_info.py` | error log, version, Copy debug info |
 | `folder_training.py` | Start training on a folder: only that folder's cards, shared daily limit and schedule, Learn more, back to folder |
+| `folder_sync.py` | folders survive cloud sync between devices (fake Supabase): no overwriting with an empty list, deletions stay, Recovered folder |
 | `features.py` | every feature switch in `js/features.js` hides and restores its pages, buttons and links |
 | `ai_feedback.py` | AI feedback on typed answers |
 | `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |

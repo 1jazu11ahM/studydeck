@@ -236,6 +236,7 @@ function blank() {
     v: 1,
     sets: [],
     folders: [],
+    folderDel: {},
     settings: {
       theme: 'charcoal',
       themeV2: 1,

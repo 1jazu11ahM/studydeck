@@ -36,6 +36,7 @@ const setHash = x => hashStr(JSON.stringify(x, (k, v) => (k === '_m' ? undefined
 const metaObj = () => ({
   log: DB.log,
   folders: DB.folders,
+  folderDel: DB.folderDel,
   best: DB.best,
   streak: DB.streak,
   settings: DB.settings,
@@ -133,10 +134,12 @@ async function sync() {
         if (r.kind === 'meta') {
           const d = r.data || {};
           if (metaHash() !== SY.meta.h && (DB._metaM || 0) > r.updated_at) {
+            mergeFolders(d, true);
             mergeProg(d);
+            pulled++;
             continue;
           }
-          DB.folders = d.folders || [];
+          mergeFolders(d, false);
           DB.best = d.best || {};
           {
             const ds = Object.assign({}, d.settings || {});
