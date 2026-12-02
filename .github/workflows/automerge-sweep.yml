@@ -1,0 +1,71 @@
+# Backup for "automerge": PRs opened or labelled by Claude don't start the Tests workflow (GitHub ignores events from
+# that token), so this checks every 10 minutes (or when started by hand) for open PRs labelled "automerge", runs all
+# tests on the oldest one, and merges it when they pass. A PR whose tests failed is skipped until a new commit is pushed.
+name: Automerge sweep
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  statuses: write
+  pages: write
+  actions: write
+
+concurrency:
+  group: automerge-sweep
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Find the oldest labelled PR that still needs testing
+        id: pick
+        run: |
+          for pr in $(gh api "repos/$REPO/pulls?state=open&sort=created&direction=asc&per_page=50" \
+                --jq '.[] | select(.head.repo.full_name == "'"$REPO"'") | select([.labels[].name] | index("automerge")) | .number'); do
+            sha=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
+            state=$(gh api "repos/$REPO/commits/$sha/statuses" --jq '[.[] | select(.context == "automerge-sweep")][0].state // ""')
+            if [ "$state" != "failure" ]; then echo "pr=$pr" >> "$GITHUB_OUTPUT"; echo "sha=$sha" >> "$GITHUB_OUTPUT"; echo "Testing #$pr"; exit 0; fi
+          done
+          echo "Nothing to merge"
+      - uses: actions/checkout@v4
+        if: steps.pick.outputs.pr
+        with:
+          ref: ${{ steps.pick.outputs.sha }}
+      - uses: actions/setup-python@v5
+        if: steps.pick.outputs.pr
+        with:
+          python-version: '3.12'
+      - name: Install Playwright
+        if: steps.pick.outputs.pr
+        run: pip install playwright
+      - name: Run all tests
+        id: tests
+        if: steps.pick.outputs.pr
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: python3 tests/run_tests.py
+      - name: Mark the commit as failed (so it isn't retested until a new push)
+        if: failure() && steps.pick.outputs.pr
+        run: gh api "repos/$REPO/statuses/${{ steps.pick.outputs.sha }}" -f state=failure -f context=automerge-sweep -f description="Tests failed"
+      - name: Merge, then rebuild the website (and iPhone app if ios/ changed)
+        if: steps.pick.outputs.pr
+        env:
+          PR: ${{ steps.pick.outputs.pr }}
+          SHA: ${{ steps.pick.outputs.sha }}
+        run: |
+          gh api "repos/$REPO/statuses/$SHA" -f state=success -f context=automerge-sweep -f description="All tests passed"
+          gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=merge -f sha="$SHA"
+          gh api -X POST "repos/$REPO/pages/builds" || echo "Pages build request failed; it may already be building"
+          if gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename' | grep -q '^ios/'; then
+            gh workflow run build-ios.yml --repo "$REPO" --ref main
+          fi

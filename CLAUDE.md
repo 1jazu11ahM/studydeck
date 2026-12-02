@@ -18,7 +18,7 @@ You have Ijaz's permission to do all of this **without asking first**:
 
 **Merging:** don't merge PRs yourself (Claude's safety checks block it). Instead, add the `automerge` label to every PR you open:
 `gh api repos/1jazu11ahM/studydeck/issues/<n>/labels -f "labels[]=automerge"`.
-The **Tests** GitHub Action (`.github/workflows/tests.yml`) runs every test on the PR and merges it by itself only if all of them pass; it then rebuilds the website (and the iPhone app if `ios/` changed). If tests fail, the PR stays open: fix it and push again. Ijaz can remove the label to hold a PR, or merge by hand. Always end with the PR link.
+The **Tests** GitHub Action (`.github/workflows/tests.yml`) runs every test on the PR and merges it by itself only if all of them pass. PRs opened or labelled from Claude's token don't start that workflow, so **`automerge-sweep.yml`** checks every 10 minutes for labelled PRs, tests the oldest one and merges it (a failed commit is skipped until you push again). You can also start it at once: `gh workflow run automerge-sweep.yml --repo 1jazu11ahM/studydeck`. After a merge it rebuilds the website (and the iPhone app if `ios/` changed). If tests fail, the PR stays open: fix it and push again. Ijaz can remove the label to hold a PR, or merge by hand. Always end with the PR link.
 
 Still ask first before you:
 
@@ -80,7 +80,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 - Formatting: Prettier (`.prettierrc.json`). After editing, run `npx -y prettier@3 --write "js/*.js" css/app.css`.
 - `sw.js` — offline support. The page and `css/`/`js/` files are network-first, so updates show up right away. **When you add, rename or remove a file in `css/` or `js/`, add it to `SHELL` and bump `CACHE`** (`smoke.py` fails if `SHELL` is missing a file).
 - `supabase/functions/grade/index.ts` — the AI backend (above).
-- `.github/workflows/` — `tests.yml` (tests + automerge on PRs), `build-ios.yml` (iPhone app), `keep-supabase-awake.yml`.
+- `.github/workflows/` — `tests.yml` (tests + automerge on PRs), `automerge-sweep.yml` (every 10 min: tests and merges labelled PRs that tests.yml didn't pick up), `build-ios.yml` (iPhone app), `keep-supabase-awake.yml`.
 - `ios/` — small SwiftUI wrapper that loads the live site. Changing anything under `ios/` triggers the **Build iPhone app** GitHub Action.
 - `archive/` — old design versions kept so Ijaz can go back. **Don't edit or delete.**
 - `docs/` — AI prompts for making cards. `sounds/`, `icons/` — assets.
