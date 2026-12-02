@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-02 #16 — Library on phones: folder chips are one row you swipe sideways (fades at the edges, open folder scrolled into view) instead of stacking into rows
 - 2026-12-02 #15 — Folders no longer disappear on other devices after sync (a newer device used to upload an empty folder list); deleted folders stay deleted; sets whose folder was lost get a "Recovered folder"
 - 2026-12-01 #14 — Folders get Start training: that folder's due cards, then its new cards (same daily limit and schedule as Home's Start training); replaces the folder's Review due button
 - 2026-11-30 #13 — Restructured: index.html split into css/app.css and 17 files in js/, one statement per line (Prettier), CSS layers joined into one file, feature switches in js/features.js; looks and works exactly the same
