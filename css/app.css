@@ -5320,3 +5320,23 @@ html {
 .vizrow.one {
   grid-template-columns: 1fr;
 }
+/* editor rows: number (+ Question badge) and one ⋯ button per card, a little tighter on phones */
+.erow .ehead {
+  margin: -4px -6px 0 0;
+}
+.erow .emenu {
+  min-width: 44px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .erow {
+    padding: 8px 14px 12px;
+  }
+  .erow .egrid {
+    gap: 10px;
+    margin-top: 0;
+  }
+}

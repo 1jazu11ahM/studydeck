@@ -322,7 +322,7 @@ function viewEdit(s, preFolder) {
   const rowCard = (
     c,
     i
-  ) => `<div class="card erow" data-i="${i}"><div class="row between"><b class="muted">${i + 1}</b><div class="row" style="gap:0"><button class="ico" data-act="up" title="Move up">↑</button><button class="ico" data-act="down" title="Move down">↓</button><button class="ico qtog${c.kind === 'q' ? ' on' : ''}" data-act="q" title="${c.kind === 'q' ? 'Question card: shown question first, never asks you to type the question. Tap to make it a term card' : 'Make this a question card'}" aria-pressed="${c.kind === 'q'}">Q</button><button class="ico" data-act="img" title="Add image">${icon('image', 18)}</button><button class="ico" data-act="del" title="Delete card">${icon('trash', 18)}</button></div></div>
+  ) => `<div class="card erow" data-i="${i}"><div class="row between ehead"><span class="row" style="gap:8px"><b class="muted">${i + 1}</b>${c.kind === 'q' ? '<span class="kind">Question</span>' : ''}</span><button class="ico emenu" data-act="menu" title="Card options" aria-label="Card ${i + 1} options">${icon('more', 22)}</button></div>
     <div class="egrid"><label><textarea rows="1" data-f="term" placeholder="${c.kind === 'q' ? 'Enter question' : 'Enter term'}">${esc(c.term)}</textarea><small>${c.kind === 'q' ? 'QUESTION' : 'TERM'}</small></label><label><textarea rows="1" data-f="def" placeholder="${c.kind === 'q' ? 'Enter answer' : 'Enter definition'}">${esc(c.def)}</textarea><small>${c.kind === 'q' ? 'ANSWER' : 'DEFINITION'}</small></label>${c.img ? `<div class="eimg"><img src="${esc(c.img)}" alt=""><button class="ico" data-act="rmimg" title="Remove image">✕</button></div>` : '<div></div>'}</div></div>`;
   function renderRows(focusI) {
     rows.innerHTML = items.map(rowHtml).join('');
@@ -375,8 +375,25 @@ function viewEdit(s, preFolder) {
   rows.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
-    const i = +b.closest('.erow').dataset.i,
-      a = b.dataset.act;
+    const i = +b.closest('.erow').dataset.i;
+    let a = b.dataset.act;
+    if (a === 'menu') {
+      // one ⋯ per card (big enough to tap) instead of five small icons
+      const c = items[i].c;
+      a = await new Promise(done => {
+        modal(
+          `<h3>Card ${i + 1}</h3><div class="menu-list">${i > 0 ? '<button class="btn" data-m="up">↑ Move up</button>' : ''}${i < items.length - 1 ? '<button class="btn" data-m="down">↓ Move down</button>' : ''}<button class="btn" data-m="q">${c.kind === 'q' ? 'Make it a term card' : 'Make it a question card'}</button><button class="btn" data-m="img">${icon('image', 18)} ${c.img ? 'Change image' : 'Add image'}</button><button class="btn danger" data-m="del">${icon('trash', 18)} Delete card</button></div>`,
+          () => done(null) // closed without choosing
+        );
+        $('.menu-list').onclick = ev => {
+          const m = ev.target.closest('[data-m]')?.dataset.m;
+          if (!m) return;
+          closeModal(true);
+          done(m);
+        };
+      });
+      if (!a) return;
+    }
     dirty = true;
     const it = items[i];
     if (a === 'del') {
