@@ -6,7 +6,7 @@ A free flashcard and study app, a Quizlet alternative, built with plain HTML, CS
 
 ## How it's organised
 
-Four pages. On computers and tablets there's a slim sidebar on the left (labels on wide screens, icons only on narrower ones), with the light/dark switch and study sounds at the bottom. On phones there's a compact bar at the top and a tab bar at the bottom.
+Four pages. On computers and tablets there's a slim sidebar on the left (labels on wide screens, icons only on narrower ones), with the light/dark switch and study sounds at the bottom. On phones there's a compact bar at the top and a tab bar at the bottom; while you study, both hide (focus mode) and the study bar's ⋯ holds the options and study sounds.
 
 - **Home (dashboard):** two columns on wide screens, one on phones.
   - **Main:** the date and a greeting; one **Start training** button that picks what to study next (due reviews first, then the set you're learning) and shows how many cards are due; **This week** (days studied, correct answers, streak, and a 7-day chart where hovering or focusing a day shows its numbers); **Continue learning**, your recent sets with their mastery percentage. The set you studied last reopens the mode you were in.

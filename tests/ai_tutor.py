@@ -20,12 +20,13 @@ async def main():
         sid=await pg.evaluate("DB.sets[0].id")
         async def open_card(term=None):
             # put a chosen card first by starring only it isn't available; instead loop until it shows up
-            for _ in range(30):
+            # cards come in random order: with 10 cards, 30 tries missed the wanted one ~4% of the time (flaky on GitHub)
+            for _ in range(300):
                 await pg.evaluate("location.hash='#/home'"); await pg.wait_for_timeout(120)
                 await pg.evaluate(f"location.hash='#/write/{sid}'"); await pg.wait_for_selector(".wa")
                 q=(await pg.inner_text(".qtxt")).strip()
                 if term is None or q==term: return q
-            return None
+            raise RuntimeError(f"card {term!r} never came up")
         async def submit(v): await pg.fill(".wa",v); await pg.click(".wform button"); await pg.wait_for_selector(".fb .fbx:not(.aiwait)")
         # ---- 1. wrong answer, then Try again with the exact answer
         t=await open_card(); await submit("random words here")

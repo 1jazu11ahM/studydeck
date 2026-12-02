@@ -69,7 +69,7 @@ function viewLearn(s) {
   function finish() {
     prog();
     stage.innerHTML = `<div class="card qcard center">${heroIc('trophy', 1)}<h2>You’ve learned all ${cards.length} term${cards.length > 1 ? 's' : ''}!</h2><p class="muted">They’ll come back for review over the next few days. That’s what moves them into long-term memory.</p>
-      <div class="row" style="justify-content:center"><button class="btn primary" id="again">Study again</button><a class="btn" href="#/test/${s.id}">Take a test</a><a class="btn" href="#/match/${s.id}">Play Match</a></div></div>`;
+      <div class="row" style="justify-content:center"><button class="btn primary" id="again">Study again</button><a class="btn" href="#/test/${s.id}">Take a test</a><a class="btn" href="#/match/${s.id}">Match drill</a></div></div>`;
 
     $('#again').onclick = () => {
       cards.forEach(c => lvl.set(c.id, 0));
@@ -372,7 +372,7 @@ function viewMatch(s) {
   const fmt = t => t.toFixed(1) + 's';
   function intro() {
     const best = DB.best[key];
-    stage.innerHTML = `<div class="card qcard center">${heroIc('match')}<h2>Ready to play?</h2><p class="muted">Match every term with its definition as fast as you can.<br>Wrong matches add a 1-second penalty.</p>${best ? `<p>Your best: <b>${fmt(best)}</b></p>` : ''}<button class="btn primary big" id="start">Start game</button></div>`;
+    stage.innerHTML = `<div class="card qcard center">${heroIc('match')}<h2>Match drill</h2><p class="muted">Match every term with its definition as fast as you can.<br>Wrong matches add a 1-second penalty.</p>${best ? `<p>Your best: <b>${fmt(best)}</b></p>` : ''}<button class="btn primary big" id="start">Start</button></div>`;
     $('#start').onclick = play;
     setKeys(e => {
       if (e.key === 'Enter') {
@@ -447,7 +447,7 @@ function viewMatch(s) {
       DB.best[key] = t;
       save();
     }
-    stage.innerHTML = `<div class="card qcard center">${heroIc(rec ? 'trophy' : 'clock', rec)}<h2>${rec ? 'New personal record!' : 'Nice job!'}</h2><p style="font-size:34px;font-weight:800;margin:6px 0">${fmt(t)}</p><p class="muted">${rec && best ? `Previous best: ${fmt(best)}` : best ? `Your best: ${fmt(best)}` : ''}</p><button class="btn primary big" id="again">Play again <kbd>Enter</kbd></button></div>`;
+    stage.innerHTML = `<div class="card qcard center">${heroIc(rec ? 'check' : 'clock', rec)}<h2>${rec ? 'New best time' : 'All matched'}</h2><p style="font-size:34px;font-weight:800;margin:6px 0">${fmt(t)}</p><p class="muted">${rec && best ? `Previous best: ${fmt(best)}` : best ? `Your best: ${fmt(best)}` : ''}</p><button class="btn primary big" id="again">Go again <kbd>Enter</kbd></button></div>`;
     $('#again').onclick = play;
     setKeys(e => {
       if (e.key === 'Enter') {
@@ -472,7 +472,7 @@ function viewGravity(s) {
   onCleanup(() => cancelAnimationFrame(raf));
   function intro() {
     const best = DB.best[key];
-    stage.innerHTML = `<div class="card qcard center">${heroIc('comet')}<h2>Gravity</h2><p class="muted">Asteroids show a ${sideName(s.opts.answer === 'def' ? 'term' : 'def').toLowerCase()}. Type the answer before they hit the ground.<br>Miss one and you lose a life — then retype the right answer to keep going.</p>${best ? `<p>High score: <b>${best}</b></p>` : ''}
+    stage.innerHTML = `<div class="card qcard center">${heroIc('comet')}<h2>Gravity</h2><p class="muted">Falling cards show a ${sideName(s.opts.answer === 'def' ? 'term' : 'def').toLowerCase()}. Type the answer before it reaches the bottom.<br>A miss shows the right answer: retype it to keep going. Three misses end the round.</p>${best ? `<p>Your best: <b>${best}</b></p>` : ''}
       <div class="row" style="justify-content:center">${['easy', 'medium', 'hard'].map(d => `<button class="btn ${d === 'medium' ? 'primary' : ''} big" data-d="${d}">${d[0].toUpperCase() + d.slice(1)}</button>`).join('')}</div></div>`;
     $$('[data-d]', stage).forEach(b => (b.onclick = () => play(b.dataset.d)));
   }
@@ -588,7 +588,7 @@ function viewGravity(s) {
       }
       gf.insertAdjacentHTML(
         'beforeend',
-        `<div class="gmsg">${heroIc(rec ? 'trophy' : 'comet', rec)}<h2 style="margin:4px 0">Game over</h2><div>The last answer was:</div><div class="okc">${nl(q.answer)}</div><div>Score <b>${score}</b> · Level ${level}${rec ? ' · <b>New high score!</b>' : ` · Best ${best}`}</div><div class="row" style="margin-top:16px;justify-content:center"><button class="btn primary" id="gAgain">Play again</button><button class="btn" id="gMenu">Change difficulty</button></div></div>`
+        `<div class="gmsg">${heroIc(rec ? 'check' : 'comet', rec)}<h2 style="margin:4px 0">Round over</h2><div>The last answer was:</div><div class="okc">${nl(q.answer)}</div><div>Score <b>${score}</b> · Level ${level}${rec ? ' · <b>New best</b>' : ` · Best ${best}`}</div><div class="row" style="margin-top:16px;justify-content:center"><button class="btn primary" id="gAgain">Go again</button><button class="btn" id="gMenu">Change difficulty</button></div></div>`
       );
       $('#gform').remove();
       $('#gAgain').onclick = () => play(diff);

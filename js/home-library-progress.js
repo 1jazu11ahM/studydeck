@@ -78,7 +78,7 @@ function setRow(s, noFolder) {
   const f = noFolder ? null : DB.folders.find(f => f.id === s.folder),
     p = pctOf(s),
     st = s.cards.some(c => c.right + c.wrong > 0);
-  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}${!st ? ' · not started' : isClosed(s) ? ' · mastered' : ''}</div></div>${st ? `<span class="lpct">${p}%</span>${miniRing(p)}` : ''}${chev}</a>`;
+  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}${!st ? ' · not started' : isClosed(s) ? ' · mastered' : p ? '' : ' · in progress'}</div></div>${st && p ? `<span class="lpct">${p}%</span>${miniRing(p)}` : ''}${chev}</a>`;
 }
 const recentSets = () =>
   [...DB.sets].sort((a, b) => Math.max(b.studied || 0, b.updated || 0) - Math.max(a.studied || 0, a.updated || 0));
@@ -91,16 +91,12 @@ function trainTarget() {
     return {
       href: '#/train',
       label: 'Start training',
-      sub: [
-        n ? `Review ${n} due card${n > 1 ? 's' : ''}${k > 1 ? ` from ${k} sets` : ''}` : '',
-        nw ? `${nw} new card${nw > 1 ? 's' : ''}` : '',
-      ]
+      sub: [n ? `${n} to review${k > 1 ? ` from ${k} sets` : ''}` : '', nw ? `${nw} new` : '']
         .filter(Boolean)
         .join(' · '),
     };
   }
-  if (waiting)
-    return { href: '#/train/more', label: 'Learn more', sub: `Today’s new cards are done · ${waiting} more waiting` };
+  if (waiting) return { href: '#/train/more', label: 'Learn more', sub: `New cards done · ${waiting} more waiting` };
   if (DB.sets.length)
     return {
       href: '#/test/' + recentSets()[0].id,
@@ -237,12 +233,6 @@ function masteryDonut() {
   return `<div class="viz"><svg width="150" height="150" viewBox="-75 -75 150 150" class="donut" role="img" aria-label="${m} mastered, ${l} learning, ${n} new"><circle r="${r}" fill="none" stroke-width="14" class="trk"/>${seg(m, 0, 'dm')}${seg(l, m, 'dl')}${seg(n, m + l, 'dn')}<text y="4" class="dv">${Math.round((m / T) * 100)}%</text><text y="24" class="dc">mastered</text></svg>
     <ul class="legend"><li><i class="dm"></i>Mastered <b>${m}</b></li><li><i class="dl"></i>Learning <b>${l}</b></li><li><i class="dn"></i>New <b>${n}</b></li></ul></div>`;
 }
-function goalRings() {
-  const d = Math.min(1, DB.daily.n / MISSION.daily),
-    w = Math.min(1, DB.weekly.n / MISSION.weekly);
-  return `<div class="viz"><svg width="150" height="150" viewBox="-75 -75 150 150" class="rings" role="img" aria-label="Daily goal ${DB.daily.n} of ${MISSION.daily}, weekly goal ${DB.weekly.n} of ${MISSION.weekly}"><g transform="rotate(-90)"><circle r="60" fill="none" stroke-width="13" class="t1"/>${arc(60, d, 'r1', 13)}<circle r="43" fill="none" stroke-width="13" class="t2"/>${arc(43, w, 'r2', 13)}</g></svg>
-    <ul class="legend"><li><i class="r1"></i>Today <b class="lv">${Math.min(DB.daily.n, MISSION.daily)}/${MISSION.daily}</b>${DB.daily.done ? ' ✓' : ''}</li><li><i class="r2"></i>Week <b class="lv">${Math.min(DB.weekly.n, MISSION.weekly)}/${MISSION.weekly}</b>${DB.weekly.done ? ' ✓' : ''}</li></ul></div>`;
-}
 function animateArcs() {
   requestAnimationFrame(() =>
     requestAnimationFrame(() => $$('[data-off]').forEach(c => (c.style.strokeDashoffset = c.dataset.off)))
@@ -284,7 +274,6 @@ function viewHome() {
     studied =
       DB.sets.some(x => x.cards.some(c => c.right + c.wrong > 0)) ||
       Object.values(DB.log || {}).some(e => e.r + e.w > 0 || e.s);
-  const pct = Math.min(100, Math.round((dn / MISSION.daily) * 100));
   app.innerHTML = `<div class="dash">
   <div class="dmain">
     <div class="hello"><div class="eyebrow">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 id="hello" data-lt="Home">${esc(greeting())}.</h1><p class="briefing">${brief}</p></div>
@@ -292,7 +281,7 @@ function viewHome() {
     ${
       DB.sets.length && studied
         ? `<section class="sec week"><div class="sec-h"><h2>This week</h2><a href="#/progress">Progress</a></div>
-      <div class="wstats"><span><b>${wd}</b> of 7 days</span><span><b>${wk}</b> correct</span>${st ? `<span><b>${st}</b>-day streak</span>` : ''}</div>${weekBars()}</section>`
+      ${wd ? `<div class="wstats"><span><b>${wd}</b> of 7 days</span><span><b>${wk}</b> correct</span>${st ? `<span><b>${st}</b>-day streak</span>` : ''}</div>${weekBars()}` : '<p class="muted sm">Nothing studied yet this week. Your days show up here as you go.</p>'}</section>`
         : ''
     }
     <section class="sec recent"><div class="sec-h"><h2>${studied ? 'Continue learning' : 'Try a starter set'}</h2>${DB.sets.length > 4 ? '<a href="#/library">See all</a>' : ''}</div>
@@ -301,8 +290,8 @@ function viewHome() {
   <aside class="dside">
     ${
       DB.sets.length
-        ? `<section class="goal card"><div class="goal-h"><h2>Daily goal</h2><span class="muted sm">${DB.daily.done ? 'Done' : pct + '%'}</span></div>
-      <div class="goal-b">${ringHtml(Math.min(dn, MISSION.daily), MISSION.daily, DB.daily.done)}<div class="goal-t"><b>${Math.min(dn, MISSION.daily)} of ${MISSION.daily}</b><span>correct answers today</span>${DB.daily.done ? '<span class="goal-ok">Goal reached</span>' : ''}</div></div></section>`
+        ? `<section class="goal card"><div class="goal-h"><h2>Daily goal</h2>${DB.daily.done ? '<span class="muted sm">Done</span>' : ''}</div>
+      <div class="goal-b">${ringHtml(Math.min(dn, MISSION.daily), MISSION.daily, DB.daily.done)}<div class="goal-t">${DB.daily.done ? '<b>Goal reached</b><span>Anything more is a bonus</span>' : `<b>${MISSION.daily - Math.min(dn, MISSION.daily)} to go</b><span>correct answers for today’s goal</span>`}<span class="muted sm">This week: ${Math.min(DB.weekly.n, MISSION.weekly)} of ${MISSION.weekly}</span></div></div></section>`
         : ''
     }
   </aside>
@@ -318,9 +307,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
   if (fid && !fold) return notFound();
   const sets = recentSets(),
     inF = fold ? sets.filter(x => x.folder === fold.id) : sets;
-  const lede = fold
-    ? `${esc(fold.name)} · ${inF.length} set${inF.length === 1 ? '' : 's'} · ${(k => k + ' term' + (k === 1 ? '' : 's'))(inF.reduce((n, x) => n + x.cards.length, 0))}`
-    : `${sets.length} set${sets.length === 1 ? '' : 's'} · ${DB.sets.reduce((n, x) => n + x.cards.length, 0)} terms`;
+  const lede = `${DB.sets.length} set${DB.sets.length === 1 ? '' : 's'} · ${DB.sets.reduce((n, x) => n + x.cards.length, 0)} terms`;
   app.innerHTML = `<div class="wrap">
   <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold ? inF : sets).length ? '<button class="btn" id="libSelect">Select</button>' : ''}<a class="btn" href="#/import${fold ? '/' + fold.id : ''}">Import</a><a class="btn primary" href="#/new${fold ? '/' + fold.id : ''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold ? `Search in ${esc(fold.name)}` : 'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
@@ -332,7 +319,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
     .join('')}<button class="chip" id="newFolder">+ Folder</button></div>
   ${
     fold
-      ? `<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><label class="btn sm factive" title="Start training takes new cards from active courses"><input type="checkbox" id="fActive" ${fold.active ? 'checked' : ''}> Active course</label>${
+      ? `<div class="fhead card"><div class="fhead-t"><h2>${esc(fold.name)}</h2><p class="muted sm">${inF.length} set${inF.length === 1 ? '' : 's'} · ${inF.reduce((n, x) => n + x.cards.length, 0)} terms${fold.active ? ' · Active course' : ''}</p></div><div class="fhead-a">${
           featureOn('folderTraining')
             ? (t =>
                 t.cards.length
@@ -342,7 +329,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
                 k ? `<a class="btn sm primary" id="fDue" href="#/review/fdue-${fold.id}">Review due (${k})</a>` : '')(
                 folderDueSet(fold.id).cards.length
               )
-        }<button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more', 22)}</button></div>`
+        }<button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more', 22)}</button></div></div>`
       : ''
   }
   <div id="libOut"></div></div>`;
@@ -526,29 +513,34 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
       DB.folders.push(f);
       save();
       location.hash = '#/folder/' + f.id;
+      toast('New sets and imports made here go into this folder');
     }
   };
   if (fold) bindFolderTools(fold);
 }
+/* Folder header: name, counts and Start training; everything else (Active course, Add existing set, Rename, Delete)
+   is in its ⋯ menu so the page stays calm. */
 function bindFolderTools(f) {
   const id = f.id;
-  $('#fActive').onchange = e => {
-    f.active = e.target.checked;
-    save();
-    toast(
-      f.active
-        ? 'Active: Start training takes new cards from this folder'
-        : 'Not active: no new cards from this folder (due reviews still come up)'
-    );
-  };
   $('#fMore').onclick = () => {
     modal(
-      `<h3>${esc(f.name)}</h3><div class="menu-list"><button class="btn" data-m="ren">${icon('pencil', 18)} Rename folder</button><button class="btn danger" data-m="del">${icon('trash', 18)} Delete folder</button></div>`
+      `<h3>${esc(f.name)}</h3><label class="opt"><span>Active course <span class="muted sm" style="display:block">Start training on Home takes new cards from this folder</span></span><input type="checkbox" id="fActive" ${f.active ? 'checked' : ''}></label><div class="menu-list" style="margin-top:12px"><button class="btn" data-m="add" id="addTo">${icon('folder', 18)} Add existing sets</button><button class="btn" data-m="ren">${icon('pencil', 18)} Rename folder</button><button class="btn danger" data-m="del">${icon('trash', 18)} Delete folder</button></div>`
     );
+    $('#fActive').onchange = e => {
+      f.active = e.target.checked;
+      save();
+      toast(
+        f.active
+          ? 'Active: Start training takes new cards from this folder'
+          : 'Not active: no new cards from this folder (due reviews still come up)'
+      );
+      viewLibrary('', id);
+    };
     $('.menu-list').onclick = async e => {
       const m = e.target.closest('[data-m]')?.dataset.m;
       if (!m) return;
       closeModal(true);
+      if (m === 'add') addSetsTo(f);
       if (m === 'ren') {
         const n = await askText('Rename folder', f.name);
         if (n) {
@@ -569,21 +561,22 @@ function bindFolderTools(f) {
       }
     };
   };
-  $('#addTo').onclick = () => {
-    const others = DB.sets.filter(x => x.folder !== id);
-    if (!others.length) return toast('All your sets are already in this folder');
-    modal(
-      `<h3>Add sets to “${esc(f.name)}”</h3><div class="col">${others.map(x => `<label class="opt"><span>${esc(x.title)} <span class="muted sm">(${x.cards.length})</span></span><input type="checkbox" value="${x.id}"></label>`).join('')}</div><div class="row end" style="margin-top:14px"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="mO">Add</button></div>`
-    );
-    $('#mC').onclick = () => closeModal();
-    $('#mO').onclick = () => {
-      $$('.modal-card input:checked').forEach(i => {
-        getSet(i.value).folder = id;
-      });
-      save();
-      closeModal(true);
-      viewLibrary('', id);
-    };
+}
+function addSetsTo(f) {
+  const id = f.id,
+    others = DB.sets.filter(x => x.folder !== id);
+  if (!others.length) return toast('All your sets are already in this folder');
+  modal(
+    `<h3>Add sets to “${esc(f.name)}”</h3><div class="col">${others.map(x => `<label class="opt"><span>${esc(x.title)} <span class="muted sm">(${x.cards.length})</span></span><input type="checkbox" value="${x.id}"></label>`).join('')}</div><div class="row end" style="margin-top:14px"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="mO">Add</button></div>`
+  );
+  $('#mC').onclick = () => closeModal();
+  $('#mO').onclick = () => {
+    $$('.modal-card input:checked').forEach(i => {
+      getSet(i.value).folder = id;
+    });
+    save();
+    closeModal(true);
+    viewLibrary('', id);
   };
 }
 /* Library "All": sets grouped by folder. The folder studied most recently comes first; sets inside are sorted by
@@ -670,7 +663,7 @@ function viewProgress() {
     );
   app.innerHTML = `<div class="wrap">
   <div class="page-h"><div><h1 data-lt="Progress">Progress</h1><p class="lede">${mastered} of ${total} cards mastered${streakNow() ? ` · ${streakNow()}-day streak` : ''}</p></div></div>
-  <div class="vizrow">${masteryDonut()}${goalRings()}</div>
+  <div class="vizrow one">${masteryDonut()}</div>
   <section class="sec"><div class="sec-h"><h2>Activity</h2></div><p class="chart-h">${act ? `${act} study day${act === 1 ? '' : 's'} in the last ${innerWidth > 760 ? '7' : '4'} months${ans ? `, ${Math.round((cor / ans) * 100)}% answered correctly` : ''}.` : 'Your study days will show up here after your first session.'}</p>${act ? heatmap() : ''}</section>
   ${
     rows.length

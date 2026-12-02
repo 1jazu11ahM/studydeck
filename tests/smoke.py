@@ -19,6 +19,10 @@ SEED = """(()=>{
   saveNow();
 })()"""
 
+OVERFLOW = """()=>{const W=innerWidth,clips=e=>{for(let p=e.parentElement;p&&p.id!=='app';p=p.parentElement){if(getComputedStyle(p).overflowX!=='visible')return true}return false};
+  return [...document.querySelectorAll('#app *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.height&&r.right>W+1&&!clips(e)})
+    .slice(0,3).map(e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\\s+/)[0]:'')+' +'+Math.round(e.getBoundingClientRect().right-W)+'px')}"""
+
 FAILS = []
 
 async def run(b, mobile):
@@ -45,6 +49,9 @@ async def run(b, mobile):
             FAILS.append(f"[{tag}] #/{h}: shows the 'We couldn't find that' page")
         if len(errs) > n:
             FAILS.append(f"[{tag}] #/{h}: {errs[n:][:2]}")
+        if mobile:  # nothing may stick out past the right edge of a phone screen (scrolling rows like the folder chips are fine)
+            out = await pg.evaluate(OVERFLOW)
+            if out: FAILS.append(f"[{tag}] #/{h}: sticks out past the screen edge: {out}")
         print(f"{'ok  ' if len(errs) == n else 'FAIL'} [{tag}] #/{h}", flush=True)
     logged = await pg.evaluate("typeof errorLog==='function'?errorLog().map(e=>e.kind+': '+e.msg):[]")
     if logged: FAILS.append(f"[{tag}] the app's own error log has entries: {logged[:3]}")

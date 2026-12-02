@@ -318,7 +318,7 @@ async def run_suite(b, mobile):
         if await tl.count() and await dl.count():
             await (tl.first.tap() if mobile else tl.first.click()); await (dl.first.tap() if mobile else dl.first.click()); await pg.wait_for_timeout(120)
     await pg.wait_for_timeout(500)
-    check(await pg.locator("text=Play again").count() == 1, P("match: solving every pair finishes the game"))
+    check(await pg.locator("text=Go again").count() == 1, P("match: solving every pair finishes the game"))
 
     # ---------- gravity: correct answers score, misses cost lives, game ends ----------
     await pg.evaluate("window.QC_TEST_SPEED=4")  # asteroids fall 4x faster in tests
@@ -331,7 +331,7 @@ async def run_suite(b, mobile):
     check("Score 0" not in sc, P(f"gravity: correct answers score points ({sc!r})"))
     ended = False
     for _ in range(240):
-        if await pg.locator("text=Play again").count(): ended = True; break
+        if await pg.locator("text=Go again").count(): ended = True; break
         if await pg.locator(".gmsg .okc").count():
             a_ = (await pg.locator(".gmsg .okc").last.inner_text()).strip()
             await pg.fill("#gin", a_); await pg.press("#gin", "Enter"); await pg.wait_for_timeout(400)

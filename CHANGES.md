@@ -3,6 +3,13 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-02 #24 — Edit set: one ⋯ per card (Move up/down, Question card, Image, Delete) instead of five tiny icons; question cards show a badge
+- 2026-12-02 #23 — Home and Progress say each number once: Daily goal shows what's left plus the weekly goal, This week has an empty state, Progress drops the duplicate goal rings
+- 2026-12-02 #22 — Library: a folder shows one header card (name, counts, Start training, ⋯ with Active course toggle, Add sets, Rename, Delete); set rows drop "0%" for "in progress"
+- 2026-12-02 #21 — Study focus mode on phones: while studying, the top bar and tab bar hide so the card gets the screen; options and study sounds are in the study bar's ⋯
+- 2026-12-02 #20 — Study words: the Games tab is now Drills, and Match/Gravity say Start, Go again, Round over and Your best instead of play/game words
+- 2026-12-02 #19 — Phone fixes: AI strictness no longer sticks out of its card, Start training line shortened ("10 to review · 20 new"); smoke test now fails if anything sticks out past a phone screen
+- 2026-12-02 #18 — Labelled PRs now merge themselves: a sweep every 10 minutes tests and merges them (PRs from Claude never started the Tests workflow); flaky ai_tutor test fixed
 - 2026-12-02 #17 — Updates show up on the next open: the offline helper always checks GitHub for new code instead of reusing the browser's copy for up to 10 minutes
 - 2026-12-02 #16 — Library on phones: folder chips are one row you swipe sideways (fades at the edges, open folder scrolled into view) instead of stacking into rows; the folder studied or edited most recently comes first
 - 2026-12-02 #15 — Folders no longer disappear on other devices after sync (a newer device used to upload an empty folder list); deleted folders stay deleted; sets whose folder was lost get a "Recovered folder"

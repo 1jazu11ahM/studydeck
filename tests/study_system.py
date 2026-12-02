@@ -34,7 +34,7 @@ async def main():
         check(t['due']==1 and t['first']=='Mean', f"due reviews come from every course, even inactive ones: {t}")
         check(t['nw']==3 and t['news']==['RIB','AD','NLRI'], f"new cards follow folder order, then set name (Lecture 01 before 02), then card order, capped at the daily default: {t['news']}")
         tt=await pg.evaluate("trainTarget()")
-        check(tt['href']=='#/train' and '1 due card' in tt['sub'] and '3 new cards' in tt['sub'], f"Start training opens the training session, not Learn: {tt}")
+        check(tt['href']=='#/train' and '1 to review' in tt['sub'] and '3 new' in tt['sub'], f"Start training opens the training session, not Learn: {tt}")
 
         # 2. no folder active: new cards come from recent sets instead of nothing
         n=await pg.evaluate("()=>{const a=DB.folders.map(f=>f.active);DB.folders.forEach(f=>f.active=false);const k=newPool().length;DB.folders.forEach((f,i)=>f.active=a[i]);return k}")
@@ -82,7 +82,7 @@ async def main():
         await pg.evaluate("location.hash='#/folder/fStat'"); await pg.wait_for_timeout(400)
         btn=await pg.evaluate("document.querySelector('#fTrain')?.getAttribute('href')||''")
         check(btn=="#/train/fStat", f"folder shows Start training for the folder: {btn}")
-        await pg.click("#fActive"); await pg.wait_for_timeout(100)
+        await pg.click("#fMore"); await pg.click("#fActive"); await pg.wait_for_timeout(100)
         check(await pg.evaluate("DB.folders.find(f=>f.id==='fStat').active===true"), "Active course toggle saves on the folder")
         await pg.evaluate("location.hash='#/review/fdue-fStat'"); await pg.wait_for_timeout(400)
         check(await pg.evaluate("!!document.querySelector('#fc')"), "folder review links (#/review/fdue-...) still open its due cards")

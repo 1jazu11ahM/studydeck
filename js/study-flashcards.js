@@ -1,7 +1,7 @@
 'use strict';
 /* ========== study shell ========== */
 function shell(s, title, fields, body) {
-  app.innerHTML = `<div class="shbar noprint"><a class="ico" href="#/set/${s.id}" title="Back to ${esc(s.title)}" aria-label="Back to ${esc(s.title)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="shtitle"><strong>${title}</strong><span>${esc(s.title)}</span></div><button class="ico" id="optBtn" title="Options" aria-label="Options">${icon('gear', 20)}</button></div>${body}`;
+  app.innerHTML = `<div class="shbar noprint"><a class="ico" href="#/set/${s.id}" title="Back to ${esc(s.title)}" aria-label="Back to ${esc(s.title)}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a><div class="shtitle"><strong>${title}</strong><span>${esc(s.title)}</span></div><button class="ico" id="optBtn" title="Options" aria-label="Options">${icon('more', 22)}</button></div>${body}`;
   $('#optBtn').onclick = () => {
     const nStar = s.cards.filter(c => c.starred).length;
     modal(`<h3>${title} options</h3>
@@ -9,6 +9,7 @@ function shell(s, title, fields, body) {
       ${fields.front ? '' : `<label class="opt"><span>Answer with</span><select id="oA"><option value="term">Term</option><option value="def">Definition</option><option value="both">Both</option></select></label>`}
       ${fields.written ? `<label class="opt"><span>Include written questions</span><input type="checkbox" id="oW"></label>` : ''}
       <label class="opt"><span>Study starred terms only <span class="muted sm">(${nStar} starred)</span></span><input type="checkbox" id="oS" ${nStar ? '' : 'disabled'}></label>
+      ${featureOn('studySounds') ? '<button class="btn" id="oSnd" style="margin-top:12px">Study sounds…</button>' : ''}
       <div class="row end" style="margin-top:16px"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="mO">Apply & restart</button></div>`);
     const o = s.opts;
     if ($('#oF')) $('#oF').value = o.front;
@@ -16,6 +17,11 @@ function shell(s, title, fields, body) {
     if ($('#oW')) $('#oW').checked = o.written;
     $('#oS').checked = o.starred && nStar > 0;
     $('#mC').onclick = () => closeModal();
+    if ($('#oSnd'))
+      $('#oSnd').onclick = () => {
+        closeModal(true);
+        ambPanel(); // the headphones button is hidden while studying on a phone
+      };
     $('#mO').onclick = () => {
       if ($('#oF')) o.front = $('#oF').value;
       if ($('#oA')) o.answer = $('#oA').value;
