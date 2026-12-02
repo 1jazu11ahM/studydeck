@@ -507,6 +507,12 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
     inp.focus();
     inp.setSelectionRange(q.length, q.length);
   }
+  {
+    // on phones the folder chips are one swipeable row: bring the open folder's chip into view
+    const row = $('#libChips'),
+      on = row.querySelector('.chip.on');
+    if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - 16;
+  }
   if ($('#libSelect')) $('#libSelect').onclick = () => setSelecting(!libSelecting);
   $('#newFolder').onclick = async () => {
     const n = await askText('New folder', '', 'e.g. INFR 2411U');
