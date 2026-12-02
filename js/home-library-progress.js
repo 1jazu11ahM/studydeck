@@ -78,7 +78,7 @@ function setRow(s, noFolder) {
   const f = noFolder ? null : DB.folders.find(f => f.id === s.folder),
     p = pctOf(s),
     st = s.cards.some(c => c.right + c.wrong > 0);
-  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}${!st ? ' · not started' : isClosed(s) ? ' · mastered' : ''}</div></div>${st ? `<span class="lpct">${p}%</span>${miniRing(p)}` : ''}${chev}</a>`;
+  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}${!st ? ' · not started' : isClosed(s) ? ' · mastered' : p ? '' : ' · in progress'}</div></div>${st && p ? `<span class="lpct">${p}%</span>${miniRing(p)}` : ''}${chev}</a>`;
 }
 const recentSets = () =>
   [...DB.sets].sort((a, b) => Math.max(b.studied || 0, b.updated || 0) - Math.max(a.studied || 0, a.updated || 0));
@@ -314,9 +314,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
   if (fid && !fold) return notFound();
   const sets = recentSets(),
     inF = fold ? sets.filter(x => x.folder === fold.id) : sets;
-  const lede = fold
-    ? `${esc(fold.name)} · ${inF.length} set${inF.length === 1 ? '' : 's'} · ${(k => k + ' term' + (k === 1 ? '' : 's'))(inF.reduce((n, x) => n + x.cards.length, 0))}`
-    : `${sets.length} set${sets.length === 1 ? '' : 's'} · ${DB.sets.reduce((n, x) => n + x.cards.length, 0)} terms`;
+  const lede = `${DB.sets.length} set${DB.sets.length === 1 ? '' : 's'} · ${DB.sets.reduce((n, x) => n + x.cards.length, 0)} terms`;
   app.innerHTML = `<div class="wrap">
   <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold ? inF : sets).length ? '<button class="btn" id="libSelect">Select</button>' : ''}<a class="btn" href="#/import${fold ? '/' + fold.id : ''}">Import</a><a class="btn primary" href="#/new${fold ? '/' + fold.id : ''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold ? `Search in ${esc(fold.name)}` : 'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
@@ -328,7 +326,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
     .join('')}<button class="chip" id="newFolder">+ Folder</button></div>
   ${
     fold
-      ? `<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><label class="btn sm factive" title="Start training takes new cards from active courses"><input type="checkbox" id="fActive" ${fold.active ? 'checked' : ''}> Active course</label>${
+      ? `<div class="fhead card"><div class="fhead-t"><h2>${esc(fold.name)}</h2><p class="muted sm">${inF.length} set${inF.length === 1 ? '' : 's'} · ${inF.reduce((n, x) => n + x.cards.length, 0)} terms${fold.active ? ' · Active course' : ''}</p></div><div class="fhead-a">${
           featureOn('folderTraining')
             ? (t =>
                 t.cards.length
@@ -338,7 +336,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
                 k ? `<a class="btn sm primary" id="fDue" href="#/review/fdue-${fold.id}">Review due (${k})</a>` : '')(
                 folderDueSet(fold.id).cards.length
               )
-        }<button class="btn sm" id="addTo">Add existing set</button><button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more', 22)}</button></div>`
+        }<button class="ico" id="fMore" title="Folder options" aria-label="Folder options">${icon('more', 22)}</button></div></div>`
       : ''
   }
   <div id="libOut"></div></div>`;
@@ -522,29 +520,34 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
       DB.folders.push(f);
       save();
       location.hash = '#/folder/' + f.id;
+      toast('New sets and imports made here go into this folder');
     }
   };
   if (fold) bindFolderTools(fold);
 }
+/* Folder header: name, counts and Start training; everything else (Active course, Add existing set, Rename, Delete)
+   is in its ⋯ menu so the page stays calm. */
 function bindFolderTools(f) {
   const id = f.id;
-  $('#fActive').onchange = e => {
-    f.active = e.target.checked;
-    save();
-    toast(
-      f.active
-        ? 'Active: Start training takes new cards from this folder'
-        : 'Not active: no new cards from this folder (due reviews still come up)'
-    );
-  };
   $('#fMore').onclick = () => {
     modal(
-      `<h3>${esc(f.name)}</h3><div class="menu-list"><button class="btn" data-m="ren">${icon('pencil', 18)} Rename folder</button><button class="btn danger" data-m="del">${icon('trash', 18)} Delete folder</button></div>`
+      `<h3>${esc(f.name)}</h3><label class="opt"><span>Active course <span class="muted sm" style="display:block">Start training on Home takes new cards from this folder</span></span><input type="checkbox" id="fActive" ${f.active ? 'checked' : ''}></label><div class="menu-list" style="margin-top:12px"><button class="btn" data-m="add" id="addTo">${icon('folder', 18)} Add existing sets</button><button class="btn" data-m="ren">${icon('pencil', 18)} Rename folder</button><button class="btn danger" data-m="del">${icon('trash', 18)} Delete folder</button></div>`
     );
+    $('#fActive').onchange = e => {
+      f.active = e.target.checked;
+      save();
+      toast(
+        f.active
+          ? 'Active: Start training takes new cards from this folder'
+          : 'Not active: no new cards from this folder (due reviews still come up)'
+      );
+      viewLibrary('', id);
+    };
     $('.menu-list').onclick = async e => {
       const m = e.target.closest('[data-m]')?.dataset.m;
       if (!m) return;
       closeModal(true);
+      if (m === 'add') addSetsTo(f);
       if (m === 'ren') {
         const n = await askText('Rename folder', f.name);
         if (n) {
@@ -565,21 +568,22 @@ function bindFolderTools(f) {
       }
     };
   };
-  $('#addTo').onclick = () => {
-    const others = DB.sets.filter(x => x.folder !== id);
-    if (!others.length) return toast('All your sets are already in this folder');
-    modal(
-      `<h3>Add sets to “${esc(f.name)}”</h3><div class="col">${others.map(x => `<label class="opt"><span>${esc(x.title)} <span class="muted sm">(${x.cards.length})</span></span><input type="checkbox" value="${x.id}"></label>`).join('')}</div><div class="row end" style="margin-top:14px"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="mO">Add</button></div>`
-    );
-    $('#mC').onclick = () => closeModal();
-    $('#mO').onclick = () => {
-      $$('.modal-card input:checked').forEach(i => {
-        getSet(i.value).folder = id;
-      });
-      save();
-      closeModal(true);
-      viewLibrary('', id);
-    };
+}
+function addSetsTo(f) {
+  const id = f.id,
+    others = DB.sets.filter(x => x.folder !== id);
+  if (!others.length) return toast('All your sets are already in this folder');
+  modal(
+    `<h3>Add sets to “${esc(f.name)}”</h3><div class="col">${others.map(x => `<label class="opt"><span>${esc(x.title)} <span class="muted sm">(${x.cards.length})</span></span><input type="checkbox" value="${x.id}"></label>`).join('')}</div><div class="row end" style="margin-top:14px"><button class="btn" id="mC">Cancel</button><button class="btn primary" id="mO">Add</button></div>`
+  );
+  $('#mC').onclick = () => closeModal();
+  $('#mO').onclick = () => {
+    $$('.modal-card input:checked').forEach(i => {
+      getSet(i.value).folder = id;
+    });
+    save();
+    closeModal(true);
+    viewLibrary('', id);
   };
 }
 /* Library "All": sets grouped by folder. The folder studied most recently comes first; sets inside are sorted by

@@ -5289,3 +5289,30 @@ html {
     top: calc(56px + env(safe-area-inset-top));
   }
 }
+/* Folder header card (Library → a folder): name and counts on the left, Start training and ⋯ on the right */
+.fhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 14px 16px;
+  margin: 6px 0 14px;
+}
+.fhead-t {
+  flex: 1;
+  min-width: 0;
+}
+.fhead-t h2 {
+  margin: 0;
+  font-size: var(--t-b, 17px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.fhead-t p {
+  margin: 2px 0 0;
+}
+.fhead-a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}

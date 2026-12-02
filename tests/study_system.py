@@ -82,7 +82,7 @@ async def main():
         await pg.evaluate("location.hash='#/folder/fStat'"); await pg.wait_for_timeout(400)
         btn=await pg.evaluate("document.querySelector('#fTrain')?.getAttribute('href')||''")
         check(btn=="#/train/fStat", f"folder shows Start training for the folder: {btn}")
-        await pg.click("#fActive"); await pg.wait_for_timeout(100)
+        await pg.click("#fMore"); await pg.click("#fActive"); await pg.wait_for_timeout(100)
         check(await pg.evaluate("DB.folders.find(f=>f.id==='fStat').active===true"), "Active course toggle saves on the folder")
         await pg.evaluate("location.hash='#/review/fdue-fStat'"); await pg.wait_for_timeout(400)
         check(await pg.evaluate("!!document.querySelector('#fc')"), "folder review links (#/review/fdue-...) still open its due cards")
