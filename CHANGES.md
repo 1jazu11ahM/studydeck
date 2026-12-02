@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-02 #23 — Home and Progress say each number once: Daily goal shows what's left plus the weekly goal, This week has an empty state, Progress drops the duplicate goal rings
 - 2026-12-02 #22 — Library: a folder shows one header card (name, counts, Start training, ⋯ with Active course toggle, Add sets, Rename, Delete); set rows drop "0%" for "in progress"
 - 2026-12-02 #21 — Study focus mode on phones: while studying, the top bar and tab bar hide so the card gets the screen; options and study sounds are in the study bar's ⋯
 - 2026-12-02 #20 — Study words: the Games tab is now Drills, and Match/Gravity say Start, Go again, Round over and Your best instead of play/game words
