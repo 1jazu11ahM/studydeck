@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-02 #21 — Study focus mode on phones: while studying, the top bar and tab bar hide so the card gets the screen; options and study sounds are in the study bar's ⋯
 - 2026-12-02 #20 — Study words: the Games tab is now Drills, and Match/Gravity say Start, Go again, Round over and Your best instead of play/game words
 - 2026-12-02 #19 — Phone fixes: AI strictness no longer sticks out of its card, Start training line shortened ("10 to review · 20 new"); smoke test now fails if anything sticks out past a phone screen
 - 2026-12-02 #18 — Labelled PRs now merge themselves: a sweep every 10 minutes tests and merges them (PRs from Claude never started the Tests workflow); flaky ai_tutor test fixed
