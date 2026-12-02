@@ -324,7 +324,12 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
   app.innerHTML = `<div class="wrap">
   <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold ? inF : sets).length ? '<button class="btn" id="libSelect">Select</button>' : ''}<a class="btn" href="#/import${fold ? '/' + fold.id : ''}">Import</a><a class="btn primary" href="#/new${fold ? '/' + fold.id : ''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold ? `Search in ${esc(fold.name)}` : 'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
-  <div class="chips" id="libChips"><a class="chip${fold ? '' : ' on'}" href="#/library">All</a>${DB.folders.map(f => `<a class="chip${fold && f.id === fold.id ? ' on' : ''}" href="#/folder/${f.id}">${esc(f.name)} <span class="muted">${DB.sets.filter(x => x.folder === f.id).length}</span></a>`).join('')}<button class="chip" id="newFolder">+ Folder</button></div>
+  <div class="chips" id="libChips"><a class="chip${fold ? '' : ' on'}" href="#/library">All</a>${folderOrder()
+    .map(
+      f =>
+        `<a class="chip${fold && f.id === fold.id ? ' on' : ''}" href="#/folder/${f.id}">${esc(f.name)} <span class="muted">${DB.sets.filter(x => x.folder === f.id).length}</span></a>`
+    )
+    .join('')}<button class="chip" id="newFolder">+ Folder</button></div>
   ${
     fold
       ? `<div class="ftools"><span class="muted sm">New sets and imports go into this folder.</span><label class="btn sm factive" title="Start training takes new cards from active courses"><input type="checkbox" id="fActive" ${fold.active ? 'checked' : ''}> Active course</label>${
@@ -583,6 +588,16 @@ function bindFolderTools(f) {
 }
 /* Library "All": sets grouped by folder. The folder studied most recently comes first; sets inside are sorted by
    name (numbers in order, so N2 comes before N10); sets with no folder go last. Folders can be collapsed (per device). */
+/* Folder chips: the folder you studied or edited most recently comes first (same order as the "All" groups);
+   empty folders go after, in the order you made them. */
+function folderOrder() {
+  const last = f =>
+    Math.max(0, ...DB.sets.filter(x => x.folder === f.id).map(x => Math.max(x.studied || 0, x.updated || 0)));
+  return DB.folders
+    .map((f, i) => ({ f, i, t: last(f) }))
+    .sort((a, b) => b.t - a.t || a.i - b.i)
+    .map(x => x.f);
+}
 function libCollapsed() {
   try {
     return JSON.parse(localStorage.getItem('qc_libCollapsed') || '{}') || {};
