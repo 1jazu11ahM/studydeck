@@ -76,7 +76,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   | `settings.js` | Profile page |
   | `sync.js` | Supabase sign-in and cloud sync (`SB_URL` is here) |
   | `boot.js` | Midnight skyline, theme, startup (`route()` is called last) |
-- `css/app.css` — all styles. It's the old design layers joined in order (headers `v2` … `v7` mark where each starts); later rules override earlier ones, so add new styles at the end or next to the rule you're changing.
+- `css/app.css` — all styles. It's the old design layers joined in order (headers `v2` … `v7` mark where each starts); later rules override earlier ones, so add new styles at the end or next to the rule you're changing. When you remove a feature, delete its CSS too (`tests/css_unused.py` checks).
 - Formatting: Prettier (`.prettierrc.json`). After editing, run `npx -y prettier@3 --write "js/*.js" css/app.css`.
 - `sw.js` — offline support. The page and `css/`/`js/` files are network-first, so updates show up right away. **When you add, rename or remove a file in `css/` or `js/`, add it to `SHELL` and bump `CACHE`** (`smoke.py` fails if `SHELL` is missing a file).
 - `supabase/functions/grade/index.ts` — the AI backend (above).
@@ -110,6 +110,7 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 | `debug_info.py` | error log, version, Copy debug info |
 | `folder_training.py` | Start training on a folder: only that folder's cards, shared daily limit and schedule, Learn more, back to folder |
 | `folder_sync.py` | folders survive cloud sync between devices (fake Supabase): no overwriting with an empty list, deletions stay, Recovered folder |
+| `css_unused.py` | no style rules left for classes/ids nothing uses (delete the rule when you remove a feature) |
 | `features.py` | every feature switch in `js/features.js` hides and restores its pages, buttons and links |
 | `ai_feedback.py` | AI feedback on typed answers |
 | `ai_tutor.py` | try again, explain more, mix-ups, mistake memory, strictness |
