@@ -5,43 +5,21 @@ function viewFolder(id) {
 }
 
 /* ========== set page ========== */
-let setSeg = 'learn';
-/* spaced repetition, drawn: cards move right each time you remember them */
-function memoryDiagram(s) {
-  const B = [
-    ['New', c => c.right + c.wrong === 0],
-    ['Learning', c => c.right + c.wrong > 0 && c.box <= 2],
-    ['Reviewing', c => c.box >= 3 && c.box <= 4],
-    ['Long-term', c => c.box >= 5],
-  ];
-  const n = B.map(([, f]) => s.cards.filter(f).length),
-    max = Math.max(1, ...n),
-    T = s.cards.length;
-  return `<div class="memd noprint" role="img" aria-label="${B.map(([l], i) => l + ' ' + n[i]).join(', ')}">${B.map(([l], i) => `${i ? '<span class="mar" aria-hidden="true"></span>' : ''}<div class="mcol m${i}"><div class="mbar"><i style="height:${n[i] ? Math.max(8, (n[i] / max) * 100) : 0}%"></i></div><b>${n[i]}</b><span>${l}</span></div>`).join('')}</div>
-  <p class="memcap noprint">${n[3] === T ? 'Every card is in long-term memory.' : 'Cards move right each time you remember them, and come back for review just before you’d forget.'}</p>`;
-}
+let setMore = false; // "Other ways to study" list open on the set page
 function viewSet(s) {
   const p = progress(s),
     due = dueCards(s).length,
     f = DB.folders.find(f => f.id === s.folder);
-  const MODES = {
-    learn: [
-      ['flash', 'cards', 'Flashcards', 'Flip through, or rate each card'],
-      ['learn', 'target', 'Learn', 'Adaptive rounds until you know it'],
-      ['review', 'clock', 'Review', due ? `${due} due now` : 'Spaced repetition'],
-    ],
-    practice: [
-      ['write', 'pencil', 'Write', 'Type the answers'],
-      ['test', 'test', 'Test', 'Practice exam with a score'],
-      ['sim', 'bolt', 'Timed exam', 'Beat the clock, no hints'],
-    ],
-    games: [
-      ['match', 'match', 'Match', 'Pair terms and definitions, timed'],
-      ['gravity', 'comet', 'Gravity', 'Speed drill: type before it lands'],
-    ],
-  };
-  for (const k in MODES) MODES[k] = MODES[k].filter(m => routeOn(m[0])); // study modes switched off in js/features.js
-  if (!MODES[setSeg]?.length) setSeg = 'learn';
+  const MODES = [
+    ['flash', 'cards', 'Flashcards', 'Flip through, or rate each card'],
+    ['learn', 'target', 'Learn', 'Adaptive rounds until you know it'],
+    ['review', 'clock', 'Review', due ? `${due} due now` : 'Spaced repetition'],
+    ['write', 'pencil', 'Write', 'Type the answers'],
+    ['test', 'test', 'Test', 'Practice exam with a score'],
+    ['sim', 'bolt', 'Timed exam', 'Beat the clock, no hints'],
+    ['match', 'match', 'Match', 'Pair terms and definitions, timed'],
+    ['gravity', 'comet', 'Gravity', 'Speed drill: type before it lands'],
+  ].filter(m => routeOn(m[0])); // study modes switched off in js/features.js
   const cl = isClosed(s),
     pct = s.cards.length ? Math.round((p.master / s.cards.length) * 100) : 0,
     unres = s.cards.filter(isUnresolved).length,
@@ -54,21 +32,21 @@ function viewSet(s) {
   <div class="sethead"><div class="setmeta">${f ? `<a href="#/folder/${f.id}">${esc(f.name)}</a> · ` : ''}${s.cards.length} term${s.cards.length === 1 ? '' : 's'}</div>
     <h1>${esc(s.title)}</h1>${s.desc ? `<p class="muted" style="margin:2px 0 0">${nl(s.desc)}</p>` : ''}
     </div>
-  ${s.cards.length ? memoryDiagram(s) : ''}
+  ${s.cards.length ? `<div class="setprog noprint"><div class="setprog-t"><span>${p.master} of ${s.cards.length} mastered</span>${due ? `<span class="muted">${due} due now</span>` : ''}</div>${barHtml(p)}</div>` : ''}
   <a class="studybig noprint" href="${s.cards.length ? contHref : '#/edit/' + s.id}">${icon(s.cards.length ? 'play' : 'pencil', 20)} ${!s.cards.length ? 'Add terms' : due ? 'Review due cards' : cl ? 'Take a practice test' : started ? 'Continue studying' : 'Start studying'}</a>
-  <div class="studysub noprint">${due ? `${due} card${due > 1 ? 's are' : ' is'} due now` : ''}</div>
   <div id="aiChk" class="noprint" data-set="${s.id}"></div>
-  <div class="seg noprint" role="tablist">${[
-    ['learn', 'Learn'],
-    ['practice', 'Practice'],
-    ['games', 'Drills'],
-  ]
-    .map(
-      ([k, l]) =>
-        `<button role="tab" data-seg="${k}" class="${setSeg === k ? 'on' : ''}${MODES[k].length ? '' : ' feature-off'}" aria-selected="${setSeg === k}">${l}</button>`
-    )
-    .join('')}</div>
-  <div class="card mlist noprint" id="mlist"></div>
+  ${
+    s.cards.length
+      ? `<div class="card mlist noprint"><button class="mrow" id="modesBtn" aria-expanded="${setMore}" aria-controls="mlist"><span class="mic">${icon('stack', 18)}</span><div class="lmain"><div class="lt">Other ways to study</div><div class="lm">${MODES.slice(
+          0,
+          4
+        )
+          .map(m => m[2])
+          .join(
+            ', '
+          )}…</div></div><span class="mchev">${chev}</span></button><div id="mlist"${setMore ? '' : ' hidden'}></div></div>`
+      : ''
+  }
   ${pl ? `<div class="gsec noprint"><span class="glabel">Exam plan</span><div class="card group"><label class="opt"><span>${pl.days === 0 ? 'Exam today' : `${pl.days} day${pl.days > 1 ? 's' : ''} to go`}<span class="muted sm" style="display:block">${pl.left ? `Master ${pl.per} a day · ${pl.done} done today` : 'Everything is mastered'}</span></span><input type="date" id="examD" value="${s.exam || ''}" min="${ymd()}" style="width:auto"></label></div></div>` : ''}
   <div class="sec-h" style="margin-top:34px"><h2>Terms</h2><select id="filt" style="width:auto" class="noprint"><option value="all">All</option><option value="starred">Starred</option><option value="new">${SW.new[0].toUpperCase() + SW.new.slice(1)}</option><option value="learn">${SW.learn[0].toUpperCase() + SW.learn.slice(1)}</option><option value="master">${SW.master[0].toUpperCase() + SW.master.slice(1)}</option></select></div>
   <div class="card terms" id="terms" style="padding:0"></div>
@@ -79,26 +57,17 @@ function viewSet(s) {
       : '';
   })()}
   </div>`;
-  const renderModes = () => {
-    $('#mlist').innerHTML = MODES[setSeg]
-      .map(
-        ([h, ic, n, d]) =>
-          `<a class="mrow" href="#/${h}/${s.id}"><span class="mic">${icon(ic, 18)}</span><div class="lmain"><div class="lt">${n}</div><div class="lm">${d}</div></div>${chev}</a>`
-      )
-      .join('');
-    $$('[data-seg]').forEach(b => {
-      b.classList.toggle('on', b.dataset.seg === setSeg);
-      b.setAttribute('aria-selected', b.dataset.seg === setSeg);
-    });
-  };
-  $$('[data-seg]').forEach(
-    b =>
-      (b.onclick = () => {
-        setSeg = b.dataset.seg;
-        renderModes();
-      })
-  );
-  renderModes();
+  if ($('#mlist')) {
+    $('#mlist').innerHTML = MODES.map(
+      ([h, ic, n, d]) =>
+        `<a class="mrow" href="#/${h}/${s.id}"><span class="mic">${icon(ic, 18)}</span><div class="lmain"><div class="lt">${n}</div><div class="lm">${d}</div></div>${chev}</a>`
+    ).join('');
+    $('#modesBtn').onclick = () => {
+      setMore = !setMore;
+      $('#mlist').hidden = !setMore;
+      $('#modesBtn').setAttribute('aria-expanded', setMore);
+    };
+  }
   const tag = {
     new: '',
     learn: `<span class="st-tag st-learn">${SW.learn}</span>`,

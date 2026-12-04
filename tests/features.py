@@ -35,16 +35,16 @@ async def main():
             await go(f"#/{route}/ft")
             check("couldn't find" in await pg.inner_text("#app"), f"{f} off: #/{route}/... doesn't open")
             await go("#/set/ft")
-            for seg in ["learn", "practice", "games"]:
-                if await pg.locator(f"[data-seg={seg}]").is_visible(): await pg.click(f"[data-seg={seg}]")
-                check(not await visible(f'#mlist a[href^="#/{route}/"]'), f"{f} off: not listed under {seg}")
+            await pg.evaluate("setMore=true"); await go("#/set/ft")
+            check(await visible('#mlist a') and not await visible(f'#mlist a[href^="#/{route}/"]'), f"{f} off: not listed under Other ways to study")
             await setf(f, True)
             await go(f"#/{route}/ft")
             check("couldn't find" not in await pg.inner_text("#app"), f"{f} back on: opens again")
         await setf("match", False); await setf("gravity", False); await go("#/set/ft")
-        check(not await visible("[data-seg=games]"), "Match and Gravity off: the Drills tab is hidden")
+        check(not await visible('#mlist a[href^="#/match/"]') and not await visible('#mlist a[href^="#/gravity/"]'), "Match and Gravity off: not listed")
         await setf("match", True); await setf("gravity", True); await go("#/set/ft")
-        check(await visible("[data-seg=games]"), "Match and Gravity back on: Drills tab is back")
+        check(await visible('#mlist a[href^="#/match/"]'), "Match and Gravity back on: listed again")
+        await pg.evaluate("setMore=false")
 
         # AI
         await pg.evaluate("sb={functions:{invoke:async()=>({data:{},error:null})}};user={id:'u1',email:'x@y.z'};DB.settings.ai=true")
