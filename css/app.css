@@ -4805,3 +4805,21 @@ body:not(.studying) #ambBtn:not(.amb-on, .amb-wait) {
   flex-wrap: nowrap;
   align-items: center;
 }
+/* Profile: Advanced settings fold away under one row */
+.advsum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.advsum::-webkit-details-marker {
+  display: none;
+}
+.advsum .chev {
+  transition: transform 0.2s;
+}
+#adv[open] .advsum .chev {
+  transform: rotate(90deg);
+}
