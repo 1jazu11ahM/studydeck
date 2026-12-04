@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-04 #26 — Simpler screens: set page is a progress line + one study button + "Other ways to study"; Learn shows one progress line; no theme button in the top bar, headphones only while studying; daily goal says each number once; Library has New set + ⋯ (Select, Import); Profile basics on top, the rest under Advanced
 - 2026-12-02 #25 — CSS clean-up: removed 95 unused style rules (~450 lines); new css_unused test stops leftovers building up; no visual change (checked with 120 before/after screenshots)
 - 2026-12-02 #24 — Edit set: one ⋯ per card (Move up/down, Question card, Image, Delete) instead of five tiny icons; question cards show a badge
 - 2026-12-02 #23 — Home and Progress say each number once: Daily goal shows what's left plus the weekly goal, This week has an empty state, Progress drops the duplicate goal rings

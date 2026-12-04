@@ -35,7 +35,7 @@ async def main():
         check(await pg.evaluate("errorLog().at(-1).msg") == "n49", "the newest error is last")
 
         # 3. Profile shows the version and the error count
-        await pg.evaluate("location.hash='#/settings'"); await pg.wait_for_selector("#sDebug")
+        await pg.evaluate("location.hash='#/settings'"); await pg.click("#adv summary"); await pg.wait_for_selector("#sDebug")
         txt = await pg.inner_text("#app")
         check("Updated " in txt and "unknown" not in txt.split("Updated ")[1][:12], f"version is shown: {txt.split('Version')[1][:40]!r}")
         check("30 errors recorded" in txt, "error count is shown")

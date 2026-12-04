@@ -64,7 +64,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   | `ui.js` | toasts, modals, icons, bulk import, AI check (harder multiple choice), share links |
   | `router.js` | `route()`, page depth/nav, `STUDY_MODES`, `notFound()` |
   | `home-library-progress.js` | Home dashboard, Library, Progress |
-  | `sets.js` | folder page, set page (study mode list, ⋯ menu), editor |
+  | `sets.js` | folder page, set page ("Other ways to study" list, ⋯ menu), editor |
   | `study-flashcards.js` | study shell, Flashcards and Review |
   | `ai-feedback.js` | shared question renderer, AI feedback on typed answers, Explain more |
   | `modes.js` | Learn, Write, Test, Match, Gravity |
@@ -94,6 +94,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 - Study vocabulary, not gaming words ("I'm here to study, not to play games").
 - Removed on purpose (Nov 30, 2026), don't bring back: XP, ranks, achievements, celebrations (confetti/bats, pop-up banners), daily quotes and reflection prompts, Learning Insight, the first-visit tour, Spell mode, read-aloud. Daily/weekly goals stay; every Midnight background is unlocked.
 - Study sounds are off by default (an option, no prompt). Standard fonts on study screens.
+- Simple and uncluttered (Dec 4, 2026): one obvious next step per screen, everything else one tap away under ⋯ or a fold-away row. Set page = progress line + one study button + "Other ways to study"; Learn shows one progress line; no theme button in the top bar (theme is in Profile); headphones only while studying; Library = New set + ⋯ (Select, Import); Profile basics on top, the rest under **Advanced** (`#adv`, tests click `#adv summary`). Don't add new buttons to top bars or new always-visible sections without asking.
 - Website and iPhone app stay in step.
 
 ## Tests

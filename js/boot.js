@@ -37,28 +37,6 @@ const mq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
   const t = DB.settings.theme || 'charcoal';
   document.documentElement.dataset.theme = t === 'system' ? (mq.matches ? 'dark' : 'light') : t;
-  themeBtnUpdate();
-}
-const isLight = () => document.documentElement.dataset.theme === 'light';
-function themeBtnUpdate() {
-  const b = document.getElementById('themeBtn');
-  if (!b) return;
-  const l = isLight();
-  b.innerHTML = lu(l ? 'moon' : 'sun', 19);
-  b.title = b.ariaLabel = l ? 'Switch to dark mode' : 'Switch to light mode';
-  b.setAttribute('aria-label', b.title);
-}
-function toggleTheme() {
-  if (isLight()) DB.settings.theme = DB.settings.darkTheme || 'charcoal';
-  else {
-    const t = DB.settings.theme;
-    DB.settings.darkTheme = t && t !== 'light' && t !== 'system' ? t : 'charcoal';
-    DB.settings.theme = 'light';
-  }
-  save();
-  applyTheme();
-  const sel = document.getElementById('sTheme');
-  if (sel) sel.value = DB.settings.theme;
 }
 mq.addEventListener?.('change', applyTheme);
 buildCity();
@@ -69,7 +47,6 @@ $('#ambBtn').onclick = () => {
   hideAmbHint();
   ambPanel();
 };
-$('#themeBtn').onclick = toggleTheme;
 ambAutostart();
 fixFolders();
 route();

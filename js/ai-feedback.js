@@ -108,7 +108,7 @@ function presentQ(stage, s, c, q, type, next, label = '', onAnswer) {
     }
   }
   stage.innerHTML = `<div class="card qcard">
-    <div class="row between"><span class="muted sm">${qHead(q) || (c.kind === 'q' ? 'Question' : sideName(q.pSide))}</span>${label ? `<span class="pill">${label}</span>` : ''}</div>
+    ${qHead(q) ? `<div class="muted sm">${qHead(q)}</div>` : ''}
     ${q.occ ? '' : `<div class="qtxt ${sizeCls(q.prompt)}">${c.kind === 'cloze' ? clozeHtml(c.raw, c.n, false) : nl(q.prompt) || '<span class="muted">(image)</span>'}</div>`}${qVisual(q)}
     <div class="muted sm qhint">${type !== 'mc' && typedSet(s) ? 'Type the exact answer' : qHint(q, type === 'mc')}</div>
     ${

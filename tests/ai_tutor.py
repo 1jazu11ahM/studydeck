@@ -80,6 +80,7 @@ async def main():
         await pg.screenshot(path="/tmp/ai2_detective.png",full_page=True)
         # ---- 5. strictness setting in Profile
         await pg.evaluate("location.hash='#/profile'"); await pg.wait_for_timeout(800)
+        await pg.click("#adv summary")  # strictness lives under Advanced
         check(await pg.input_value("#sAiS")=="strict", "Profile shows the strictness setting")
         await pg.select_option("#sAiS","lenient")
         check(await pg.evaluate("DB.settings.aiStrict")=="lenient", "changing it saves")

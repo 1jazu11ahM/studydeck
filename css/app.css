@@ -382,15 +382,6 @@ h3 {
   color: var(--muted);
   margin-top: 8px;
 }
-.legend.lp-legend {
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  font-size: 13px;
-  margin-top: 10px;
-}
 .dot {
   display: inline-block;
   width: 10px;
@@ -3206,7 +3197,6 @@ main {
 .choice,
 .chip,
 .mrow,
-.seg button,
 #tabbar a,
 .ico {
   transition:
@@ -3216,7 +3206,7 @@ main {
     color 0.15s,
     opacity 0.15s;
 }
-:is(.btn, .start, .lrow, .resume, .mode, .choice, .chip, .mrow, .seg button, #tabbar a, .ico):active:not(:disabled) {
+:is(.btn, .start, .lrow, .resume, .mode, .choice, .chip, .mrow, #tabbar a, .ico):active:not(:disabled) {
   transform: scale(0.97);
   transition-duration: 0.06s;
 }
@@ -3448,41 +3438,6 @@ a.opt:hover span {
 }
 .studybig:active {
   transform: scale(0.98);
-}
-.studysub {
-  text-align: center;
-  color: var(--muted);
-  font-size: var(--t-c);
-  margin-bottom: 26px;
-}
-.seg {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  padding: 2px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--muted) 16%, transparent);
-  margin-bottom: 10px;
-}
-.seg button {
-  font: inherit;
-  font-size: var(--t-s);
-  font-weight: 500;
-  padding: 7px 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-.seg button.on {
-  background: var(--card);
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
-  font-weight: 600;
-}
-[data-theme='charcoal'] .seg button.on {
-  background: #34363c;
 }
 .mlist {
   border-radius: 12px;
@@ -3959,85 +3914,6 @@ main {
   white-space: nowrap;
 }
 /* rank track */
-/* memory diagram (set page) */
-.memd {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  margin: var(--s3) 0 6px;
-  padding: var(--s3) var(--s3) var(--s2);
-  border-radius: 18px;
-  background: var(--card);
-  border: 1px solid var(--line);
-}
-.mcol {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-.mbar {
-  width: 100%;
-  max-width: 56px;
-  height: 84px;
-  display: flex;
-  align-items: flex-end;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--muted) 10%, transparent);
-  overflow: hidden;
-}
-.mbar i {
-  display: block;
-  width: 100%;
-  border-radius: 8px;
-  transition: height 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.m0 .mbar i {
-  background: color-mix(in srgb, var(--muted) 40%, transparent);
-}
-.m1 .mbar i {
-  background: color-mix(in srgb, var(--accent) 38%, transparent);
-}
-.m2 .mbar i {
-  background: color-mix(in srgb, var(--accent) 68%, transparent);
-}
-.m3 .mbar i {
-  background: var(--accent);
-}
-.mcol b {
-  font-size: var(--t-b);
-  font-variant-numeric: tabular-nums;
-  margin-top: 4px;
-}
-.mcol span {
-  font-size: var(--t-c);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-.mar {
-  align-self: center;
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid var(--line);
-  border-right: 2px solid var(--line);
-  transform: rotate(45deg);
-  margin-bottom: 46px;
-  flex: none;
-}
-.memcap {
-  color: var(--muted);
-  font-size: var(--t-c);
-  margin: 6px 4px 0;
-  text-align: center;
-}
-.studysub:empty {
-  display: none;
-}
 /* study screens: quiet chrome */
 .shbar {
   display: grid;
@@ -4093,20 +3969,6 @@ main {
   .wbars {
     gap: 6px;
   }
-  .memd {
-    padding: var(--s2);
-    gap: 2px;
-  }
-  .mar {
-    width: 7px;
-    height: 7px;
-  }
-  .mbar {
-    height: 64px;
-  }
-  .mar {
-    margin-bottom: 40px;
-  }
 }
 .wbars {
   height: 124px;
@@ -4136,9 +3998,6 @@ main {
 }
 .ttools .ico:hover {
   opacity: 1;
-}
-.mar {
-  border-color: color-mix(in srgb, var(--muted) 55%, transparent);
 }
 @media (max-width: 760px) {
   .terms .t {
@@ -4434,7 +4293,6 @@ html:not([data-theme]) {
   display: block;
   flex: none;
 }
-#themeBtn .lu,
 #ambBtn svg {
   margin: auto;
 }
@@ -4684,22 +4542,10 @@ html:not([data-theme]) {
   padding: 18px 20px;
   margin: 0;
 }
-.goal-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.goal-h h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
 .goal-b {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 12px;
 }
 .goal-b .ringg {
   width: 72px;
@@ -4894,4 +4740,86 @@ html {
     gap: 10px;
     margin-top: 0;
   }
+}
+/* set page: progress line and "Other ways to study" */
+.setprog {
+  margin: var(--s3) 0 0;
+}
+.setprog-t {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--t-s);
+  margin-bottom: 8px;
+}
+.setprog + .studybig {
+  margin-top: 14px;
+}
+.studybig {
+  margin-bottom: 14px;
+}
+#modesBtn {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+#modesBtn .mchev {
+  display: flex;
+  transition: transform 0.2s;
+}
+#modesBtn[aria-expanded='true'] {
+  border-bottom: 1px solid var(--line);
+}
+#modesBtn[aria-expanded='true'] .mchev {
+  transform: rotate(90deg);
+}
+/* Learn: one quiet progress line above the question */
+.lp {
+  margin: 12px 2px 14px;
+}
+.lp-t {
+  margin-bottom: 6px;
+}
+@media (max-width: 760px) {
+  .choice kbd {
+    display: none;
+  }
+}
+/* the headphones button only shows while studying, or while sounds are playing (Profile → Study sounds opens it too) */
+body:not(.studying) #ambBtn:not(.amb-on, .amb-wait) {
+  display: none;
+}
+/* Library: ⋯ (Select, Import) and New set sit beside the title, even on phones */
+.libacts {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.libacts [hidden] {
+  display: none !important;
+}
+.page-h:has(.libacts) {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+/* Profile: Advanced settings fold away under one row */
+.advsum {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.advsum::-webkit-details-marker {
+  display: none;
+}
+.advsum .chev {
+  transition: transform 0.2s;
+}
+#adv[open] .advsum .chev {
+  transform: rotate(90deg);
 }

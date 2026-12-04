@@ -9,19 +9,13 @@ function viewLearn(s) {
     roundN = 0,
     queue = [],
     results = [];
-  shell(
-    s,
-    'Learn',
-    { written: true },
-    `<div class="card" style="margin-top:12px" id="lp"></div><div id="stage"></div>`
-  );
+  shell(s, 'Learn', { written: true }, `<div class="lp" id="lp"></div><div id="stage"></div>`);
   const stage = $('#stage');
   function prog() {
     const n = [0, 0, 0];
     cards.forEach(c => n[lvl.get(c.id)]++);
     const p = { new: n[0], learn: n[1], master: n[2] };
-    $('#lp').innerHTML =
-      `<div class="row between sm"><b>Round ${roundN || 1}</b><span class="muted">${n[2]} / ${cards.length} learned</span></div>${barHtml(p, true)}<div class="row legend lp-legend"><span><i class="dot b-new"></i>New ${n[0]}</span><span><i class="dot b-learn"></i>Learning ${n[1]}</span><span><i class="dot b-master"></i>Learned ${n[2]}</span></div>`;
+    $('#lp').innerHTML = `<div class="lp-t muted sm">${n[2]} of ${cards.length} learned</div>${barHtml(p)}`;
   }
   function nextRound() {
     const left = order.filter(c => lvl.get(c.id) < 2);
