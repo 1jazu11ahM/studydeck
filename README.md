@@ -6,14 +6,15 @@ A free flashcard and study app, a Quizlet alternative, built with plain HTML, CS
 
 ## How it's organised
 
-Four pages. On computers and tablets there's a slim sidebar on the left (labels on wide screens, icons only on narrower ones), with the light/dark switch and study sounds at the bottom. On phones there's a compact bar at the top and a tab bar at the bottom; while you study, both hide (focus mode) and the study bar's ⋯ holds the options and study sounds.
+Four pages. On computers and tablets there's a slim sidebar on the left (labels on wide screens, icons only on narrower ones), with study sounds at the bottom while you study. On phones there's a compact bar at the top and a tab bar at the bottom; while you study, both hide (focus mode) and the study bar's ⋯ holds the options and study sounds.
 
 - **Home (dashboard):** two columns on wide screens, one on phones.
   - **Main:** the date and a greeting; one **Start training** button that picks what to study next (due reviews first, then the set you're learning) and shows how many cards are due; **This week** (days studied, correct answers, streak, and a 7-day chart where hovering or focusing a day shows its numbers); **Continue learning**, your recent sets with their mastery percentage. The set you studied last reopens the mode you were in.
-  - **Side:** **Daily goal** (correct answers today out of 25).
-- **Library:** all sets and folders, search across every term, **New set** and **Import**. Each folder (course) has **Start training** for just that folder's due and new cards (it shares the daily new-card limit), and an **Active course** switch for where Home's Start training takes new cards from.
+  - **Side:** **Daily goal**: a ring with today's correct answers out of 25, and one line with what's left and the weekly goal.
+- **Library:** all sets and folders, search across every term, a **New set** button, and a ⋯ menu with **Select sets** (to delete several) and **Import**. Each folder (course) has **Start training** for just that folder's due and new cards (it shares the daily new-card limit), and an **Active course** switch for where Home's Start training takes new cards from.
 - **Progress:** a mastery donut, daily and weekly goal rings, an activity grid, and anything that needs attention.
-- **Profile:** sign-in and sync, theme, study sounds, haptics, backup and restore, and help (version and debug info).
+- **Profile:** the basics on top (name, theme, study sounds, AI feedback, new cards per day, backup and restore). Everything else (AI strictness, memory target, highlighting, haptics, version, debug info, backgrounds, keyboard shortcuts) is folded under **Advanced**.
+- **Set page:** the title, one progress line (mastered out of total), one big study button, and **Other ways to study**, which opens the full list of study modes. Then the terms.
 
 ## Study modes
 
@@ -28,7 +29,7 @@ Four pages. On computers and tablets there's a slim sidebar on the left (labels 
 | Match | Pair terms and definitions against the clock. |
 | Gravity | Type the answer before the asteroid lands. |
 
-**How scheduling works:** QuizCraft uses **FSRS**, the same scheduler modern Anki uses. For every card it tracks how strong the memory is (stability) and how hard the card is for you (difficulty), then schedules the next review for the day you'd have about a 90% chance of still remembering it. Getting a card right on time spreads reviews out (roughly 3, 11, 35, 100 and 270 days). Missing one brings it back the same day. You can change the 90% target in Profile → Memory target: higher means more reviews and less forgetting. The set page still shows the simple diagram (New → Learning → Reviewing → Long-term), worked out from each card's memory strength.
+**How scheduling works:** QuizCraft uses **FSRS**, the same scheduler modern Anki uses. For every card it tracks how strong the memory is (stability) and how hard the card is for you (difficulty), then schedules the next review for the day you'd have about a 90% chance of still remembering it. Getting a card right on time spreads reviews out (roughly 3, 11, 35, 100 and 270 days). Missing one brings it back the same day. You can change the 90% target in Profile → Memory target: higher means more reviews and less forgetting. The set page shows how many cards are mastered.
 
 ## AI feedback on typed answers
 
@@ -72,7 +73,7 @@ Multiple-choice and true/false questions (Learn, Test, Timed exam) use wrong opt
 - **Goals:** a daily goal of 25 correct answers and a weekly goal of 150.
 - **Weak spots:** a report across every set, plus a practice session for the cards you keep missing.
 - **Keyboard shortcuts** on computers and **haptics** on phones.
-- **Study sounds:** real recordings of rain, a fireplace and a café, plus thunder and a soft hum, each with its own slider. Five ready-made mixes (Rainy night, Fireside, Coffee shop, Cozy café, Deep focus), and you can save up to six of your own. They fade in and out, download only when first played (about 2 MB in total) and then work offline. They're off by default; turn them on with the headphones button. Recordings are public domain; see [`sounds/CREDITS.md`](sounds/CREDITS.md).
+- **Study sounds:** real recordings of rain, a fireplace and a café, plus thunder and a soft hum, each with its own slider. Five ready-made mixes (Rainy night, Fireside, Coffee shop, Cozy café, Deep focus), and you can save up to six of your own. They fade in and out, download only when first played (about 2 MB in total) and then work offline. They're off by default; turn them on in Profile → Study sounds, or with the headphones button that shows while you study. Recordings are public domain; see [`sounds/CREDITS.md`](sounds/CREDITS.md).
 - **Themes:** Charcoal (default), Midnight city (animated, with several backgrounds to pick from in Profile), Dark, Light, or Match my device.
 
 ## Getting started
