@@ -59,7 +59,12 @@ async def main():
         await setf("studySounds", False); await go("#/settings")
         check(not await visible("#ambBtn") and not await visible("#sAmb"), "studySounds off: headphones button and setting hidden")
         await setf("studySounds", True); await go("#/settings")
-        check(await visible("#ambBtn") and await visible("#sAmb"), "studySounds back on: shown again")
+        check(await visible("#sAmb"), "studySounds back on: setting shown again")
+        await go("#/flash/ft")
+        check(await visible("#ambBtn"), "studySounds back on: headphones button shown while studying")
+        await setf("studySounds", False); await go("#/flash/ft")
+        check(not await visible("#ambBtn"), "studySounds off: no headphones button while studying")
+        await setf("studySounds", True)
 
         # backgrounds
         await setf("backgrounds", False); await go("#/settings")

@@ -4293,7 +4293,6 @@ html:not([data-theme]) {
   display: block;
   flex: none;
 }
-#themeBtn .lu,
 #ambBtn svg {
   margin: auto;
 }
@@ -4800,4 +4799,8 @@ html {
   .choice kbd {
     display: none;
   }
+}
+/* the headphones button only shows while studying, or while sounds are playing (Profile → Study sounds opens it too) */
+body:not(.studying) #ambBtn:not(.amb-on, .amb-wait) {
+  display: none;
 }

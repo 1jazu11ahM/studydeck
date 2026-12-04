@@ -136,11 +136,11 @@ function buildNav() {
   if (lg) document.querySelector('#side .slogo').innerHTML = lg.innerHTML;
 }
 buildNav();
-// one set of tool buttons (theme + sound): in the sidebar on wider screens, in the top bar on phones
+// the study sounds button: in the sidebar on wider screens, in the top bar on phones
 const SIDE_MQ = matchMedia('(min-width:761px)');
 function placeTools() {
   const host = SIDE_MQ.matches ? document.getElementById('sideTools') : document.querySelector('.top .tools');
-  ['themeBtn', 'ambBtn'].forEach(id => {
+  ['ambBtn'].forEach(id => {
     const b = document.getElementById(id);
     if (b && b.parentElement !== host) host.appendChild(b);
   });
