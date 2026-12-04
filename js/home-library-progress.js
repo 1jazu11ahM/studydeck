@@ -285,13 +285,12 @@ function viewHome() {
         : ''
     }
     <section class="sec recent"><div class="sec-h"><h2>${studied ? 'Continue learning' : 'Try a starter set'}</h2>${DB.sets.length > 4 ? '<a href="#/library">See all</a>' : ''}</div>
-    ${recent.length ? `<div class="list">${recent.map(x => (L && ci && x.id === L.id && ci.href !== go.href ? resumeRow(x, ci, L) : setRow(x))).join('')}</div>` : `<p class="muted">No sets yet. <a href="#/new" style="color:var(--accent)">Create one</a> or <a href="#/import" style="color:var(--accent)">import from Quizlet or Anki</a>.</p>`}</section>
+    ${recent.length ? `<div class="list">${recent.map(x => (L && ci && x.id === L.id && ci.href !== go.href ? resumeRow(x, ci, L) : setRow(x))).join('')}</div>` : `<p class="muted">No sets yet. <a href="#/new" style="color:var(--accent)">Create one</a> or <a href="#/import" style="color:var(--accent)">import from Quizlet</a>.</p>`}</section>
   </div>
   <aside class="dside">
     ${
       DB.sets.length
-        ? `<section class="goal card"><div class="goal-h"><h2>Daily goal</h2>${DB.daily.done ? '<span class="muted sm">Done</span>' : ''}</div>
-      <div class="goal-b">${ringHtml(Math.min(dn, MISSION.daily), MISSION.daily, DB.daily.done)}<div class="goal-t">${DB.daily.done ? '<b>Goal reached</b><span>Anything more is a bonus</span>' : `<b>${MISSION.daily - Math.min(dn, MISSION.daily)} to go</b><span>correct answers for today’s goal</span>`}<span class="muted sm">This week: ${Math.min(DB.weekly.n, MISSION.weekly)} of ${MISSION.weekly}</span></div></div></section>`
+        ? `<section class="goal card"><div class="goal-b">${ringHtml(Math.min(dn, MISSION.daily), MISSION.daily, DB.daily.done)}<div class="goal-t"><b>${DB.daily.done ? 'Daily goal reached' : 'Daily goal'}</b><span>${DB.daily.done ? 'Anything more is a bonus' : `${MISSION.daily - Math.min(dn, MISSION.daily)} to go`} · ${Math.min(DB.weekly.n, MISSION.weekly)} of ${MISSION.weekly} this week</span></div></div></section>`
         : ''
     }
   </aside>

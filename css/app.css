@@ -4542,22 +4542,10 @@ html:not([data-theme]) {
   padding: 18px 20px;
   margin: 0;
 }
-.goal-h {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.goal-h h2 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-}
 .goal-b {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-top: 12px;
 }
 .goal-b .ringg {
   width: 72px;
