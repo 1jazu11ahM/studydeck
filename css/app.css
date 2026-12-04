@@ -4792,3 +4792,16 @@ html {
 body:not(.studying) #ambBtn:not(.amb-on, .amb-wait) {
   display: none;
 }
+/* Library: ⋯ (Select, Import) and New set sit beside the title, even on phones */
+.libacts {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.libacts [hidden] {
+  display: none !important;
+}
+.page-h:has(.libacts) {
+  flex-wrap: nowrap;
+  align-items: center;
+}

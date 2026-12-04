@@ -308,7 +308,7 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
     inF = fold ? sets.filter(x => x.folder === fold.id) : sets;
   const lede = `${DB.sets.length} set${DB.sets.length === 1 ? '' : 's'} · ${DB.sets.reduce((n, x) => n + x.cards.length, 0)} terms`;
   app.innerHTML = `<div class="wrap">
-  <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row">${(fold ? inF : sets).length ? '<button class="btn" id="libSelect">Select</button>' : ''}<a class="btn" href="#/import${fold ? '/' + fold.id : ''}">Import</a><a class="btn primary" href="#/new${fold ? '/' + fold.id : ''}">New set</a></div></div>
+  <div class="page-h"><div><h1 data-lt="Library">Library</h1><p class="lede">${lede}</p></div><div class="row libacts"><button class="ico" id="libMore" title="More" aria-label="More actions">${icon('more', 24)}</button><button class="btn" id="libSelect" hidden>Done</button><a class="btn primary" id="libNew" href="#/new${fold ? '/' + fold.id : ''}">New set</a></div></div>
   <div class="lsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="libQ" type="search" placeholder="${fold ? `Search in ${esc(fold.name)}` : 'Search sets and terms'}" aria-label="Search sets and terms" value="${esc(q)}"></div>
   <div class="chips" id="libChips"><a class="chip${fold ? '' : ' on'}" href="#/library">All</a>${folderOrder()
     .map(
@@ -376,7 +376,10 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
   const visibleIds = () => $$('#libOut .lrow[data-sid]').map(r => r.dataset.sid);
   const paintSel = () => {
     app.classList.toggle('selecting', libSelecting);
-    $('#libSelect') && ($('#libSelect').textContent = libSelecting ? 'Done' : 'Select');
+    if ($('#libSelect')) {
+      $('#libSelect').hidden = !libSelecting;
+      $('#libMore').hidden = $('#libNew').hidden = libSelecting;
+    }
     $$('#libOut .lrow[data-sid]').forEach(r => {
       const on = libSel.has(r.dataset.sid);
       r.classList.toggle('sel', on);
@@ -504,7 +507,20 @@ function viewLibrary(q = '', fid = '', keepSel = false) {
       on = row.querySelector('.chip.on');
     if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - row.offsetLeft - 16;
   }
-  if ($('#libSelect')) $('#libSelect').onclick = () => setSelecting(!libSelecting);
+  if ($('#libSelect')) $('#libSelect').onclick = () => setSelecting(false);
+  $('#libMore').onclick = () => {
+    const hasSets = (fold ? inF : sets).length;
+    modal(`<h3>Library</h3><div class="menu-list">
+      ${hasSets ? `<button class="btn" data-m="select">${icon('check', 18)} Select sets</button>` : ''}
+      <button class="btn" data-m="import">${icon('doc', 18)} Import from Quizlet, Word or Excel</button></div>`);
+    $('.menu-list').onclick = e => {
+      const m = e.target.closest('[data-m]')?.dataset.m;
+      if (!m) return;
+      closeModal();
+      if (m === 'select') setSelecting(true);
+      else location.hash = '#/import' + (fold ? '/' + fold.id : '');
+    };
+  };
   $('#newFolder').onclick = async () => {
     const n = await askText('New folder', '', 'e.g. INFR 2411U');
     if (n) {
