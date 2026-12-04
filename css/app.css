@@ -382,15 +382,6 @@ h3 {
   color: var(--muted);
   margin-top: 8px;
 }
-.legend.lp-legend {
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  font-size: 13px;
-  margin-top: 10px;
-}
 .dot {
   display: inline-block;
   width: 10px;
@@ -4797,4 +4788,16 @@ html {
 }
 #modesBtn[aria-expanded='true'] .mchev {
   transform: rotate(90deg);
+}
+/* Learn: one quiet progress line above the question */
+.lp {
+  margin: 12px 2px 14px;
+}
+.lp-t {
+  margin-bottom: 6px;
+}
+@media (max-width: 760px) {
+  .choice kbd {
+    display: none;
+  }
 }
