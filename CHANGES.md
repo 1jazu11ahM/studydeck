@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-10 #28 — Fix: signing in no longer switches the look back to Charcoal (old cloud settings said theme: charcoal; they now move to Night once)
 - 2026-12-10 #27 — Night look is the new default: #191919 background, light pill buttons, icon-only phone tab bar with a grey pill, 22 px titles, serif greeting, Hanken Grotesk + Source Serif 4 fonts (in fonts/); Charcoal & gold still in Profile → Theme
 - 2026-12-04 #26 — Simpler screens: set page is a progress line + one study button + "Other ways to study"; Learn shows one progress line; no theme button in the top bar, headphones only while studying; daily goal says each number once; Library has New set + ⋯ (Select, Import); Profile basics on top, the rest under Advanced
 - 2026-12-02 #25 — CSS clean-up: removed 95 unused style rules (~450 lines); new css_unused test stops leftovers building up; no visual change (checked with 120 before/after screenshots)
