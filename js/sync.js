@@ -147,12 +147,9 @@ async function sync() {
               delete ds.theme;
               delete ds.themeV3;
             }
-            // settings saved before Night became the default (Dec 10, 2026) still say Charcoal: move them to Night once,
+            // settings saved before Dec 10, 2026 can name a look that's gone (Charcoal, Dark, Light): move them over once,
             // the same way core.js does for this device, so a cloud copy can't switch the look back
-            if (!ds.themeV5) {
-              if (ds.theme === 'charcoal') ds.theme = 'night';
-              ds.themeV5 = 1;
-            }
+            if ('theme' in ds) fixTheme(ds);
             DB.settings = Object.assign(DB.settings, ds);
           }
           mergeProg(d);

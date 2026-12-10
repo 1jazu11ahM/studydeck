@@ -53,6 +53,14 @@ async def run(b, mobile):
             out = await pg.evaluate(OVERFLOW)
             if out: FAILS.append(f"[{tag}] #/{h}: sticks out past the screen edge: {out}")
         print(f"{'ok  ' if len(errs) == n else 'FAIL'} [{tag}] #/{h}", flush=True)
+    # the other two looks: Light (Match my device, phone in light mode) and Midnight city
+    await pg.emulate_media(color_scheme="light")
+    for th, want in [("system", "theme=light scene=no"), ("midnight", "theme=night scene=yes")]:
+        await pg.evaluate(f"()=>{{DB.settings.theme='{th}';applyTheme();location.hash='#/set/smoke'}}"); await pg.wait_for_timeout(150)
+        got = await pg.evaluate("()=>{const h=document.documentElement,sc=getComputedStyle(document.getElementById('scene')).display;return 'theme='+h.dataset.theme+' scene='+(('scene' in h.dataset)&&sc!=='none'?'yes':'no')}")
+        if got != want: FAILS.append(f"[{tag}] theme {th}: expected {want}, got {got}")
+        print(f"{'ok  ' if got == want else 'FAIL'} [{tag}] theme {th}: {got}", flush=True)
+    await pg.evaluate("()=>{DB.settings.theme='night';applyTheme()}")
     logged = await pg.evaluate("typeof errorLog==='function'?errorLog().map(e=>e.kind+': '+e.msg):[]")
     if logged: FAILS.append(f"[{tag}] the app's own error log has entries: {logged[:3]}")
     await ctx.close()

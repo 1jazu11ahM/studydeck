@@ -243,6 +243,7 @@ function blank() {
       themeV3: 1,
       themeV4: 1,
       themeV5: 1,
+      themeV6: 1,
       vocab: true,
       vision: true,
       env: 'city',
@@ -338,11 +339,17 @@ if (!DB.settings.themeV4) {
   DB.settings.theme = 'charcoal';
   DB.settings.themeV3 = DB.settings.themeV4 = 1;
 }
-if (!DB.settings.themeV5) {
-  // Dec 10, 2026: Night became the default look; Charcoal & gold stays in Profile → Theme
-  if (DB.settings.theme === 'charcoal') DB.settings.theme = 'night';
-  DB.settings.themeV5 = 1;
+// Dec 10, 2026: only three looks are left (night, system, midnight). Older choices move over once:
+// Charcoal & gold and Dark → Night, Light → Match my device. sync.js runs this on settings from the cloud too.
+function fixTheme(s) {
+  if (!s.themeV6) {
+    s.theme = { charcoal: 'night', dark: 'night', light: 'system' }[s.theme] || s.theme;
+    if (!['night', 'system', 'midnight'].includes(s.theme)) s.theme = 'night';
+    s.themeV5 = s.themeV6 = 1;
+  }
+  return s;
 }
+fixTheme(DB.settings);
 if (DB.settings.vocab === undefined) DB.settings.vocab = true;
 if (!DB.settings.env) DB.settings.env = 'city';
 if (!DB.settings.amb) DB.settings.amb = { rain: 0.5, thunder: 0.6, hum: 0.15 };

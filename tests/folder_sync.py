@@ -1,6 +1,6 @@
 """Folders survive cloud sync between devices: a device that signs in (or studied) after another device made folders
 must keep those folders, not upload an empty list over them. Deleted folders stay deleted, and sets whose folder was
-lost get a "Recovered folder". Old cloud settings (theme: charcoal) move to Night instead of switching the look back. Uses a fake Supabase in the page, so nothing goes to the real cloud."""
+lost get a "Recovered folder". Old cloud settings that name a removed look (Charcoal, Dark, Light) move to Night / Match my device instead of switching the look back. Uses a fake Supabase in the page, so nothing goes to the real cloud."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 
@@ -71,8 +71,14 @@ async def main():
         await pg.evaluate("""()=>{DB.settings.theme='night';DB._metaM=0;SY={};
           const m=CLOUD.meta;m.updated_at=Date.now()+864e5;m.data.settings={theme:'charcoal',themeV2:1,themeV3:1,themeV4:1}}""")
         await pg.evaluate("sync()"); await pg.wait_for_function("()=>!inSync")
-        t = await pg.evaluate("()=>[DB.settings.theme,document.documentElement.dataset.look||'']")
+        t = await pg.evaluate("()=>[DB.settings.theme,document.documentElement.dataset.theme]")
         check(t == ["night", "night"], f"an old cloud copy that says Charcoal keeps the Night look: {t}")
+        # the looks that were removed move over once: Dark → Night, Light → Match my device
+        for old_t, want in [("dark", "night"), ("light", "system"), ("midnight", "midnight")]:
+            await pg.evaluate(f"()=>{{DB._metaM=0;SY={{}};const m=CLOUD.meta;m.updated_at=Date.now()+864e5+Math.random()*1e3;m.data.settings={{theme:'{old_t}',themeV4:1}}}}")
+            await pg.evaluate("sync()"); await pg.wait_for_function("()=>!inSync")
+            got = await pg.evaluate("DB.settings.theme")
+            check(got == want, f"an old cloud copy that says {old_t} becomes {want}: {got}")
 
         check(not errs, f"no page errors: {errs}")
         await b.close()

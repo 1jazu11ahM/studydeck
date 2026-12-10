@@ -23,7 +23,7 @@ function viewSettings() {
   <div class="page-h"><div class="prof"><span class="avatar">${firstName() ? esc(nm[0].toUpperCase()) : `<svg width="28" height="18" viewBox="0 0 64 40" aria-hidden="true"><path d="${BAT_PATH}" fill="currentColor"/></svg>`}</span><div><h1 data-lt="Profile" style="font-size:var(--t-2)">${esc(DB.settings.name || (user && (user.user_metadata?.full_name || user.user_metadata?.name)) || 'Profile')}</h1><div class="muted sm" id="syncStat">${esc(syncLineText())}</div></div></div>${sb ? `<button class="btn ${user ? '' : 'primary'}" id="acctBtn">${user ? 'Account & sync' : 'Sign in to sync'}</button>` : ''}</div>
   <div class="gsec" style="margin-top:6px"><span class="glabel">General</span><div class="card group">
     <label class="opt"><span>Name</span><input id="sName" style="max-width:200px;text-align:right" placeholder="${esc(firstName() || 'Your name')}" value="${esc(DB.settings.name || '')}"></label>
-    <label class="opt"><span>Theme</span><select id="sTheme" style="max-width:220px"><option value="night">Night</option><option value="charcoal">Charcoal &amp; gold</option><option value="midnight">Midnight city (animated)</option><option value="dark">Dark</option><option value="light">Light</option><option value="system">Match my device</option></select></label>
+    <label class="opt"><span>Theme</span><select id="sTheme" style="max-width:220px"><option value="night">Night</option><option value="system">Match my device (Night or Light)</option><option value="midnight">Midnight city (animated)</option></select></label>
     <div class="opt" data-feature="studySounds"><span>Study sounds</span><button class="btn sm" id="sAmb">${DB.settings.amb.on ? 'On' : 'Off'} ›</button></div>
   </div></div>
   <div class="gsec"><span class="glabel">Studying</span><div class="card group">
@@ -52,7 +52,7 @@ function viewSettings() {
   <details class="more" style="margin:10px 0 0 18px"><summary>Keyboard shortcuts</summary><div class="kbd-list" style="margin-top:10px">
     <kbd>Space</kbd><span>Flip flashcard</span><kbd>← →</kbd><span>Previous / next card (or Still learning / Know)</span><kbd>S</kbd><span>Star the current flashcard</span><kbd>1–4</kbd><span>Pick an answer or rate a card</span><kbd>Enter</kbd><span>Submit / continue</span><kbd>Ctrl+S</kbd><span>Save while editing a set</span><kbd>Esc</kbd><span>Close a dialog</span>
   </div></details>
-  <p style="margin:30px 0 0 18px"><a class="classic" href="archive/v6/">Previous version</a> · <a class="classic" href="archive/v5/">v5</a> · <a class="classic" href="archive/v1/">Classic design</a></p></details></div>
+  <p style="margin:30px 0 0 18px"><a class="classic" href="archive/v7/">Previous version</a> · <a class="classic" href="archive/v6/">v6</a> · <a class="classic" href="archive/v5/">v5</a> · <a class="classic" href="archive/v1/">Classic design</a></p></details></div>
   </div>`;
   $('#adv').ontoggle = e => (profAdv = e.target.open);
   if ($('#sInstall'))
