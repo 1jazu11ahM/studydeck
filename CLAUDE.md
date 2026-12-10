@@ -61,7 +61,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   | `core.js` | error log, helpers (`$`, `esc`, `ymd`, …), storage (`DB`, `save`), media store |
   | `core.js` (training) | `trainSet(fid)`, `newPool(fid)`, `isTraining(s)`: Start training on Home (`#/train`) and on a folder (`#/train/<folder id>`, virtual set id `ftrain-<id>`) |
 | `learning.js` | FSRS scheduling, daily/weekly goals, set progress and streaks, grading answers (`record`) |
-  | `ui.js` | toasts, modals, icons, bulk import, AI check (harder multiple choice), share links |
+  | `ui.js` | toasts, modals, icons, bulk import, AI check (harder multiple choice), share links, the menu (`openMenu`: the bat button top-left on phones slides in Home/Library/Progress/Profile, recent sets, New set) |
   | `router.js` | `route()`, page depth/nav, `STUDY_MODES`, `notFound()` |
   | `home-library-progress.js` | Home dashboard, Library, Progress |
   | `sets.js` | folder page, set page ("Other ways to study" list, ⋯ menu), editor |
@@ -108,7 +108,7 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 
 | Test | Covers |
 |---|---|
-| `smoke.py` | every page and study mode opens without errors; Light and Midnight city switch on |
+| `smoke.py` | every page and study mode opens without errors; Light and Midnight city switch on; the menu opens and closes |
 | `debug_info.py` | error log, version, Copy debug info |
 | `folder_training.py` | Start training on a folder: only that folder's cards, shared daily limit and schedule, Learn more, back to folder |
 | `folder_sync.py` | folders survive cloud sync between devices (fake Supabase): no overwriting with an empty list, deletions stay, Recovered folder; old cloud settings naming a removed look move to Night / Match my device |
