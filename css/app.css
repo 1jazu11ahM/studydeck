@@ -3799,19 +3799,6 @@ mark.czA {
 .start:hover .start-go {
   transform: translateX(3px);
 }
-.start-n {
-  flex: none;
-  min-width: 34px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 99px;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
-  background: color-mix(in srgb, var(--on-accent) 16%, transparent);
-}
 .start:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -4716,4 +4703,42 @@ html[data-theme='light'] .top {
 }
 :root .lrow .mring .trk {
   stroke: var(--hair-3);
+}
+
+/* Home proportions (Dec 10, 2026): smaller gaps, a compact Daily goal card and a short week chart,
+   so Start training and Continue learning both fit on a phone screen */
+@media (max-width: 760px) {
+  :root .dash .sec {
+    margin-top: 28px;
+  }
+  :root .dash .goal {
+    margin-top: 12px !important;
+  }
+  :root .goal.card {
+    padding: 14px 18px;
+  }
+  :root .goal-b {
+    gap: 16px;
+  }
+  :root .goal-b .ringg,
+  :root .goal-b .ringg svg {
+    width: 52px;
+    height: 52px;
+  }
+}
+:root .wbars {
+  height: 84px;
+}
+:root .wstats {
+  margin-bottom: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+:root .wstats b {
+  color: var(--text);
+  font-weight: 600;
+}
+:root .resume-tag {
+  color: var(--accent);
+  font-weight: 500;
 }
