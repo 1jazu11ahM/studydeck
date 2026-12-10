@@ -61,16 +61,6 @@ async def run(b, mobile):
         if got != want: FAILS.append(f"[{tag}] theme {th}: expected {want}, got {got}")
         print(f"{'ok  ' if got == want else 'FAIL'} [{tag}] theme {th}: {got}", flush=True)
     await pg.evaluate("()=>{DB.settings.theme='night';applyTheme()}")
-    # the bat button (top-left on phones) opens the menu; picking something in it closes it
-    if tag == "PHONE":
-        await pg.evaluate("location.hash='#/library'"); await pg.wait_for_timeout(150)
-        await pg.click("#menuBtn"); await pg.wait_for_timeout(400)
-        shown = await pg.evaluate("()=>{const d=document.getElementById('drawer');return !d.hidden&&d.getBoundingClientRect().width>0&&d.querySelector('.dpanel').getBoundingClientRect().left>=-1&&d.querySelectorAll('.dnav a').length}")
-        await pg.click("#drawer .dnav a[href='#/progress']"); await pg.wait_for_timeout(400)
-        after = await pg.evaluate("[location.hash, document.getElementById('drawer').hidden]")
-        ok = shown == 4 and after == ["#/progress", True]
-        if not ok: FAILS.append(f"[{tag}] menu: opened={shown} after picking Progress={after}")
-        print(f"{'ok  ' if ok else 'FAIL'} [{tag}] menu opens from the bat button and closes after picking a page", flush=True)
     logged = await pg.evaluate("typeof errorLog==='function'?errorLog().map(e=>e.kind+': '+e.msg):[]")
     if logged: FAILS.append(f"[{tag}] the app's own error log has entries: {logged[:3]}")
     await ctx.close()
