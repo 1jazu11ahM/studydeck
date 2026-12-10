@@ -61,7 +61,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   | `core.js` | error log, helpers (`$`, `esc`, `ymd`, …), storage (`DB`, `save`), media store |
   | `core.js` (training) | `trainSet(fid)`, `newPool(fid)`, `isTraining(s)`: Start training on Home (`#/train`) and on a folder (`#/train/<folder id>`, virtual set id `ftrain-<id>`) |
 | `learning.js` | FSRS scheduling, daily/weekly goals, set progress and streaks, grading answers (`record`) |
-  | `ui.js` | toasts, modals, icons, bulk import, AI check (harder multiple choice), share links, the menu (`openMenu`: the bat button top-left on phones slides in Home/Library/Progress/Profile, recent sets, New set) |
+  | `ui.js` | toasts, modals, icons, bulk import, AI check (harder multiple choice), share links |
   | `router.js` | `route()`, page depth/nav, `STUDY_MODES`, `notFound()` |
   | `home-library-progress.js` | Home dashboard, Library, Progress |
   | `sets.js` | folder page, set page ("Other ways to study" list, ⋯ menu), editor |
@@ -95,7 +95,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 - Study vocabulary, not gaming words ("I'm here to study, not to play games").
 - Removed on purpose (Nov 30, 2026), don't bring back: XP, ranks, achievements, celebrations (confetti/bats, pop-up banners), daily quotes and reflection prompts, Learning Insight, the first-visit tour, Spell mode, read-aloud. Daily/weekly goals stay; every Midnight background is unlocked.
 - Study sounds are off by default (an option, no prompt). Standard fonts on study screens.
-- Simple and uncluttered (Dec 4, 2026): one obvious next step per screen, everything else one tap away under ⋯ or a fold-away row. Set page = progress line + one study button + "Other ways to study"; Learn shows one progress line; no theme button in the top bar (theme is in Profile); headphones only while studying; Library = New set + ⋯ (Select, Import); Profile basics on top, the rest under **Advanced** (`#adv`, tests click `#adv summary`). Don't add new buttons to top bars or new always-visible sections without asking.
+- Simple and uncluttered (Dec 4, 2026): one obvious next step per screen, everything else one tap away under ⋯ or a fold-away row. Set page = progress line + one study button + "Other ways to study"; Learn shows one progress line; no theme button in the top bar (theme is in Profile); no logo or menu button on phones (removed Dec 10, 2026: it only repeated the tab bar), the phone top bar only shows the page name on scroll and study sounds while studying; headphones only while studying; Library = New set + ⋯ (Select, Import); Profile basics on top, the rest under **Advanced** (`#adv`, tests click `#adv summary`). Don't add new buttons to top bars or new always-visible sections without asking.
 - Website and iPhone app stay in step.
 
 ## Tests
@@ -108,7 +108,7 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 
 | Test | Covers |
 |---|---|
-| `smoke.py` | every page and study mode opens without errors; Light and Midnight city switch on; the menu opens and closes |
+| `smoke.py` | every page and study mode opens without errors; Light and Midnight city switch on |
 | `debug_info.py` | error log, version, Copy debug info |
 | `folder_training.py` | Start training on a folder: only that folder's cards, shared daily limit and schedule, Learn more, back to folder |
 | `folder_sync.py` | folders survive cloud sync between devices (fake Supabase): no overwriting with an empty list, deletions stay, Recovered folder; old cloud settings naming a removed look move to Night / Match my device |

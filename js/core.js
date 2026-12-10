@@ -117,7 +117,6 @@ const LU = {
   refresh:
     '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   play: '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
 };
 const lu = (n, sz = 20, sw = 1.75) =>
@@ -133,8 +132,6 @@ function buildNav() {
     `<a href="${h}" data-nav="${k}" class="${cls}">${lu(i, 20)}<span>${l}</span>${k === 'profile' ? '<span class="navdot"></span>' : ''}</a>`;
   document.querySelector('#side .snav').innerHTML = NAV_ITEMS.map(x => link(...x)).join('');
   document.querySelector('#tabbar').innerHTML = NAV_ITEMS.map(x => link(...x)).join('');
-  const lg = document.querySelector('.top .logo');
-  if (lg) document.querySelector('#side .slogo').innerHTML = lg.innerHTML;
 }
 buildNav();
 // the study sounds button: in the sidebar on wider screens, in the top bar on phones
