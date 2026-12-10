@@ -78,7 +78,10 @@ function setRow(s, noFolder) {
   const f = noFolder ? null : DB.folders.find(f => f.id === s.folder),
     p = pctOf(s),
     st = s.cards.some(c => c.right + c.wrong > 0);
-  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}${!st ? ' · not started' : isClosed(s) ? ' · mastered' : p ? '' : ' · in progress'}</div></div>${st && p ? `<span class="lpct">${p}%</span>${miniRing(p)}` : ''}${chev}</a>`;
+  // the ring on the left shows progress (empty = not started, full = mastered); the right side is just the size
+  const ring = isClosed(s) ? 100 : st ? Math.max(p, 4) : 0,
+    status = !st ? 'not started' : isClosed(s) ? 'mastered' : `${p}% learned`;
+  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}" title="${esc(s.title || 'Untitled')} · ${status}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${miniRing(ring)}<div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}</div></div>${chev}</a>`;
 }
 const recentSets = () =>
   [...DB.sets].sort((a, b) => Math.max(b.studied || 0, b.updated || 0) - Math.max(a.studied || 0, a.updated || 0));
@@ -630,7 +633,7 @@ function libGroups(sets) {
   const block = (key, title, href, list) => {
     const shut = !!col[key];
     return `<section class="lgroup${shut ? ' shut' : ''}">
-    <div class="lgh"><button class="lgt" data-fold="${key}" aria-expanded="${!shut}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${esc(title)}<span class="muted"> · ${list.length} set${list.length === 1 ? '' : 's'}</span></button>${href ? `<a class="lgo" href="${href}" aria-label="Show only ${esc(title)}">Show only ›</a>` : ''}</div>
+    <div class="lgh"><button class="lgt" data-fold="${key}" aria-expanded="${!shut}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>${esc(title)}<span class="muted">${list.length}</span></button></div>
     ${
       shut
         ? ''
