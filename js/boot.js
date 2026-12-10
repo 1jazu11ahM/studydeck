@@ -35,12 +35,13 @@ function buildCity() {
 /* ========== theme & boot ========== */
 const mq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
+  // three looks: night (dark), system (Night, or Night's light version when the device is in light mode),
+  // midnight (Night with the animated city behind it). css/app.css: data-theme="light" swaps colours, data-scene shows the city
   const t = DB.settings.theme || 'night',
     h = document.documentElement;
-  // Night is Charcoal underneath, with the v8 "Night" layer in css/app.css on top
-  h.dataset.theme = t === 'system' ? (mq.matches ? 'dark' : 'light') : t === 'night' ? 'charcoal' : t;
-  if (t === 'night') h.dataset.look = 'night';
-  else delete h.dataset.look;
+  h.dataset.theme = t === 'system' && !mq.matches ? 'light' : 'night';
+  if (t === 'midnight') h.dataset.scene = '';
+  else delete h.dataset.scene;
 }
 mq.addEventListener?.('change', applyTheme);
 buildCity();
@@ -62,7 +63,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:')
   addEventListener(
     'scroll',
     () => {
-      if (pend || document.documentElement.dataset.theme !== 'midnight') return;
+      if (pend || !('scene' in document.documentElement.dataset)) return;
       pend = true;
       requestAnimationFrame(() => {
         const y = Math.min(scrollY, 1500);
@@ -77,7 +78,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:')
     const sc = $('#scene');
     if (document.visibilityState === 'visible') {
       if (
-        document.documentElement.dataset.theme === 'midnight' &&
+        'scene' in document.documentElement.dataset &&
         !matchMedia('(prefers-reduced-motion: reduce)').matches &&
         sc.dataset.env !== 'cave'
       ) {

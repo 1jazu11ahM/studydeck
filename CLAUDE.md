@@ -76,13 +76,13 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
   | `settings.js` | Profile page |
   | `sync.js` | Supabase sign-in and cloud sync (`SB_URL` is here) |
   | `boot.js` | Midnight skyline, theme, startup (`route()` is called last) |
-- `css/app.css` — all styles. It's the old design layers joined in order (headers `v2` … `v7` mark where each starts); later rules override earlier ones, so add new styles at the end or next to the rule you're changing. When you remove a feature, delete its CSS too (`tests/css_unused.py` checks).
+- `css/app.css` — all styles, **one design: Night** (cleaned up Dec 10, 2026: old themes and every style line that never won were removed; checked element-by-element against the old file on 8 screen sizes). Sections, top to bottom: Basics → Layout → Details → Phone feel → Home/Library/Progress → Tablet and desktop → **Night** (colours as named settings `--bg`, `--card`, `--text`, … and the final look) → **Light** (only swaps those settings) → **Midnight city** (the background). Later rules win over earlier ones, so add new styles at the end or next to the rule you're changing. `:root .x` is just `.x` with a bit more priority (it replaced the old theme names so nothing changed rank). Use the colour settings instead of typing colours, or Light mode won't follow. When you remove a feature, delete its CSS too (`tests/css_unused.py` checks).
 - Formatting: Prettier (`.prettierrc.json`). After editing, run `npx -y prettier@3 --write "js/*.js" css/app.css`.
 - `sw.js` — offline support. The page and `css/`/`js/` files are network-first, so updates show up right away. **When you add, rename or remove a file in `css/` or `js/`, add it to `SHELL` and bump `CACHE`** (`smoke.py` fails if `SHELL` is missing a file).
 - `supabase/functions/grade/index.ts` — the AI backend (above).
 - `.github/workflows/` — `tests.yml` (tests + automerge on PRs), `automerge-sweep.yml` (every 10 min: tests and merges labelled PRs that tests.yml didn't pick up), `build-ios.yml` (iPhone app), `keep-supabase-awake.yml`.
 - `ios/` — small SwiftUI wrapper that loads the live site. Changing anything under `ios/` triggers the **Build iPhone app** GitHub Action.
-- `archive/` — old design versions kept so Ijaz can go back. **Don't edit or delete.**
+- `archive/` — old design versions kept so Ijaz can go back (`v7` = the app just before the Dec 10 cleanup, with Charcoal & gold, Dark and old Light; self-contained, fonts from `../../fonts/`). **Don't edit or delete.**
 - `docs/` — AI prompts for making cards. `sounds/`, `icons/`, `fonts/` — assets.
 - `README.md` — user-facing feature list. Update it when you add or remove a feature.
 - `CHANGES.md` — one line per PR, newest first.
@@ -90,7 +90,7 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 
 ## Design rules (from Ijaz)
 
-- Apple-like, minimalist, with a subtle Batman feel. **Default look is Night** (Dec 10, 2026): `#191919` background, `#1f1f1f` cards with 24 px corners, light `#efefef` pill for the main action, grey `#2a2a2a` pills, clay `#cb7c5e` accent, 22 px bold page titles, 16 px rows with an icon and the detail on the right, serif greeting, icon-only phone tab bar with a grey pill behind the open tab. Sizes were measured from screenshots of a dark chat app Ijaz likes. It's the `v8` layer at the end of `css/app.css`: theme value `night` sets `data-theme="charcoal"` plus `data-look="night"` (see `applyTheme()` in `js/boot.js`). Charcoal & gold is still in Profile → Theme; indigo only for the light theme.
+- Apple-like, minimalist, with a subtle Batman feel. **Default look is Night** (Dec 10, 2026): `#191919` background, `#1f1f1f` cards with 24 px corners, light `#efefef` pill for the main action, grey `#2a2a2a` pills, clay `#cb7c5e` accent, 22 px bold page titles, 16 px rows with an icon and the detail on the right, serif greeting, icon-only phone tab bar with a grey pill behind the open tab. Sizes were measured from screenshots of a dark chat app Ijaz likes. **Only three looks** (Profile → Theme, Dec 10, 2026): `night`; `system` = Night, or its Light colours while the device is in light mode (`data-theme="light"`, main button turns dark); `midnight` = Night with the animated city behind it (`data-scene`). See `applyTheme()` in `js/boot.js`. Older saved choices move over once with `fixTheme()` in `js/core.js` (also run by `sync.js` on cloud settings): Charcoal & gold, Dark → Night; Light → Match my device. The old themes live on in `archive/v7/`.
 - Fonts (Night): Hanken Grotesk (sans) and Source Serif 4 (serif), free (SIL Open Font License), stored in `fonts/` so they work offline (listed in `sw.js` `SHELL`).
 - Study vocabulary, not gaming words ("I'm here to study, not to play games").
 - Removed on purpose (Nov 30, 2026), don't bring back: XP, ranks, achievements, celebrations (confetti/bats, pop-up banners), daily quotes and reflection prompts, Learning Insight, the first-visit tour, Spell mode, read-aloud. Daily/weekly goals stay; every Midnight background is unlocked.
@@ -108,10 +108,10 @@ Browser tests with Python + Playwright (Chrome at `/usr/bin/google-chrome`). The
 
 | Test | Covers |
 |---|---|
-| `smoke.py` | every page and study mode opens without errors |
+| `smoke.py` | every page and study mode opens without errors; Light and Midnight city switch on |
 | `debug_info.py` | error log, version, Copy debug info |
 | `folder_training.py` | Start training on a folder: only that folder's cards, shared daily limit and schedule, Learn more, back to folder |
-| `folder_sync.py` | folders survive cloud sync between devices (fake Supabase): no overwriting with an empty list, deletions stay, Recovered folder |
+| `folder_sync.py` | folders survive cloud sync between devices (fake Supabase): no overwriting with an empty list, deletions stay, Recovered folder; old cloud settings naming a removed look move to Night / Match my device |
 | `css_unused.py` | no style rules left for classes/ids nothing uses (delete the rule when you remove a feature) |
 | `features.py` | every feature switch in `js/features.js` hides and restores its pages, buttons and links |
 | `ai_feedback.py` | AI feedback on typed answers |

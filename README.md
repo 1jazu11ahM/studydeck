@@ -74,7 +74,7 @@ Multiple-choice and true/false questions (Learn, Test, Timed exam) use wrong opt
 - **Weak spots:** a report across every set, plus a practice session for the cards you keep missing.
 - **Keyboard shortcuts** on computers and **haptics** on phones.
 - **Study sounds:** real recordings of rain, a fireplace and a café, plus thunder and a soft hum, each with its own slider. Five ready-made mixes (Rainy night, Fireside, Coffee shop, Cozy café, Deep focus), and you can save up to six of your own. They fade in and out, download only when first played (about 2 MB in total) and then work offline. They're off by default; turn them on in Profile → Study sounds, or with the headphones button that shows while you study. Recordings are public domain; see [`sounds/CREDITS.md`](sounds/CREDITS.md).
-- **Themes:** Charcoal (default), Midnight city (animated, with several backgrounds to pick from in Profile), Dark, Light, or Match my device.
+- **Themes:** Night (default), Match my device (Night, or Night's light version when your phone or computer is in light mode), or Midnight city (Night with the animated city behind it, with several backgrounds to pick from in Profile).
 
 ## Getting started
 
@@ -134,7 +134,8 @@ Every earlier design is kept, and all of them read the same saved data, so you c
 
 | Version | Where | What it was |
 |---|---|---|
-| Current | `/` | Sidebar navigation, two-column dashboard with Daily goal, light indigo theme, AI tutor |
+| Current | `/` | Night design (dark, pill buttons, icon-only tab bar), with Light and Midnight city versions |
+| v7 | [`archive/v7/`](archive/v7/) | Just before the Dec 2026 cleanup: Night plus the older Charcoal & gold, Dark and indigo Light themes |
 | v6 | [`archive/v6/`](archive/v6/) | FSRS scheduling, fill-in-the-blank cards, image tapes, Anki import and AI feedback, with the top navigation bar |
 | v5 | [`archive/v5/`](archive/v5/) | Calm layout with charts, standard fonts and touch-friendly study screens (before FSRS and the new card types) |
 | v4 | [`archive/v4/`](archive/v4/) | First chart layout (before the font, sound and button changes) |

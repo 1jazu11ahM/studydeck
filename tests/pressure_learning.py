@@ -378,12 +378,12 @@ async def run_suite(b, mobile):
         check(not vis_kbd, P(f"no keyboard hints visible on phone in any mode: {vis_kbd}"))
 
     # ---------- fonts: study text uses the standard font in every theme ----------
-    for th in ["charcoal", "midnight", "dark", "light"]:
+    for th in ["night", "system", "midnight"]:
         await pg.evaluate(f"DB.settings.theme='{th}';applyTheme()")
         await go(pg, "#/flash/pt-main"); await pg.wait_for_selector(".ftxt")
         ff = await pg.evaluate("getComputedStyle(document.querySelector('.ftxt')).fontFamily")
         check("Kalam" not in ff and "Big Shoulders" not in ff and ("apple-system" in ff or "Inter" in ff), P(f"{th}: flashcard font is standard ({ff[:40]}…)"))
-    await pg.evaluate("DB.settings.theme='charcoal';applyTheme()")
+    await pg.evaluate("DB.settings.theme='night';applyTheme()")
 
     # ---------- sound: off, no prompt ----------
     s_on = await pg.evaluate("DB.settings.amb.on")
