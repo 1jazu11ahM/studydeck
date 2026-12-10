@@ -1,6 +1,6 @@
 """Folders survive cloud sync between devices: a device that signs in (or studied) after another device made folders
 must keep those folders, not upload an empty list over them. Deleted folders stay deleted, and sets whose folder was
-lost get a "Recovered folder". Uses a fake Supabase in the page, so nothing goes to the real cloud."""
+lost get a "Recovered folder". Old cloud settings (theme: charcoal) move to Night instead of switching the look back. Uses a fake Supabase in the page, so nothing goes to the real cloud."""
 import asyncio, os, sys
 from playwright.async_api import async_playwright
 
@@ -66,6 +66,13 @@ async def main():
         # 5. a rename on the newer device wins
         await pg.evaluate("mergeFolders({folders:[{id:'fB',name:'Old name'}],folderDel:{}},true)")
         check(await pg.evaluate("DB.folders[0].name") == "Stats", "the newer side's folder name is kept")
+
+        # 6. settings saved in the cloud before Night became the default (theme: charcoal) don't switch the look back
+        await pg.evaluate("""()=>{DB.settings.theme='night';DB._metaM=0;SY={};
+          const m=CLOUD.meta;m.updated_at=Date.now()+864e5;m.data.settings={theme:'charcoal',themeV2:1,themeV3:1,themeV4:1}}""")
+        await pg.evaluate("sync()"); await pg.wait_for_function("()=>!inSync")
+        t = await pg.evaluate("()=>[DB.settings.theme,document.documentElement.dataset.look||'']")
+        check(t == ["night", "night"], f"an old cloud copy that says Charcoal keeps the Night look: {t}")
 
         check(not errs, f"no page errors: {errs}")
         await b.close()
