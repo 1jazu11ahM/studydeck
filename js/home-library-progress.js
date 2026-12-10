@@ -69,7 +69,7 @@ function resumeRow(s, ci, L) {
       `class="lrow" href="#/set/${s.id}"`,
       `class="lrow resume-row" href="${ci.href}" title="Resume ${STUDY_MODES[L.v] || 'studying'}"`
     )
-    .replace(/(<div class="lm">)/, `$1<span class="resume-tag">Resume ${esc(STUDY_MODES[L.v] || '')}</span> · `);
+    .replace(/<div class="lm">[^<]*<\/div>/, `<div class="lm"><span class="resume-tag">Resume</span></div>`);
 }
 /* Library selection (for deleting one or many sets). Reset whenever the Library is opened fresh. */
 let libSel = new Set(),
@@ -81,7 +81,7 @@ function setRow(s, noFolder) {
   // the ring on the left shows progress (empty = not started, full = mastered); the right side is just the size
   const ring = isClosed(s) ? 100 : st ? Math.max(p, 4) : 0,
     status = !st ? 'not started' : isClosed(s) ? 'mastered' : `${p}% learned`;
-  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}" title="${esc(s.title || 'Untitled')} · ${status}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${miniRing(ring)}<div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}${f ? ' · ' + esc(f.name) : ''}</div></div>${chev}</a>`;
+  return `<a class="lrow${libSel.has(s.id) ? ' sel' : ''}" href="#/set/${s.id}" data-sid="${s.id}" title="${esc(s.title || 'Untitled')}${f ? ' · ' + esc(f.name) : ''} · ${status}"><span class="lsel" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${miniRing(ring)}<div class="lmain"><div class="lt">${esc(s.title || 'Untitled')}</div><div class="lm">${s.cards.length} term${s.cards.length === 1 ? '' : 's'}</div></div>${chev}</a>`;
 }
 const recentSets = () =>
   [...DB.sets].sort((a, b) => Math.max(b.studied || 0, b.updated || 0) - Math.max(a.studied || 0, a.updated || 0));
@@ -176,7 +176,7 @@ function weekBars() {
   const days = pastDays(7),
     vals = days.map(x => logDay(x.k).r),
     max = Math.max(MISSION.daily, ...vals),
-    H = 96;
+    H = 56;
   return `<div class="wbars" role="img" aria-label="Correct answers over the last 7 days: ${vals.join(', ')}">${days
     .map((x, i) => {
       const v = vals[i],
@@ -187,7 +187,7 @@ function weekBars() {
       return `<div class="wb ${today ? 'today' : ''}" tabindex="0" data-tip="${tip}" aria-label="${tip}"><i style="height:${st ? 6 : h}px" class="${v ? 'on' : st ? 'st' : ''}"></i><span class="wd">${x.d.toLocaleDateString([], { weekday: 'narrow' })}</span></div>`;
     })
     .join('')}
-    <div class="wgoal" style="bottom:${(MISSION.daily / max) * H + 24}px" title="Daily goal: ${MISSION.daily}"><span>Goal</span></div></div>`;
+    ${vals.some(v => v) ? `<div class="wgoal" style="bottom:${(MISSION.daily / max) * H + 24}px" title="Daily goal: ${MISSION.daily}"><span>Goal</span></div>` : ''}</div>`;
 }
 function heatmap() {
   const avail = Math.min(720, (app.clientWidth || innerWidth) - 40),
@@ -280,7 +280,7 @@ function viewHome() {
   app.innerHTML = `<div class="dash">
   <div class="dmain">
     <div class="hello"><div class="eyebrow">${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}</div><h1 id="hello" data-lt="Home">${esc(greeting())}.</h1><p class="briefing">${brief}</p></div>
-    <a class="start" href="${go.href}"><span class="start-t"><span class="start-l">${esc(go.label)}</span><span class="start-s">${esc(go.sub)}</span></span>${due ? `<span class="start-n" aria-label="${due} due">${due}</span>` : ''}<span class="start-go">${lu('arrow', 22, 2)}</span></a>
+    <a class="start" href="${go.href}"><span class="start-t"><span class="start-l">${esc(go.label)}</span><span class="start-s">${esc(go.sub)}</span></span><span class="start-go">${lu('arrow', 22, 2)}</span></a>
     ${
       DB.sets.length && studied
         ? `<section class="sec week"><div class="sec-h"><h2>This week</h2><a href="#/progress">Progress</a></div>
