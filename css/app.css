@@ -4742,3 +4742,122 @@ html[data-theme='light'] .top {
   color: var(--accent);
   font-weight: 500;
 }
+
+/* Menu: the round bat button (top-left on phones) slides this in from the left, like a sidebar (js/ui.js openMenu) */
+#drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+.dback {
+  position: absolute;
+  inset: 0;
+  background: #0009;
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+.dpanel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(84vw, 340px);
+  display: flex;
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  background: var(--bg);
+  border-right: 1px solid var(--hair);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#drawer.open .dback {
+  opacity: 1;
+}
+#drawer.open .dpanel {
+  transform: none;
+}
+.dhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 22px;
+}
+.dbat svg {
+  width: 30px;
+  height: 19px;
+  color: var(--accent);
+}
+.dword {
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.dnav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dnav a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 16px;
+  color: var(--text);
+  font-size: 20px;
+  text-decoration: none;
+}
+.dnav a[aria-current='page'] {
+  background: var(--raise);
+}
+.dnav .lu {
+  color: var(--soft);
+}
+.dsec {
+  margin: 26px 12px 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.dsets {
+  display: flex;
+  flex-direction: column;
+}
+.dsets a {
+  padding: 12px;
+  border-radius: 14px;
+  color: var(--text);
+  font-size: 17px;
+  text-decoration: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dsets a:hover,
+.dnav a:hover {
+  background: var(--hover);
+}
+:root .dnew {
+  margin-top: auto;
+  gap: 8px;
+  min-height: 48px;
+}
+.dsets,
+.dnav {
+  margin-bottom: 24px;
+}
+:root button.logo {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dback,
+  .dpanel {
+    transition: none;
+  }
+}

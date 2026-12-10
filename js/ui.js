@@ -590,3 +590,46 @@ async function shareLink(s) {
     };
   return location.href.split('#')[0] + '#share=' + (await packStr(JSON.stringify(data)));
 }
+
+/* Menu (the round bat button, top-left on phones): slides in from the left like a sidebar.
+   Your four pages, your recent sets, and New set. Closes on a tap outside, Escape, or when you pick something. */
+function openMenu() {
+  const d = $('#drawer'),
+    here = (location.hash.split('/')[1] || '').split('?')[0],
+    page =
+      {
+        '': 'home',
+        library: 'library',
+        folder: 'library',
+        set: 'library',
+        progress: 'progress',
+        profile: 'profile',
+        settings: 'profile',
+      }[here] || '',
+    sets = recentSets().slice(0, 6);
+  d.innerHTML = `<div class="dback" data-close></div><nav class="dpanel" aria-label="Menu">
+    <div class="dhead"><span class="dbat">${$('.top .logo-bat').outerHTML}</span><span class="dword">QuizCraft</span></div>
+    <div class="dnav">${NAV_ITEMS.map(([k, h, l, i]) => `<a href="${h}"${k === page ? ' aria-current="page"' : ''}>${lu(i, 22)}<span>${l}</span></a>`).join('')}</div>
+    ${sets.length ? `<div class="dsec">Recent</div><div class="dsets">${sets.map(s => `<a href="#/set/${s.id}">${esc(s.title || 'Untitled')}</a>`).join('')}</div>` : ''}
+    <a class="btn primary dnew" href="#/new">${lu('plus', 18, 2)} New set</a></nav>`;
+  d.hidden = false;
+  $('#menuBtn').setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(() => d.classList.add('open'));
+  d.onclick = e => {
+    if (e.target.closest('[data-close], a')) closeMenu();
+  };
+}
+function closeMenu() {
+  const d = $('#drawer');
+  if (!d || d.hidden) return;
+  d.classList.remove('open');
+  $('#menuBtn').setAttribute('aria-expanded', 'false');
+  setTimeout(() => {
+    if (!d.classList.contains('open')) d.hidden = true;
+  }, 280);
+}
+$('#menuBtn').addEventListener('click', openMenu);
+addEventListener('hashchange', closeMenu);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeMenu();
+});
