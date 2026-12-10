@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-10 #30 — Library: progress ring instead of the stack icon, titles on up to two lines, only the term count on the right; calm grey folder headings, 'Show only' removed (folder chips do it)
 - 2026-12-10 #29 — Three looks only: Night, Match my device (Night or its new Light colours), Midnight city (Night + animated city); Charcoal/Dark move to Night, Light to Match my device. app.css cleaned to one design (old themes and 310 never-winning lines gone, Night checked identical on 8 screen sizes); old app kept in archive/v7
 - 2026-12-10 #28 — Fix: signing in no longer switches the look back to Charcoal (old cloud settings said theme: charcoal; they now move to Night once)
 - 2026-12-10 #27 — Night look is the new default: #191919 background, light pill buttons, icon-only phone tab bar with a grey pill, 22 px titles, serif greeting, Hanken Grotesk + Source Serif 4 fonts (in fonts/); Charcoal & gold still in Profile → Theme
