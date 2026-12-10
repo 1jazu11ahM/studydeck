@@ -4823,3 +4823,467 @@ body:not(.studying) #ambBtn:not(.amb-on, .amb-wait) {
 #adv[open] .advsum .chev {
   transform: rotate(90deg);
 }
+/* ===================== v8: Night look (default theme) ===================== */
+/* Built on Charcoal: applyTheme() sets data-theme="charcoal" plus data-look="night" on <html>.
+   Sizes and colours were measured from iPhone screenshots of a dark chat app Ijaz likes (393 pt wide screen).
+   Fonts are free look-alikes, stored in fonts/ so they also work offline: Hanken Grotesk (sans), Source Serif 4 (serif). */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url(../fonts/hanken-grotesk.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url(../fonts/source-serif-4.woff2) format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+html[data-look='night'] {
+  --sans: 'Hanken Grotesk', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --t-lt: 22px;
+  --t-1: 22px;
+  --t-2: 18px;
+  --t-b: 16px;
+  --t-s: 14px;
+  --t-c: 12.5px;
+  --bg: #191919;
+  --card: #1f1f1f;
+  --raise: #2a2a2a;
+  --pill: #383838;
+  --text: #f2f2f2;
+  --soft: #c6c6c6;
+  --muted: #8f8f8f;
+  --line: #2b2b2b;
+  --accent: #cb7c5e;
+  --accent-2: #d68b6e;
+  --accent-soft: #2e231e;
+  --on-accent: #191919;
+  --light: #efefef;
+  --on-ink: #191919;
+  --ok: #7fbf95;
+  --ok-soft: #1c271f;
+  --bad: #e27f6c;
+  --bad-soft: #2d1e1a;
+  --warn: #cb7c5e;
+  --hl: #cb7c5e;
+  --r: 24px;
+  color-scheme: dark;
+}
+[data-look='night'] body {
+  background: var(--bg);
+  font-family: var(--sans);
+  font-size: 16px;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+}
+[data-look='night'] ::selection {
+  background: #cb7c5e55;
+  color: #fff;
+}
+[data-look='night'] #scene {
+  display: none;
+}
+/* headings: bold sans page titles (22), serif greeting */
+[data-look='night'] h1,
+[data-look='night'] .page-h h1,
+[data-look='night'] .sethead h1 {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+[data-look='night'] h2,
+[data-look='night'] .sec-h h2 {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+[data-look='night'] .hello h1 {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--soft);
+}
+[data-look='night'] .sethead h1 {
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 450;
+}
+[data-look='night'] .eyebrow,
+[data-look='night'] .lede,
+[data-look='night'] .briefing,
+[data-look='night'] .setmeta {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* cards: #1f1f1f, 24 px corners, hairline edge */
+[data-look='night'] .card {
+  background: var(--card);
+  border: 1px solid #ffffff0d;
+  border-radius: 24px;
+  box-shadow: none;
+}
+/* buttons: light pill for the main action, grey pills for the rest */
+[data-look='night'] .btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raise);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
+}
+[data-look='night'] .btn:hover {
+  background: #333;
+}
+[data-look='night'] .btn.sm {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+[data-look='night'] .btn.primary,
+[data-look='night'] .btn.primary:hover {
+  background: var(--light);
+  color: var(--on-ink);
+  font-weight: 600;
+}
+[data-look='night'] .btn.ghost {
+  background: transparent;
+}
+[data-look='night'] .btn.ghost:hover {
+  background: var(--raise);
+}
+[data-look='night'] .ico {
+  border-radius: 999px;
+  color: var(--text);
+}
+[data-look='night'] .ico:hover {
+  background: var(--raise);
+}
+/* the big "Start training" / "Start studying" buttons: light cards like the "New project" pill */
+[data-look='night'] .start {
+  background: var(--light);
+  color: var(--on-ink);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+}
+[data-look='night'] .start :is(.start-l, .start-s, .start-go) {
+  color: var(--on-ink);
+}
+[data-look='night'] .start-l {
+  font-size: 17px;
+  font-weight: 600;
+}
+[data-look='night'] .start-s {
+  font-size: 14px;
+  opacity: 0.6;
+}
+[data-look='night'] .studybig {
+  min-height: 48px;
+  border-radius: 999px;
+  background: var(--light);
+  color: var(--on-ink);
+  font-size: 16px;
+  font-weight: 600;
+  box-shadow: none;
+  border: 0;
+}
+/* inputs: pill fields */
+[data-look='night'] :is(input, textarea, select) {
+  background: var(--card);
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+}
+[data-look='night'] :is(input, textarea, select):focus {
+  border-color: #ffffff33;
+  box-shadow: none;
+}
+[data-look='night'] .lsearch input {
+  height: 48px;
+  border-radius: 999px;
+  background: var(--raise);
+  border-color: transparent;
+}
+[data-look='night'] .egrid textarea {
+  background: transparent;
+  border-radius: 0;
+  border-width: 0 0 1px;
+}
+/* chips */
+[data-look='night'] .chip {
+  min-height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--raise);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+}
+[data-look='night'] .chip.on {
+  background: var(--light);
+  color: var(--on-ink);
+}
+/* list rows: icon on the left, title, quiet detail on the right, no lines (48 pt apart) */
+[data-look='night'] .list {
+  border: 0;
+}
+[data-look='night'] .lrow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 48px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+}
+[data-look='night'] .lrow + .lrow {
+  border-top: 0;
+}
+[data-look='night'] .lrow:hover {
+  background: #ffffff08;
+}
+[data-look='night'] .lrow:not(.sel)::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: var(--muted);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M7 4.5h10M5.5 7.5h13'/%3E%3Crect x='4' y='10' width='16' height='10.5' rx='3'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M7 4.5h10M5.5 7.5h13'/%3E%3Crect x='4' y='10' width='16' height='10.5' rx='3'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+[data-look='night'] .lrow .lmain {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+  padding: 12px 0;
+}
+[data-look='night'] .lrow .lt {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--text);
+}
+[data-look='night'] .lrow .lm {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: right;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  color: var(--muted);
+}
+[data-look='night'] .lrow > svg:last-child {
+  color: var(--muted);
+  opacity: 0.7;
+}
+/* "Other ways to study" and other card lists */
+[data-look='night'] .mrow {
+  min-height: 52px;
+  border: 0;
+}
+[data-look='night'] .mrow .lt {
+  font-size: 16px;
+  font-weight: 500;
+}
+[data-look='night'] .mrow .lm {
+  font-size: 14px;
+  color: var(--muted);
+}
+[data-look='night'] .mic {
+  background: var(--raise);
+  color: var(--text);
+  border-radius: 12px;
+}
+/* progress bars and rings use the clay accent */
+[data-look='night'] .bar {
+  background: var(--raise);
+  border-radius: 999px;
+}
+[data-look='night'] .goal-t b {
+  font-size: 16px;
+  font-weight: 600;
+}
+[data-look='night'] .goal-t span {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* study cards */
+[data-look='night'] .face {
+  background: var(--card);
+  border: 1px solid #ffffff0d;
+  border-radius: 24px;
+  box-shadow: none;
+}
+[data-look='night'] :is(.ftxt, .qtxt) {
+  font-family: var(--sans);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+[data-look='night'] .choice {
+  border: 1px solid #ffffff12;
+  border-radius: 18px;
+  background: var(--card);
+}
+/* sheets and toasts */
+[data-look='night'] .modal-card {
+  background: var(--card);
+  border: 1px solid #ffffff0d;
+  border-radius: 28px;
+}
+[data-look='night'] #toast {
+  background: var(--light);
+  color: var(--on-ink);
+  border-radius: 999px;
+  font-weight: 500;
+}
+/* phone: round 44 pt button top-left, icon-only tab bar with a grey pill behind the open tab */
+@media (max-width: 760px) {
+  [data-look='night'] .top {
+    height: calc(56px + env(safe-area-inset-top));
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
+    background: linear-gradient(var(--bg) 70%, transparent);
+    border: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  [data-look='night'] .logo {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    border-radius: 999px;
+    background: linear-gradient(#3a3a3a, #2e2e2e);
+    box-shadow:
+      inset 0 1px 0 #ffffff14,
+      0 0 0 1px #00000040;
+  }
+  [data-look='night'] .logo .word {
+    display: none;
+  }
+  [data-look='night'] .logo-bat {
+    width: 26px;
+    height: 17px;
+    color: var(--accent);
+  }
+  [data-look='night'] .top .tools .ico {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(#3a3a3a, #2e2e2e);
+    box-shadow:
+      inset 0 1px 0 #ffffff14,
+      0 0 0 1px #00000040;
+  }
+  [data-look='night'] main {
+    padding-top: 22px;
+  }
+  [data-look='night'] .page-h h1,
+  [data-look='night'] .sethead h1 {
+    font-size: 22px;
+  }
+  [data-look='night'] .hello h1 {
+    font-size: 23px;
+  }
+  [data-look='night'] #barTitle {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  [data-look='night'] #tabbar {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 10px 40px max(10px, calc(env(safe-area-inset-bottom) - 4px));
+    background: linear-gradient(transparent, var(--bg) 30%);
+    border: 0;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  [data-look='night'] #tabbar a {
+    justify-self: center;
+    width: 65px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 999px;
+    color: #8a8a8a;
+  }
+  [data-look='night'] #tabbar a span:not(.navdot) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  [data-look='night'] #tabbar a svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.8;
+  }
+  [data-look='night'] #tabbar a[aria-current='page'] {
+    background: var(--raise);
+    color: var(--text);
+  }
+  [data-look='night'] #tabbar a[aria-current='page'] svg {
+    fill: currentColor;
+  }
+  [data-look='night'] #tabbar a[data-nav='progress'][aria-current='page'] svg {
+    fill: none;
+    stroke-width: 2.4;
+  }
+  [data-look='night'] #tabbar .navdot {
+    top: 8px;
+    right: 14px;
+  }
+}
+/* tablet and desktop: sidebar with a serif wordmark and grey pills */
+@media (min-width: 761px) {
+  [data-look='night'] #side {
+    background: #1b1b1b;
+    border-right: 1px solid #ffffff0a;
+  }
+  [data-look='night'] .slogo svg {
+    color: var(--accent);
+  }
+  [data-look='night'] .slogo .word {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  [data-look='night'] .snav {
+    gap: 4px;
+  }
+  [data-look='night'] .snav a {
+    height: 44px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--soft);
+  }
+  [data-look='night'] .snav a[aria-current='page'] {
+    background: var(--raise);
+    color: var(--text);
+  }
+  [data-look='night'] .snav a[aria-current='page'] .lu {
+    color: var(--text);
+  }
+}

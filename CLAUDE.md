@@ -83,14 +83,15 @@ GitHub Pages updates the live site a minute or two after the merge. The iPhone a
 - `.github/workflows/` — `tests.yml` (tests + automerge on PRs), `automerge-sweep.yml` (every 10 min: tests and merges labelled PRs that tests.yml didn't pick up), `build-ios.yml` (iPhone app), `keep-supabase-awake.yml`.
 - `ios/` — small SwiftUI wrapper that loads the live site. Changing anything under `ios/` triggers the **Build iPhone app** GitHub Action.
 - `archive/` — old design versions kept so Ijaz can go back. **Don't edit or delete.**
-- `docs/` — AI prompts for making cards. `sounds/`, `icons/` — assets.
+- `docs/` — AI prompts for making cards. `sounds/`, `icons/`, `fonts/` — assets.
 - `README.md` — user-facing feature list. Update it when you add or remove a feature.
 - `CHANGES.md` — one line per PR, newest first.
 - `docs/bug-report.md`, `.github/ISSUE_TEMPLATE/bug.yml` — bug report template (chat) and form (GitHub).
 
 ## Design rules (from Ijaz)
 
-- Apple-like, minimalist, with a subtle Batman feel. Default look is charcoal + gold; indigo only for the light theme.
+- Apple-like, minimalist, with a subtle Batman feel. **Default look is Night** (Dec 10, 2026): `#191919` background, `#1f1f1f` cards with 24 px corners, light `#efefef` pill for the main action, grey `#2a2a2a` pills, clay `#cb7c5e` accent, 22 px bold page titles, 16 px rows with an icon and the detail on the right, serif greeting, icon-only phone tab bar with a grey pill behind the open tab. Sizes were measured from screenshots of a dark chat app Ijaz likes. It's the `v8` layer at the end of `css/app.css`: theme value `night` sets `data-theme="charcoal"` plus `data-look="night"` (see `applyTheme()` in `js/boot.js`). Charcoal & gold is still in Profile → Theme; indigo only for the light theme.
+- Fonts (Night): Hanken Grotesk (sans) and Source Serif 4 (serif), free (SIL Open Font License), stored in `fonts/` so they work offline (listed in `sw.js` `SHELL`).
 - Study vocabulary, not gaming words ("I'm here to study, not to play games").
 - Removed on purpose (Nov 30, 2026), don't bring back: XP, ranks, achievements, celebrations (confetti/bats, pop-up banners), daily quotes and reflection prompts, Learning Insight, the first-visit tour, Spell mode, read-aloud. Daily/weekly goals stay; every Midnight background is unlocked.
 - Study sounds are off by default (an option, no prompt). Standard fonts on study screens.

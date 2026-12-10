@@ -238,10 +238,11 @@ function blank() {
     folders: [],
     folderDel: {},
     settings: {
-      theme: 'charcoal',
+      theme: 'night',
       themeV2: 1,
       themeV3: 1,
       themeV4: 1,
+      themeV5: 1,
       vocab: true,
       vision: true,
       env: 'city',
@@ -336,6 +337,11 @@ if (!DB.log) {
 if (!DB.settings.themeV4) {
   DB.settings.theme = 'charcoal';
   DB.settings.themeV3 = DB.settings.themeV4 = 1;
+}
+if (!DB.settings.themeV5) {
+  // Dec 10, 2026: Night became the default look; Charcoal & gold stays in Profile → Theme
+  if (DB.settings.theme === 'charcoal') DB.settings.theme = 'night';
+  DB.settings.themeV5 = 1;
 }
 if (DB.settings.vocab === undefined) DB.settings.vocab = true;
 if (!DB.settings.env) DB.settings.env = 'city';
