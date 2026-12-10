@@ -35,8 +35,12 @@ function buildCity() {
 /* ========== theme & boot ========== */
 const mq = matchMedia('(prefers-color-scheme: dark)');
 function applyTheme() {
-  const t = DB.settings.theme || 'charcoal';
-  document.documentElement.dataset.theme = t === 'system' ? (mq.matches ? 'dark' : 'light') : t;
+  const t = DB.settings.theme || 'night',
+    h = document.documentElement;
+  // Night is Charcoal underneath, with the v8 "Night" layer in css/app.css on top
+  h.dataset.theme = t === 'system' ? (mq.matches ? 'dark' : 'light') : t === 'night' ? 'charcoal' : t;
+  if (t === 'night') h.dataset.look = 'night';
+  else delete h.dataset.look;
 }
 mq.addEventListener?.('change', applyTheme);
 buildCity();
