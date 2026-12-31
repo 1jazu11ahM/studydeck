@@ -3,6 +3,7 @@
 One line per pull request, newest first, so any chat can see what other chats changed.
 Format: `- YYYY-MM-DD #PR — what changed, in plain words`. Add your line in the same PR.
 
+- 2026-12-31 #34 — Keep Supabase awake: reads the QuizCraft, Flip and Open String tables 4 times a day (once every 3 days was too little, so the project got paused in late December)
 - 2026-12-10 #33 — Removed the bat button and its menu on phones (the menu only repeated the tab bar); phone top bar 12 px shorter; the sidebar keeps the logo
 - 2026-12-10 #32 — The bat button (top-left on phones) opens a slide-in menu: Home/Library/Progress/Profile, recent sets, New set (it used to just link to Home, so it did nothing on Home)
 - 2026-12-10 #31 — Home proportions: no duplicate due bubble on Start training, compact Daily goal, week chart 96→56 px (Goal line only with answers), 28 px section gaps; rows show just the term count; Continue learning says just "Resume"
